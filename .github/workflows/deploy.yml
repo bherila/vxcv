@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 10
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Check site files
         run: |
@@ -37,10 +37,14 @@ jobs:
           chmod 644 ~/.ssh/known_hosts
 
       # The docroot holds files the host manages (ACME challenges, the PHP error log);
-      # --delete must leave those alone.
+      # --delete must leave those alone. The protect rule also shields every top-level
+      # directory on the host from --delete (sibling or subdomain docroots, .well-known),
+      # while still letting directories in public/ transfer normally. Trade-off: a
+      # top-level directory removed from public/ is not pruned from the host.
       - name: Deploy with rsync
         run: |
           rsync -rlptv --delete --chmod=D755,F644 \
+            --filter='protect /*/' \
             --exclude='.well-known' \
             --exclude='error_log' \
             -e "ssh -o StrictHostKeyChecking=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=4" \

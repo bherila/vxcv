@@ -66,19 +66,19 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html, body { height: 100%; }
+html { min-height: 100%; }
 
 body {
   margin: 0;
   min-height: 100dvh;
   display: grid;
   place-items: center;
-  padding: 16px;
+  padding: 76px 16px;
+  grid-template-columns: minmax(0, 1fr);
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  overflow: hidden;
 }
 
 .sr-only {
@@ -154,8 +154,8 @@ body {
 .card {
   position: relative;
   z-index: 1;
-  width: min(100%, 560px);
-  padding: clamp(36px, 7vw, 64px) clamp(24px, 6vw, 56px);
+  width: min(100%, 770px);
+  padding: clamp(30px, 5vw, 48px) clamp(16px, 4vw, 40px) 24px;
   border-radius: 28px;
   background: var(--card);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
@@ -192,7 +192,7 @@ body {
 
 .welcome {
   margin: 0;
-  font-size: clamp(48px, 12vw, 84px);
+  font-size: clamp(43px, 10vw, 74px);
   font-weight: 600;
   letter-spacing: -0.045em;
   line-height: 1;
@@ -204,21 +204,12 @@ body {
   padding-bottom: 0.08em;
 }
 
-.lede {
-  margin: 20px auto 0;
-  max-width: 30ch;
-  font-size: clamp(16px, 2.4vw, 18px);
-  line-height: 1.5;
-  color: var(--text-muted);
-}
-
 .status {
-  margin: 28px 0 0;
+  margin: 6px 0 0;
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.04em;
   color: var(--text-muted);
-  opacity: 0.8;
 }
 
 .status .sep { color: var(--accent); }
@@ -238,7 +229,7 @@ body {
 /* ---- Theme switch ---- */
 
 .theme-switch {
-  position: fixed;
+  position: absolute;
   top: 16px;
   right: 16px;
   z-index: 2;
@@ -291,4 +282,119 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .cursor, .lit { animation: none; }
   .lit { display: none; }
+}
+
+/* App picker */
+.card nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: clamp(24px, 4vw, 36px) 0 14px;
+}
+
+.card a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.card a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.app {
+  --tint: #6555e4;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: start;
+  padding: 22px 18px;
+  text-align: left;
+  border: 1px solid var(--tile-border);
+  background: var(--tile);
+  border-radius: 18px;
+  overflow-wrap: anywhere;
+  box-shadow: 0 3px 5px rgba(15, 23, 42, 0.035);
+}
+
+.app:nth-child(4n + 2) { --tint: #067b9a; }
+.app:nth-child(4n + 3) { --tint: #c03875; }
+.app:nth-child(4n + 4) { --tint: #00826c; }
+
+.card svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.app-icon {
+  width: 46px;
+  height: 46px;
+  padding: 10px;
+  border-radius: 13px;
+  color: white;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--tint) 68%, white), var(--tint) 78%);
+  box-shadow: inset 0 1px 1px #ffffff66, 0 4px 9px -4px var(--tint);
+}
+
+.app strong {
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.app small {
+  display: block;
+  margin-top: 5px;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.app .arrow, .switcher svg {
+  width: 18px;
+  height: 18px;
+  color: var(--text-muted);
+}
+
+.app .arrow { margin-top: 3px; }
+
+.app:is(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, var(--tint), var(--tile-border));
+  box-shadow: 0 8px 20px -12px var(--tint);
+}
+
+.card .switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 14px 6px;
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.switcher:is(:hover, :focus-visible) {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .app, .app .arrow { transition: transform 160ms, border-color 160ms, box-shadow 160ms; }
+  .app:hover { transform: translateY(-2px); }
+  .app:hover .arrow { transform: translate(2px, -2px); }
+}
+
+@media (max-width: 700px) {
+  .card { max-width: 460px; }
+  .card nav { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .app { padding: 15px 14px; gap: 12px; }
+  .app strong { font-size: 18px; }
+  .app small { margin-top: 3px; }
+  .app-icon { width: 40px; height: 40px; padding: 8px; }
 }

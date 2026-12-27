@@ -9,7 +9,7 @@ const page = (apps, url = switcher) => render(JSON.stringify(apps), url, 'exampl
 test('shows only the selected apps in order, with one switcher link', () => {
   const html = page([app, { ...app, name: 'Memo', icon: 'label', url: 'https://memo.example.test/' }]);
   assert.ok(html.indexOf('>Sketch<') < html.indexOf('>Memo<'));
-  assert.equal(html.match(/<a /g).length, 3);
+  assert.equal(html.match(/<a class="(?:app|switcher)" /g).length, 3);
   assert.equal(html.match(/Sign in to switch apps/g).length, 1);
   assert.ok(html.includes(`href="${switcher}"`));
   assert.ok(html.includes('Draw together'));
@@ -41,4 +41,15 @@ test('app links are single subdomain roots only', () => {
     'https://a.b.example.test/', 'https://a.example.test/admin', 'https://a.example.test/?x=1']) {
     assert.throws(() => page([{ ...app, url }]));
   }
+});
+
+import { tools } from './tools.mjs';
+import { readFileSync } from 'node:fs';
+test('each tool has one directory link and an extensionless route', () => {
+  const html = page([app]);
+  const rules = readFileSync('public/.htaccess', 'utf8');
+  const slugs = tools.map(tool => tool.slug);
+  assert.equal(new Set(slugs).size, 10);
+  assert.ok(rules.includes('^(' + slugs.join('|') + ')/?$'));
+  for (const slug of slugs) assert.equal(html.split('href="/' + slug + '"').length, 2);
 });

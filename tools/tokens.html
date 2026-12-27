@@ -1,0 +1,19 @@
+<div class="stack">
+  <div class="actions">
+    <label for="encoding">Encoding</label>
+    <select id="encoding">
+      <option value="o200k_base">o200k_base</option>
+      <option value="cl100k_base">cl100k_base</option>
+    </select>
+    <button type="button" id="clear">Clear</button>
+  </div>
+  <div class="panel actions">
+    <strong>Tokens</strong>
+    <output id="count" aria-label="Token count" for="source encoding">0</output>
+    <span id="size">0 bytes</span>
+  </div>
+  <label for="source">Text to count</label>
+  <textarea id="source" rows="12" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste text or start typing…"></textarea>
+  <output id="feedback" for="source encoding"></output>
+  <p class="notice">The tokenizer runs in this tab. The count includes spaces and line breaks. Chat message wrappers and tool definitions may add tokens when you send a prompt.</p>
+</div>

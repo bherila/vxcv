@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>vxcv</title>
-  <meta name="description" content="vxcv.com — choose an app.">
+  <title>vxcv · Browser tools and apps</title>
+  <meta name="description" content="vxcv.com — Browser tools and apps.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#F4F5F7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0B0D12" media="(prefers-color-scheme: dark)">
   <meta property="og:title" content="vxcv">
-  <meta property="og:description" content="Choose an app.">
+  <meta property="og:description" content="Browser tools and apps.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://vxcv.com/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -17,8 +17,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Space+Mono&display=swap">
-  <link rel="stylesheet" href="/styles.css?v=2">
-  <script src="/app.js" defer></script>
+  <link rel="stylesheet" href="/styles.css?v=3">
+  <script src="/app.js?v=3" defer></script>
 </head>
 <body>
   <!-- Tile field: v x c repeating, each row shifted one letter, so letters run on diagonals and no two v's touch. -->
@@ -53,8 +53,12 @@
   </div>
 
   <main class="card">
-    <h1 class="welcome"><span class="sr-only">Welcome</span><span class="welcome-glyphs" aria-hidden="true">Welcome</span></h1>
-    <p class="status">vxcv.com <span class="sep">//</span> choose an app<span class="cursor" aria-hidden="true"></span></p>
+    <h1 class="welcome"><span class="sr-only">vxcv</span><span class="welcome-glyphs" aria-hidden="true">vxcv</span></h1>
+    <p class="status">Browser tools <span class="sep">//</span> <a href="#apps">apps ↓</a><span class="cursor" aria-hidden="true"></span></p>
+    <input type="search" aria-label="Search tools" id="filter" placeholder="Search tools  ( / )" autocomplete="off" hidden>
+    <nav aria-label="Tools" id="tools"><!-- directory --></nav>
+    <p id="empty" role="status" hidden>No matching tools. Try searching for a format like JSON.</p>
+    <h2 id="apps">Apps</h2>
     <!-- picker -->
   </main>
 </body>

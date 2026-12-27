@@ -1,0 +1,40 @@
+<div class="stack">
+  <div class="pair">
+    <div class="stack">
+      <label for="source">Timestamp or date</label>
+      <input id="source" type="text" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="stack">
+      <label for="unit">Input format</label>
+      <select id="unit">
+        <option value="seconds">Unix seconds</option>
+        <option value="milliseconds">Unix milliseconds</option>
+        <option value="iso">ISO 8601 date or time</option>
+      </select>
+    </div>
+  </div>
+  <div class="actions">
+    <button id="convert" type="button" class="primary">Convert</button>
+    <button id="now" type="button">Use current time</button>
+    <output id="feedback" for="source unit"></output>
+  </div>
+  <div class="panel stack">
+    <label for="seconds">Unix seconds</label>
+    <div class="actions">
+      <input readonly id="seconds"><button type="button" id="copy-seconds" aria-label="Copy Unix seconds">Copy</button>
+    </div>
+    <label for="milliseconds">Unix milliseconds</label>
+    <div class="actions">
+      <input readonly id="milliseconds"><button type="button" id="copy-milliseconds" aria-label="Copy Unix milliseconds">Copy</button>
+    </div>
+    <label for="iso">ISO 8601 in UTC</label>
+    <div class="actions">
+      <input readonly id="iso" size="28"><button type="button" id="copy-iso" aria-label="Copy ISO date">Copy</button>
+    </div>
+    <label for="local">Local time</label>
+    <div class="actions">
+      <input readonly id="local" size="34"><button type="button" id="copy-local" aria-label="Copy local time">Copy</button>
+    </div>
+  </div>
+  <p class="notice">A date alone uses midnight UTC. Include a time zone with a time, such as 2026-01-01T12:30:00Z or 2026-01-01T07:30:00-05:00.</p>
+</div>

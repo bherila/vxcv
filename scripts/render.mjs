@@ -1,3 +1,4 @@
+import { tools } from './tools.mjs';
 import { readFileSync } from 'node:fs';
 
 // Only these paths are ever included in the SVG. Configuration supplies an icon name.
@@ -62,7 +63,12 @@ export function render(list, switcher, site = 'vxcv.com') {
       </a>`;
   const template = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
   if (!template.includes('<!-- picker -->')) throw new Error('Missing app picker placeholder.');
-  return template.replace('<!-- picker -->', () => picker);
+  const directory = tools.map(({slug, name, icon, description}) =>
+    `<a class="app tool" href="/${slug}">
+      <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${escape(icon)}"/></svg>
+      <span><strong>${escape(name)}</strong><small>${escape(description)}</small></span>
+    </a>`).join('\n');
+  return template.replace('<!-- directory -->', () => directory).replace('<!-- picker -->', () => picker);
 }
 
 if (import.meta.main) {

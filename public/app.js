@@ -102,3 +102,26 @@
 
   if (layer) setInterval(spawn, 900);
 })();
+
+const filter = document.getElementById('filter');
+if (filter) {
+  filter.hidden = false;
+  const links = document.querySelectorAll('#tools a');
+  function search() {
+    const term = filter.value.trim().toLowerCase();
+    let matches = 0;
+    for (const link of links) {
+      link.hidden = !link.textContent.toLowerCase().includes(term);
+      if (!link.hidden) matches++;
+    }
+    document.getElementById('empty').hidden = matches > 0;
+  }
+  filter.addEventListener('input', search);
+  window.addEventListener('pageshow', search);
+  document.addEventListener('keydown', event => {
+    if (event.key === '/' && document.activeElement !== filter && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      event.preventDefault();
+      filter.focus();
+    }
+  });
+}

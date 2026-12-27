@@ -1,0 +1,54 @@
+<form id="diff-form" autocomplete="off" class="stack">
+  <div class="pair">
+    <fieldset class="panel stack">
+      <legend>Table 1 (original)</legend>
+      <textarea id="original" aria-label="Table 1 (original)" rows="6" wrap="off" spellcheck="false" autocapitalize="off" placeholder="Name&#9;Amount&#10;Acme&#9;100"></textarea>
+      <div class="actions">
+        <label><input type="checkbox" checked> First row contains headers</label>
+        <output for="original"></output>
+      </div>
+      <ul aria-label="Detected columns"></ul>
+    </fieldset>
+    <fieldset class="panel stack">
+      <legend>Table 2 (new)</legend>
+      <textarea id="updated" aria-label="Table 2 (new)" rows="6" wrap="off" spellcheck="false" autocapitalize="off" placeholder="Name&#9;Amount&#10;Acme&#9;125"></textarea>
+      <div class="actions">
+        <label><input type="checkbox" checked> First row contains headers</label>
+        <output for="updated"></output>
+      </div>
+      <ul aria-label="Detected columns"></ul>
+    </fieldset>
+  </div>
+  <div class="actions">
+    <button type="submit" class="primary" disabled>Compare tables</button>
+    <button type="button" hidden>Cancel edits</button>
+    <noscript>Enable JavaScript to compare tables in this browser.</noscript>
+  </div>
+</form>
+
+<section id="comparison" aria-labelledby="comparison-title" class="panel stack" hidden>
+  <div class="actions">
+    <h2 id="comparison-title" tabindex="-1">Comparison</h2>
+    <label><input type="checkbox" id="show-unchanged" checked> Show unchanged rows</label>
+  </div>
+  <fieldset id="key-columns" class="stack">
+    <legend>Match rows by</legend>
+    <p>Choose one or more columns that identify a row in both tables.</p>
+    <div class="actions"></div>
+  </fieldset>
+  <ul id="diff-warnings" class="notice" role="alert"></ul>
+  <div id="diff-summary" class="actions" role="status">
+    <span class="added"><strong data-count="added"></strong> added</span>
+    <span class="removed"><strong data-count="removed"></strong> removed</span>
+    <span class="modified"><strong data-count="modified"></strong> modified</span>
+    <span><strong data-count="unchanged"></strong> unchanged</span>
+  </div>
+  <p id="diff-empty"></p>
+  <div id="diff-scroll" role="region" aria-label="Comparison results" tabindex="0">
+    <table>
+      <caption class="sr-only">Table 2 compared with Table 1. Changed cells show the old value followed by the new value.</caption>
+      <thead><tr></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>

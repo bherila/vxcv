@@ -1,0 +1,24 @@
+<div class="stack">
+  <div class="actions">
+    <button type="button" id="encode" class="primary">Encode</button>
+    <button type="button" id="decode">Decode</button>
+    <label>Encoding <select id="mode"><option value="base64">Base64</option><option value="base64url">Base64url</option><option value="url">URL component</option></select></label>
+  </div>
+  <div class="pair">
+    <div class="stack">
+      <label for="source">Input</label>
+      <textarea id="source" autocomplete="off" spellcheck="false" autocapitalize="off" rows="12" placeholder="Hello, world!"></textarea>
+    </div>
+    <div class="stack">
+      <label for="result">Result</label>
+      <textarea id="result" spellcheck="false" rows="12" readonly></textarea>
+    </div>
+  </div>
+  <div class="actions">
+    <button type="button" id="copy">Copy result</button>
+    <button type="button" id="reuse">Use result as input</button>
+    <button type="button" id="clear">Clear</button>
+    <output id="feedback" for="source"></output>
+  </div>
+  <p class="notice">URL mode encodes a single component. Spaces become %20 and a literal plus sign becomes %2B.</p>
+</div>

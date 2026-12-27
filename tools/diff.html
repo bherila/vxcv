@@ -1,0 +1,23 @@
+<div class="stack">
+  <div class="pair">
+    <div class="stack">
+      <label for="original">Original text</label>
+      <textarea id="original" autocomplete="off" spellcheck="false" rows="9" placeholder="First line&#10;Original line"></textarea>
+    </div>
+    <div class="stack">
+      <label for="updated">Updated text</label>
+      <textarea id="updated" autocomplete="off" spellcheck="false" rows="9" placeholder="First line&#10;Revised line"></textarea>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="primary" id="compare" type="button">Compare</button>
+    <button id="swap" type="button">Swap sides</button>
+    <button id="clear" type="button">Clear</button>
+    <label><input id="trim" type="checkbox"> Ignore leading and trailing spaces</label>
+  </div>
+  <div class="actions">
+    <output id="feedback" for="original updated"></output>
+    <button id="copy" type="button" hidden>Copy diff</button>
+  </div>
+  <pre class="panel" id="result" tabindex="0" aria-label="Line differences" hidden></pre>
+</div>

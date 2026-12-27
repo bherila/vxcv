@@ -1,0 +1,24 @@
+<div class="stack">
+  <div class="actions">
+    <button type="button" id="toJson" class="primary">CSV to JSON</button>
+    <button type="button" id="toCsv">JSON to CSV</button>
+    <label>Separator <select id="delimiter"><option value=",">Comma</option><option value=";">Semicolon</option><option value="tab">Tab</option></select></label>
+  </div>
+  <div class="pair">
+    <div class="stack">
+      <label for="source">Input</label>
+      <textarea id="source" autocomplete="off" spellcheck="false" autocapitalize="off" rows="12" placeholder="name,count&#10;Ada,12&#10;Kai,4"></textarea>
+    </div>
+    <div class="stack">
+      <label for="result">Result</label>
+      <textarea id="result" spellcheck="false" rows="12" readonly></textarea>
+    </div>
+  </div>
+  <div class="actions">
+    <button type="button" id="copy">Copy result</button>
+    <button type="button" id="reuse">Use result as input</button>
+    <button type="button" id="clear">Clear</button>
+    <output id="feedback" for="source"></output>
+  </div>
+  <p class="notice">Use a header row or a JSON array of flat objects. CSV fields become strings. Null and missing values become empty cells. Review formulas before opening CSV in a spreadsheet.</p>
+</div>

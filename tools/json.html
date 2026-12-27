@@ -1,0 +1,25 @@
+<div class="stack">
+  <div class="actions">
+    <button type="button" id="format" class="primary">Format</button>
+    <button type="button" id="minify">Minify</button>
+    <button type="button" id="validate">Validate</button>
+    <label>Indent <select id="indent"><option value="2">2 spaces</option><option value="4">4 spaces</option></select></label>
+  </div>
+  <div class="pair">
+    <div class="stack">
+      <label for="source">Input</label>
+      <textarea id="source" autocomplete="off" spellcheck="false" autocapitalize="off" rows="12" placeholder="{&quot;name&quot;:&quot;Ada&quot;,&quot;items&quot;:[1,2]}"></textarea>
+    </div>
+    <div class="stack">
+      <label for="result">Result</label>
+      <textarea id="result" spellcheck="false" rows="12" readonly></textarea>
+    </div>
+  </div>
+  <div class="actions">
+    <button type="button" id="copy">Copy result</button>
+    <button type="button" id="reuse">Use result as input</button>
+    <button type="button" id="clear">Clear</button>
+    <output id="feedback" for="source"></output>
+  </div>
+  <p class="notice">Formatting preserves number precision, key order and quoted text.</p>
+</div>

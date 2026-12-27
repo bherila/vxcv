@@ -1,6 +1,6 @@
 import './table-diff.css'
 import { computeDiff } from './table-diff/computeDiff.ts'
-import { parseTsv } from './table-diff/parseTsv.ts'
+import { parseTsv, TableSizeError } from './table-diff/parseTsv.ts'
 import type { DiffCell, DiffResult, DiffStatus } from './table-diff/types.ts'
 
 const form = document.querySelector<HTMLFormElement>('#diff-form')!
@@ -33,7 +33,19 @@ function source(id: string) {
   const columns = panel.querySelector('ul')!
 
   function preview() {
-    const table = parseTsv(input.value, header.checked)
+    let table
+    try {
+      table = parseTsv(input.value, header.checked)
+    } catch (error) {
+      if (!(error instanceof TableSizeError)) throw error
+      input.setCustomValidity(error.message)
+      count.classList.add('error')
+      count.value = error.message
+      columns.replaceChildren()
+      return null
+    }
+    input.setCustomValidity('')
+    count.classList.remove('error')
     const rows = table.rows.length
     const width = table.headers.length
     count.value = width ? rows + (rows === 1 ? ' row' : ' rows') + ' · ' + width + (width === 1 ? ' column' : ' columns') : ''
@@ -45,10 +57,9 @@ function source(id: string) {
   preview()
   return {
     preview,
-    apply() {
+    commit() {
       input.defaultValue = input.value
       header.defaultChecked = header.checked
-      return preview()
     },
   }
 }
@@ -136,8 +147,11 @@ function selectedKeys() {
 
 form.addEventListener('submit', event => {
   event.preventDefault()
-  const first = original.apply()
-  const second = updated.apply()
+  const first = original.preview()
+  const second = updated.preview()
+  if (!first || !second) return
+  original.commit()
+  updated.commit()
   const diff = computeDiff(first, second, selectedKeys())
   const common = diff.columns.filter(column => column.common)
   keys.hidden = common.length === 0

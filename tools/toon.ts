@@ -1,4 +1,4 @@
-import { decode, encode } from '@toon-format/toon';
+import { toonToJson, jsonToToon } from './lib/toon.ts';
 import { byId, copyButton, status } from './lib/ui.ts';
 import { sharing } from './share.ts';
 
@@ -13,7 +13,7 @@ function convert(input: HTMLTextAreaElement) {
   status();
   if (!input.value.trim()) return;
   try {
-    output.value = input === toon ? JSON.stringify(decode(input.value), null, 2) : encode(JSON.parse(input.value));
+    output.value = input === toon ? toonToJson(input.value) : jsonToToon(input.value);
     valid = true;
   } catch (error) {
     status(error instanceof Error ? error.message : 'Invalid input.', true);

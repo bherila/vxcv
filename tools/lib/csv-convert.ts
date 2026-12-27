@@ -23,7 +23,17 @@ export function jsonToCsv(text: string, delimiter: string) {
       records.some(record => !record || typeof record !== 'object' || Array.isArray(record))) {
     throw new Error('Enter a nonempty JSON array of objects.');
   }
-  const keys = [...new Set(records.flatMap(record => Object.keys(record)))];
+  // Sparse records can produce a much larger rectangular table than the input.
+  const columns = new Set<string>();
+  for (const record of records) {
+    for (const key of Object.keys(record)) {
+      columns.add(key);
+      if (records.length * columns.size > 1_000_000) {
+        throw new Error('The CSV exceeds 1,000,000 cells. Reduce the number of rows or columns.');
+      }
+    }
+  }
+  const keys = [...columns];
   if (!keys.length || keys.some(key => !key.trim())) throw new Error('Each column needs a name.');
   const rows = records.map(record => keys.map(key => {
     const value = Object.hasOwn(record, key) ? record[key] : null;

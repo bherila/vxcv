@@ -1,5 +1,14 @@
 import type { ParsedTable } from './types.ts'
 
+export const MAX_CELLS = 100_000
+const MAX_COLUMNS = 1_000
+
+export class TableSizeError extends Error {
+  constructor() {
+    super('Table too large. Paste up to 1,000 columns and 100,000 cells, including blank cells.')
+  }
+}
+
 /**
  * Parse tab-separated text as copied from Excel / Google Sheets into a grid of
  * raw string cells. Handles Excel's quoting rules: a cell containing a tab,
@@ -8,18 +17,25 @@ import type { ParsedTable } from './types.ts'
  */
 function parseGrid(text: string): string[][] {
   const rows: string[][] = []
+  let width = 0
   let row: string[] = []
   let field = ''
   let inQuotes = false
   let started = false
 
   const pushField = (): void => {
+    if (row.length >= MAX_COLUMNS) throw new TableSizeError()
     row.push(field)
     field = ''
   }
   const pushRow = (): void => {
     pushField()
-    rows.push(row)
+    if (row.some(cell => cell.trim() !== '')) {
+      // A single long row sets the padded width of every previous row.
+      width = Math.max(width, row.length)
+      if (width * (rows.length + 1) > MAX_CELLS) throw new TableSizeError()
+      rows.push(row)
+    }
     row = []
     started = false
   }
@@ -67,8 +83,7 @@ function parseGrid(text: string): string[][] {
 
   // Flush trailing field/row unless the input ended exactly on a row break.
   if (started || field !== '' || row.length > 0) {
-    pushField()
-    rows.push(row)
+    pushRow()
   }
 
   return rows
@@ -86,7 +101,7 @@ function syntheticHeaders(count: number): string[] {
  * rows.
  */
 export function parseTsv(text: string, firstRowIsHeader: boolean): ParsedTable {
-  const grid = parseGrid(text).filter((cells) => cells.some((c) => c.trim() !== ''))
+  const grid = parseGrid(text)
 
   if (grid.length === 0) {
     return { headers: [], rows: [] }

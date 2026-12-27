@@ -1,6 +1,6 @@
 # vxcv
 
-App picker for [vxcv.com](https://vxcv.com). Deployment fills a static HTML template. The links work with JavaScript disabled.
+Browser tools and app picker for [vxcv.com](https://vxcv.com). Deployment fills a static HTML template. All directory links work with JavaScript disabled. Each tool loads its own bundle. The tokenizer runs in a worker and Markdown loads Mermaid only for diagrams.
 
 ```
 public/
@@ -23,25 +23,26 @@ Invalid settings stop deployment before SSH setup. The picker uses plain anchors
 
 ## Local preview
 
-Use Node 24. The example below renders synthetic links in a temporary copy and leaves the template unchanged.
+Use Node 24 and the pinned pnpm version. The build uses synthetic app links. Deploy replaces them in the tested artifact.
 
 ```sh
-node --test scripts/render.test.mjs
-preview="$(mktemp -d)"
-cp -R public/. "$preview/"
-node --input-type=module > "$preview/index.html" <<'JS'
-import { render } from './scripts/render.mjs';
-const apps = [{name: 'Sketch', description: 'Draw together', url: 'https://sketch.example.test/'}];
-console.log(render(JSON.stringify(apps), 'https://login.example.test/apps', 'example.test'));
-JS
-python3 -m http.server -b 127.0.0.1 -d "$preview" 8000
+pnpm install --frozen-lockfile
+pnpm run check
+pnpm test
+pnpm run build
+pnpm exec playwright-core install --only-shell chromium
+node scripts/browser.mjs
 ```
 
-Then open http://localhost:8000. The `.htaccess` rules apply only on the production web server.
+Serve `dist/` with Apache and allow the included rewrite and header directives. Tool paths, including `/markdown/s/{code}` and `/toon/s/{code}`, require the rewrites. The browser checks intercept requests and use fixtures for the two origins.
+
+## Publishing documents
+
+Inputs stay in the current tab unless the visitor chooses to share a Markdown or TOON document. A saved link reads title and content from bherila.net without credentials. Saving opens a first-party confirmation window on that site. Each window checks the other window and origin before exchanging the draft or saved code. Account details and session cookies stay on the publishing site. Never include real documents or share codes in tests.
 
 ## Deploy
 
-Every push to `main` runs `.github/workflows/deploy.yml`. It copies `public/` to the web host's document root with rsync over SSH, then checks the live page. The workflow reads these secrets from the `prod` environment:
+Every push to `main` runs `.github/workflows/deploy.yml`. It copies `dist/` to the web host's document root with rsync over SSH, then checks the live page. The workflow reads these secrets from the `prod` environment:
 
 | Secret | Value |
 |---|---|

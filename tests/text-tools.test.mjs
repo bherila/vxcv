@@ -7,6 +7,7 @@ import { encodeText, decodeText } from '../tools/lib/encoding.ts';
 import { instant } from '../tools/lib/instant.ts';
 import { uuids } from '../tools/lib/uuids.ts';
 import { countText } from '../tools/lib/token-count.ts';
+import { textareaText } from '../tools/lib/ui.ts';
 
 test('format and minify change only JSON whitespace', () => {
   const raw = '{"id":9007199254740993,"id":1.20e+03,"text":"\\\" [a, b] ","items":[{},[]]}';
@@ -97,4 +98,45 @@ test('token counts depend on the encoding and treat special markers as text', as
   assert.equal(await countText('<|endoftext|>', 'o200k_base'), 7);
   assert.equal(await countText('Hello, world!', 'cl100k_base'), 4);
   assert.equal(await countText('', 'o200k_base'), 0);
+});
+
+test('reusing decoded text preserves its original line endings until an edit', () => {
+  class Textarea extends EventTarget {
+    #value = '';
+    set value(text) { this.#value = text.replace(/\r\n?/g, '\n'); }
+    get value() { return this.#value; }
+  }
+  for (const [mode, encoded, decoded] of [
+    ['base64', 'YQ0KYg==', 'a\r\nb'],
+    ['url', 'a%0Db', 'a\rb'],
+  ]) {
+    const field = new Textarea();
+    const input = textareaText(field);
+    const result = textareaText(new Textarea());
+    result.write(decodeText(encoded, mode));
+    assert.equal(result.read(), decoded);
+    input.write(result.read());
+    assert.equal(field.value, 'a\nb');
+    assert.equal(encodeText(input.read(), mode), encoded);
+    field.value += '!';
+    field.dispatchEvent(new Event('input'));
+    assert.equal(input.read(), 'a\nb!');
+  }
+});
+
+test('ignoring surrounding spaces still compares final newline and blank lines', () => {
+  const changed = compareLines('  a ', '\ta\n', true);
+  assert.equal(changed.removed, 1);
+  assert.equal(changed.added, 1);
+  assert.equal(changed.parts.map(part => part.text).join(''), '-   a \n\\ No newline at end\n+ \ta\n');
+  assert.equal(compareLines('a\n', 'a', true).removed, 1);
+  assert.equal(compareLines('a\n', 'a\n\n', true).added, 1);
+  assert.equal(compareLines(' a \n \tb ', 'a\nb', true).added, 0);
+  assert.equal(compareLines(' a \n \tb ', 'a\nb', false).added, 2);
+  assert.equal(compareLines('', '', true).parts.length, 0);
+});
+
+test('wide sparse records are rejected before allocating a dense CSV', () => {
+  const sparse = Array.from({ length: 1001 }, (_, i) => ({ ['field' + i]: 'x' }));
+  assert.throws(() => jsonToCsv(JSON.stringify(sparse), ','), /1,000,000 cells/);
 });

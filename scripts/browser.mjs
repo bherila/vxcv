@@ -3,7 +3,10 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { tools } from './tools.mjs';
 
-const csp = readFileSync('dist/.htaccess', 'utf8').match(/Content-Security-Policy "([^"]+)"/)[1];
+const [rootPolicy, toolPolicy] = Array.from(
+  readFileSync('dist/.htaccess', 'utf8').matchAll(/Content-Security-Policy "([^"]+)"/g), match => match[1],
+);
+assert.ok(toolPolicy.includes('https://bherila.net/tools/shared/'));
 const site = 'https://vxcv.com';
 const store = 'https://bherila.net';
 const browser = await chromium.launch();
@@ -28,7 +31,7 @@ try {
     }
     const path = url.pathname === '/' ? '/index.html' :
       request.isNavigationRequest() ? '/' + url.pathname.split('/')[1] + '.html' : url.pathname;
-    return route.fulfill({path: 'dist' + path, headers: {'Content-Security-Policy': csp}});
+    return route.fulfill({path: 'dist' + path, headers: {'Content-Security-Policy': path === '/index.html' ? rootPolicy : toolPolicy}});
   });
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
@@ -50,6 +53,10 @@ try {
       assert.match(await page.inputValue('#toon'), /name: Ada/);
       await page.fill('#toon', 'x: 12');
       assert.equal(JSON.parse(await page.inputValue('#json')).x, 12);
+      await page.fill('#json', '{"id":9007199254740993}');
+      assert.equal(await page.inputValue('#toon'), '');
+      await page.click('#save');
+      assert.match(await page.innerText('#sharing'), /valid content/);
     } else if (slug === 'tokens') {
       await page.fill('#source', 'Hello');
       await page.waitForFunction(() => document.querySelector('#count').textContent === '1');
@@ -65,6 +72,11 @@ try {
       await page.fill('#source', {json:'{"a":5}', csv:'name\nAda', time:'0', base64:'hi'}[slug]);
       await page.click('button.primary');
       assert.ok((await page.inputValue(slug === 'time' ? '#iso' : '#result')).length);
+      if (slug === 'base64') {
+        await page.fill('#source', 'YQ0KYg==');
+        for (const operation of ['decode', 'reuse', 'encode']) await page.click('#' + operation);
+        assert.equal(await page.inputValue('#result'), 'YQ0KYg==');
+      }
     }
   }
 

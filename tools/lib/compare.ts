@@ -1,7 +1,21 @@
-import { diffLines } from 'diff';
+import { diffArrays } from 'diff';
+
+function lines(text: string) {
+  return text ? text.split(/(?<=\n)/) : [];
+}
+
+// diffLines' ignoreWhitespace also trims the final newline. Keep each
+// terminator on its line and compare it separately from the trimmed text.
+function sameTrimmedLine(left: string, right: string) {
+  return left.endsWith('\n') === right.endsWith('\n') && left.trim() === right.trim();
+}
 
 export function compareLines(before: string, after: string, ignoreWhitespace: boolean) {
-  const changes = diffLines(before, after, { ignoreWhitespace, timeout: 1500, maxEditLength: 6000 });
+  const changes = diffArrays(lines(before), lines(after), {
+    comparator: ignoreWhitespace ? sameTrimmedLine : undefined,
+    timeout: 1500,
+    maxEditLength: 6000,
+  });
   if (!changes) throw new Error('Too many differences. Compare shorter sections.');
   let added = 0;
   let removed = 0;
@@ -10,10 +24,9 @@ export function compareLines(before: string, after: string, ignoreWhitespace: bo
     if (change.removed) removed += change.count;
     const tag = change.added ? 'ins' : change.removed ? 'del' : 'span';
     const prefix = change.added ? '+ ' : change.removed ? '- ' : '  ';
-    const lines = change.value.split('\n');
-    const last = change.value.endsWith('\n') ? '' : '\\ No newline at end\n';
-    if (!last) lines.pop();
-    return { tag, text: prefix + lines.join('\n' + prefix) + '\n' + last };
+    let text = change.value.map(line => prefix + line).join('');
+    if (!text.endsWith('\n')) text += '\n\\ No newline at end\n';
+    return { tag, text };
   });
   return { parts, added, removed };
 }

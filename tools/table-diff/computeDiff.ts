@@ -1,4 +1,5 @@
 import { detectColumnType, normalizeForCompare } from './columnTypes.ts'
+import { MAX_CELLS } from './parseTsv.ts'
 import type { ColumnMeta, DiffCell, DiffResult, DiffRow, DiffStatus, ParsedTable } from './types.ts'
 
 interface RowRecord {
@@ -116,6 +117,28 @@ export function computeDiff(
   table2: ParsedTable,
   selectedKeys: string[],
 ): DiffResult {
+  // Normalization also fills blank headers, which can collide with supplied names.
+  const invalid = (message: string): DiffResult => ({
+    columns: [], keyColumns: [], rows: [], warnings: [message],
+    summary: { added: 0, removed: 0, modified: 0, unchanged: 0 },
+  })
+  for (const [index, table] of [table1, table2].entries()) {
+    const names = new Set<string>()
+    for (const name of table.headers) {
+      if (names.has(name)) {
+        return invalid(`Table ${index + 1} has a duplicate column “${name}”. Give each column a unique header or turn off headers.`)
+      }
+      names.add(name)
+    }
+  }
+
+  // A wide table and a tall table can fit individually but exceed the limit
+  // when displaying every column from both tables on every result row.
+  const width = new Set([...table1.headers, ...table2.headers]).size
+  if (width * (table1.rows.length + table2.rows.length) > 2 * MAX_CELLS) {
+    return invalid('The comparison is too large. Paste fewer rows or remove unneeded columns.')
+  }
+
   const columns = buildColumns(table1, table2)
   const commonColumns = columns.filter((c) => c.common).map((c) => c.name)
   const warnings: string[] = []

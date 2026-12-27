@@ -65,7 +65,7 @@ export function render(list, switcher, site = 'vxcv.com') {
   if (!template.includes('<!-- picker -->')) throw new Error('Missing app picker placeholder.');
   const directory = tools.map(({slug, name, icon, description}) =>
     `<a class="app tool" href="/${slug}">
-      <span class="app-icon" aria-hidden="true">${escape(icon)}</span>
+      <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${escape(icon)}"/></svg>
       <span><strong>${escape(name)}</strong><small>${escape(description)}</small></span>
     </a>`).join('\n');
   return template.replace('<!-- directory -->', () => directory).replace('<!-- picker -->', () => picker);

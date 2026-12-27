@@ -9,8 +9,8 @@
     "test": "node --test scripts/*.test.mjs tests/*.test.mjs"
   },
   "dependencies": {
+    "@date-fns/utc": "2.1.1",
     "@toon-format/toon": "4.4.0",
-    "currency.js": "2.0.4",
     "date-fns": "4.4.0",
     "diff": "10.0.1",
     "dompurify": "3.5.2",

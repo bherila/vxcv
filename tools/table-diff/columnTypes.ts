@@ -1,4 +1,4 @@
-import currency from 'currency.js'
+import { UTCDateMini } from '@date-fns/utc'
 import { isValid, parse } from 'date-fns'
 
 import type { ColumnType } from './types.ts'
@@ -23,34 +23,42 @@ const DATE_FORMATS = [
   'MMMM d, yyyy',
 ] as const
 
-// Fixed reference so parsing is deterministic and never reads the wall clock.
-const REFERENCE = new Date(2000, 0, 1)
+// These are spreadsheet wall times. Parsing in UTC avoids local DST gaps.
+const REFERENCE = new UTCDateMini(2000, 0, 1)
 
 interface ParsedDate {
   ms: number
   hasTime: boolean
 }
 
-/** Strip currency symbols, thousands separators, %, and parenthesised negatives. */
-function numericCandidate(value: string): string | null {
-  const trimmed = value.trim()
-  if (trimmed === '') {
-    return null
+/** Compare decimal digits directly, including values beyond Number precision. */
+function normalizeNumber(value: string): string | null {
+  const text = value.trim()
+  const accounting = text.startsWith('(') && text.endsWith(')')
+  const number = (accounting ? text.slice(1, -1) : text).replace(/[$€£¥₹\s]/g, '')
+  const match = /^([+-]?)(\d{1,3}(?:,\d{3})+|\d*)(?:\.(\d+))?(%?)$/.exec(number)
+  if (!match) return null
+
+  const [, sign, integer, decimals = '', percent] = match
+  if ((!integer && !decimals) || (accounting && sign)) return null
+  let whole = integer.replaceAll(',', '')
+  let fraction = decimals
+  if (percent) {
+    // Move the decimal point two places without rounding small percentages.
+    fraction = whole.slice(-2).padStart(2, '0') + fraction
+    whole = whole.slice(0, -2)
   }
-  const negative = /^\(.*\)$/.test(trimmed)
-  const stripped = trimmed
-    .replace(/^\(|\)$/g, '')
-    .replace(/[$€£¥₹,\s]/g, '')
-    .replace(/%$/, '')
-  if (stripped === '' || !/\d/.test(stripped) || !/^[+-]?\d*\.?\d+$/.test(stripped)) {
-    return null
-  }
-  return negative ? `-${stripped}` : stripped
+
+  whole = whole.replace(/^0+/, '') || '0'
+  let end = fraction.length
+  while (end && fraction[end - 1] === '0') end--
+  if (whole === '0' && !end) return '0'
+  const prefix = accounting || sign === '-' ? '-' : ''
+  return prefix + whole + (end ? '.' + fraction.slice(0, end) : '')
 }
 
 export function isNumberLike(value: string): boolean {
-  const candidate = numericCandidate(value)
-  return candidate !== null && Number.isFinite(Number(candidate))
+  return normalizeNumber(value) !== null
 }
 
 function parseDateValue(value: string): ParsedDate | null {
@@ -106,8 +114,7 @@ export function normalizeForCompare(value: string, type: ColumnType): string {
     return ''
   }
   if (type === 'number') {
-    const candidate = numericCandidate(trimmed)
-    return candidate !== null ? String(currency(candidate).value) : trimmed
+    return normalizeNumber(trimmed) ?? trimmed
   }
   if (type === 'date' || type === 'datetime') {
     const parsed = parseDateValue(trimmed)

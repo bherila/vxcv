@@ -100,3 +100,59 @@ test('handles empty tables and unrelated headers explicitly', () => {
   assert.deepEqual(unrelated.rows, [])
   assert.match(unrelated.warnings.join(' '), /no common columns/i)
 })
+
+test('keeps sub-cent changes and large numeric row keys distinct', () => {
+  const diff = compare(
+    'ID\tMeasure\n9007199254740992\t0.001\n9007199254740993\t1234567890123456789.001',
+    'ID\tMeasure\n9007199254740993\t1234567890123456789.0010\n9007199254740992\t0.002',
+  )
+  assert.deepEqual(diff.warnings, [])
+  assert.deepEqual(diff.rows.map(row => row.status), ['unchanged', 'modified'])
+  assert.equal(diff.rows[1].cells.Measure.oldValue, '0.001')
+  assert.equal(compare('ID\n0.001', 'ID\n0.002').summary.added, 1)
+  assert.equal(normalizeForCompare('($1,000.000010)', 'number'), '-1000.00001')
+  assert.equal(normalizeForCompare('-0.00', 'number'), '0')
+})
+
+test('accounts for percentage scale without rounding', () => {
+  assert.equal(compare('ID\tRate\n1\t10%', 'ID\tRate\n1\t10').summary.modified, 1)
+  assert.equal(compare('ID\tRate\n1\t10%', 'ID\tRate\n1\t0.1').summary.unchanged, 1)
+  assert.equal(normalizeForCompare('(.003%)', 'number'), '-0.00003')
+  assert.equal(normalizeForCompare('1,230.4%', 'number'), '12.304')
+  assert.equal(normalizeForCompare('0001%', 'number'), '0.01')
+})
+
+test('prevents duplicate trimmed and generated column names from overwriting cells', () => {
+  const repeated = compare('ID\t Amount \tAmount\n1\t2\t3', 'ID\tAmount\tAmount\n1\t4\t3')
+  assert.deepEqual(repeated.rows, [])
+  assert.match(repeated.warnings[0], /Table 1.*duplicate column.*Amount.*unique/)
+  const generated = compare('ID\tColumn 2\n1\t2', 'ID\t\tColumn 2\n1\t3\t4')
+  assert.deepEqual(generated.rows, [])
+  assert.match(generated.warnings[0], /Table 2.*duplicate column.*Column 2/)
+})
+
+test('calendar values are independent of the local daylight-saving gap', () => {
+  const originalTimezone = process.env.TZ
+  try {
+    for (const zone of ['America/New_York', 'UTC']) {
+      process.env.TZ = zone
+      const diff = compare('ID\tTime\n1\t2024-03-10 02:30', 'ID\tTime\n1\t2024-03-10 03:30')
+      assert.equal(diff.summary.modified, 1)
+      assert.equal(normalizeForCompare('2024-03-10 02:30', 'datetime'), String(Date.UTC(2024, 2, 10, 2, 30)))
+    }
+  } finally {
+    if (originalTimezone === undefined) delete process.env.TZ
+    else process.env.TZ = originalTimezone
+  }
+})
+
+test('bounds expansion before padding and before combining wide and tall tables', () => {
+  const wide = Array.from({ length: 500 }, (_, i) => 'C' + i).join('\t')
+  const tall = 'C0\n' + '1\n'.repeat(500)
+  assert.throws(() => parseTsv('x\t'.repeat(10000) + '\n' + '1\n'.repeat(10000), true), /Table too large/)
+  assert.throws(() => parseTsv(wide + '\n' + tall, true), /Table too large/)
+  assert.throws(() => parseTsv(tall + wide, false), /Table too large/)
+  const diff = compare(wide + '\n1', tall)
+  assert.match(diff.warnings[0], /comparison is too large/)
+  assert.deepEqual(diff.rows, [])
+})

@@ -405,7 +405,7 @@ body {
 .card h2 { margin: 32px 0 0; }
 .card nav { margin-top: 18px; }
 .card .tool { grid-template-columns: auto 1fr; padding: 15px; }
-.tool .app-icon { display: grid; place-items: center; font: bold 18px var(--font-mono); }
+.status a:hover { text-decoration: underline; }
 #filter { width: min(100%, 480px); margin-top: 22px; }
 .workspace {
   position: relative;

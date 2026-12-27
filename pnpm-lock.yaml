@@ -212,12 +212,12 @@ importers:
 
   .:
     dependencies:
+      '@date-fns/utc':
+        specifier: 2.1.1
+        version: 2.1.1
       '@toon-format/toon':
         specifier: 4.4.0
         version: 4.4.0
-      currency.js:
-        specifier: 2.0.4
-        version: 2.0.4
       date-fns:
         specifier: 4.4.0
         version: 4.4.0
@@ -257,6 +257,9 @@ importers:
         version: 8.4.6(@types/node@26.6.12)
 
 packages:
+
+  '@date-fns/utc@2.1.1':
+    resolution: {integrity: sha512-SlJDfG6RPeEX8wEVv6ZB3kak4MmbtyiI2qX/5zuKdordbrhB/iaJ58GVMZgJ6P1sJaM1gMgENFYYeg1JWrCFrA==}
 
   '@mermaid-js/core@13.0.0':
     resolution: {integrity: sha512-JRZ3X1hfxN/WOmtM+7eAAFoqOmnPWjti4i6O7csP7YVSVtwETZFMHdtj7uZ+sP1AqbOElO9cPCCPMdF6NZmjmQ==}
@@ -755,10 +758,6 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  currency.js@2.0.4:
-    resolution: {integrity: sha512-6/OplJYgJ0RUlli74d93HJ/OsKVBi8lB1+Z6eJYS1YZzBuIp4qKKHpJ7ad+GvTlWmLR/hLJOWTykN5Nm8NJ7+w==}
-    engines: {node: '>=4'}
-
   date-fns@4.4.0:
     resolution: {integrity: sha512-+1UMbeh68lH1SegH83CGWwpb6OHHbpSgr3+s5Eww5M4CAgswBpoWS0AjTOfEJ33HiYKz1hdj/KTFprzXHmq/6w==}
 
@@ -972,6 +971,8 @@ packages:
         optional: true
 
 snapshots:
+
+  '@date-fns/utc@2.1.1': {}
 
   '@mermaid-js/core@13.0.0': {}
 
@@ -1282,8 +1283,6 @@ snapshots:
 
   '@typescript/typescript-win32-x64@7.1.2':
     optional: true
-
-  currency.js@2.0.4: {}
 
   date-fns@4.4.0: {}
 

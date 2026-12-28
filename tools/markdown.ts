@@ -2,6 +2,7 @@ import DOMPurify from 'dompurify';
 import { Marked } from 'marked';
 import hljs from 'highlight.js/lib/common';
 import { byId, copyButton, status } from './lib/ui.ts';
+import { openIn, receive } from './lib/transfer.ts';
 import { sharing } from './share.ts';
 
 const source = byId<HTMLTextAreaElement>('source');
@@ -73,7 +74,10 @@ byId('download').onclick = () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 };
-sharing('markdown', () => source.value, text => {
+function load(text: string) {
   source.value = text;
   render();
-});
+}
+openIn(byId('copy-source'), ['tokens', 'diff', 'text', 'mask'], () => ({ text: source.value }));
+receive(({ text = '' }) => load(text));
+sharing('markdown', () => source.value, load);

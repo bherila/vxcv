@@ -1,0 +1,56 @@
+<div class="actions" id="modes" role="group" aria-label="What to do">
+  <button type="button" data-mode="link" aria-pressed="true">Link or text</button>
+  <button type="button" data-mode="wifi" aria-pressed="false">Wi-Fi</button>
+  <button type="button" data-mode="contact" aria-pressed="false">Contact</button>
+  <button type="button" data-mode="read" aria-pressed="false">Read a code</button>
+  <button type="button" id="clear">Clear session</button>
+</div>
+<div id="make">
+  <section class="stack" aria-label="Contents">
+    <div class="stack" data-fields="link">
+      <label>Link or text <textarea id="text" rows="4" placeholder="https://" spellcheck="false" autocapitalize="off"></textarea></label>
+      <p>The code holds this text itself. It never expires, and this page adds no tracking.</p>
+    </div>
+    <div class="stack" data-fields="wifi" hidden>
+      <label>Network name <input type="text" id="network" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+      <label id="password-field">Password <input type="text" id="password" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+      <label>Security <select id="security">
+        <option value="WPA">WPA, WPA2 or WPA3</option>
+        <option value="WEP">WEP</option>
+        <option value="nopass">No password</option>
+      </select></label>
+      <label class="check"><input type="checkbox" id="hidden"> Hidden network</label>
+      <p id="wifi-note">Anyone who scans or photographs this code can read the password.</p>
+    </div>
+    <div class="stack" data-fields="contact" hidden>
+      <label>Given name <input type="text" id="given" autocomplete="off"></label>
+      <label>Family name <input type="text" id="family" autocomplete="off"></label>
+      <label>Phone <input type="tel" id="phone" autocomplete="off"></label>
+      <label>Email <input type="email" id="email" autocomplete="off" spellcheck="false"></label>
+      <p>Anyone who scans this code gets every detail you enter here.</p>
+    </div>
+  </section>
+  <section class="stack" aria-label="Code">
+    <div id="frame">
+      <svg id="code" role="img" shape-rendering="crispEdges" hidden><path id="dots"></path></svg>
+      <p id="message" role="status"></p>
+    </div>
+    <p id="advice" role="status"></p>
+    <div class="actions">
+      <button type="button" id="png" class="primary" disabled>Download PNG</button>
+      <button type="button" id="svg" disabled>Download SVG</button>
+      <button type="button" id="copy" disabled>Copy image</button>
+    </div>
+  </section>
+</div>
+<div id="read" class="stack" hidden>
+  <input type="file" id="file" accept="image/*" aria-label="Choose images of codes" multiple hidden>
+  <section id="drop" aria-label="Read a code">
+    <h2>Drop an image of a code here</h2>
+    <button type="button" id="choose" class="primary">Choose image…</button>
+    <p>You can also paste a screenshot.</p>
+  </section>
+  <div id="results" class="stack"></div>
+</div>
+<output id="feedback"></output>
+<p class="notice">The code readers are open source. <a href="/assets/qr-licenses.txt">Licenses</a></p>

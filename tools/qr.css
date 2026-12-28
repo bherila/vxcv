@@ -1,0 +1,66 @@
+[data-tool=qr] :is(h2, p) { margin: 0; }
+[data-tool=qr] :is(p, dt) { color: var(--text-muted); }
+[data-tool=qr] h2 { font-size: 1.15rem; }
+[data-tool=qr] :is(button, input:not([type=checkbox]), select) { min-height: 44px; }
+[data-tool=qr] button[aria-pressed=true] { background: var(--lit-fill); border-color: var(--accent); }
+[data-tool=qr] #clear { margin-inline-start: auto; }
+[data-tool=qr] #feedback { min-height: 1.5em; }
+
+[data-tool=qr] #make { display: flex; flex-wrap: wrap; gap: 24px 32px; align-items: flex-start; }
+[data-tool=qr] #make > :first-child { flex: 3 1 340px; min-width: 0; }
+[data-tool=qr] #make > :last-child { flex: 2 1 280px; min-width: 0; justify-items: center; }
+[data-tool=qr] #make .actions { justify-content: center; }
+[data-tool=qr] label { display: grid; gap: 6px; }
+[data-tool=qr] label :is(input:not([type=checkbox]), select, textarea) { width: 100%; font-weight: 500; }
+[data-tool=qr] .check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+[data-tool=qr] .check input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+
+/* Codes stay dark on light in both themes, because many readers need that. */
+[data-tool=qr] #frame {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 340px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--tile-border);
+  border-radius: 12px;
+  background: var(--bg);
+  text-align: center;
+}
+[data-tool=qr] #frame:has(#code:not([hidden])) { background: #fff; }
+[data-tool=qr] #code { display: block; width: 100%; }
+[data-tool=qr] #message { padding: 20px; }
+[data-tool=qr] #message:empty, [data-tool=qr] #advice:empty { display: none; }
+
+[data-tool=qr] #drop {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: clamp(30px, 6vw, 52px) 20px;
+  border: 2px dashed color-mix(in srgb, var(--text-muted) 55%, var(--tile));
+  border-radius: 14px;
+  background: var(--bg);
+  text-align: center;
+}
+[data-tool=qr] #drop h2 { font-size: 1.4rem; letter-spacing: -.02em; }
+[data-tool=qr].dropping { outline: 3px solid var(--accent); }
+[data-tool=qr] .contents {
+  display: block;
+  max-height: 20rem;
+  overflow: auto;
+  padding: 14px;
+  border: 1px solid var(--tile-border);
+  border-radius: 10px;
+  background: var(--bg);
+  font-size: 1.05rem;
+  white-space: pre-wrap;
+}
+[data-tool=qr] .contents:has(strong) { color: var(--text-muted); }
+/* The host stays in one piece where it fits. */
+[data-tool=qr] .contents strong { display: inline-block; max-width: 100%; color: var(--text); }
+[data-tool=qr] .code-point { padding: 1px 4px; border-radius: 5px; background: light-dark(#ffd5df, #5b1b30); color: var(--text); font-size: .8em; }
+[data-tool=qr] dl { display: grid; grid-template-columns: minmax(5rem, auto) minmax(0, 1fr); gap: 8px 18px; margin: 0; }
+[data-tool=qr] dd { margin: 0; font-weight: 600; white-space: pre-wrap; }
+[data-tool=qr] .warning { padding: 10px 14px; border-inline-start: 4px solid; color: light-dark(#ad1c38, #ff9da9); font-weight: 600; }
+[data-tool=qr] summary { min-height: 44px; align-content: center; cursor: pointer; font-weight: 600; }

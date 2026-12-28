@@ -1,16 +1,19 @@
 import { checkKeyboard } from './keyboard.mjs';
 import { checkPdf } from './pdf.mjs';
 import { checkRegex } from './regex.mjs';
+import { headers } from './headers.mjs';
+import { checkTransfer } from './transfer.mjs';
 import { chromium } from 'playwright-core';
-import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { tools } from './tools.mjs';
 
-const [rootPolicy, toolPolicy, pdfPolicy] = Array.from(
-  readFileSync('dist/.htaccess', 'utf8').matchAll(/Content-Security-Policy "([^"]+)"/g), match => match[1],
-);
-assert.ok(toolPolicy.includes('https://bherila.net/tools/shared/'));
-assert.doesNotMatch(pdfPolicy, /https?:/);
+for (const {slug, shares} of tools) {
+  const other = headers(slug + '.html')['Content-Security-Policy'].match(/https?:[^ ;]+/g);
+  assert.deepEqual(other, shares ? ['https://bherila.net/tools/shared/'] : null, slug);
+}
+assert.doesNotMatch(headers('assets/worker.js')['Content-Security-Policy'], /https?:/);
+// Name tools to check only those, as in `node scripts/browser.mjs json csv`.
+const only = process.argv.slice(2);
 const site = 'https://vxcv.com';
 const store = 'https://bherila.net';
 const browser = await chromium.launch();
@@ -37,7 +40,7 @@ try {
     }
     const path = url.pathname === '/' ? '/index.html' :
       request.isNavigationRequest() ? '/' + url.pathname.split('/')[1] + '.html' : url.pathname;
-    return route.fulfill({path: 'dist' + path, headers: {'Content-Security-Policy': path === '/index.html' ? rootPolicy : path === '/pdf.html' ? pdfPolicy : toolPolicy}});
+    return route.fulfill({path: 'dist' + path, headers: headers(path)});
   });
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
@@ -47,6 +50,7 @@ try {
   await page.fill('#filter', 'spreadsheet');
   assert.equal(await page.locator('#tools a:visible').count(), 1);
   for (const {slug} of tools) {
+    if (only.length && !only.includes(slug)) continue;
     console.log('Checking ' + slug);
     await page.goto(site + '/' + slug);
     await page.keyboard.press('Meta+k');
@@ -82,6 +86,8 @@ try {
     } else if (slug === 'uuid') {
       await page.click('#generate');
       assert.match(await page.inputValue('#result'), /-4[0-9a-f]{3}-/);
+    } else if (!['json', 'csv', 'time', 'base64'].includes(slug)) {
+      await (await import('./' + slug + '.mjs')).check(page, requests);
     } else {
       await page.fill('#source', {json:'{"a":5}', csv:'name\nAda', time:'0', base64:'hi'}[slug]);
       await page.click('button.primary');
@@ -94,6 +100,7 @@ try {
     }
   }
 
+  await checkTransfer(page, site);
   await page.evaluate(() => localStorage.removeItem('vxcv-recent'));
   await page.goto(site + '/markdown/s/Ab12');
   assert.equal(await page.evaluate(() => localStorage.getItem('vxcv-recent')), null);

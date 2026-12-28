@@ -1,0 +1,30 @@
+[data-tool=mask] .pair { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 20px; }
+[data-tool=mask] .pair > section { gap: 8px; }
+[data-tool=mask] .label { font-weight: 600; }
+[data-tool=mask] .end { margin-inline-start: auto; }
+[data-tool=mask] .grow { flex: 1 1 320px; margin: 0; }
+[data-tool=mask] form .grow { flex-basis: 180px; }
+[data-tool=mask] :is(button, form input) { min-height: 44px; }
+[data-tool=mask] button[aria-pressed=true] { background: var(--lit-fill); border-color: var(--accent); }
+[data-tool=mask] #feedback { min-height: 1.5em; }
+[data-tool=mask] .rule { padding-top: 18px; border-top: 1px solid var(--tile-border); }
+[data-tool=mask] .field {
+  height: 360px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--text-muted) 55%, var(--tile));
+  border-radius: 10px;
+  background: var(--bg);
+}
+[data-tool=mask] .field:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* Out of date. The delay keeps quick updates from flickering. */
+[data-tool=mask] [aria-busy=true] { opacity: .45; transition: opacity 0s .3s; }
+[data-tool=mask] fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+[data-tool=mask] :is(legend, h2) { margin: 0; padding: 0; font-size: 18px; font-weight: 600; line-height: 1.5; }
+[data-tool=mask] fieldset label { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 400; cursor: pointer; }
+[data-tool=mask] fieldset input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+[data-tool=mask] fieldset span { flex: 1; }
+[data-tool=mask] fieldset strong { font-variant-numeric: tabular-nums; }
+[data-tool=mask] #restore-notes { margin: 0; padding-inline-start: 1.2em; }
+[data-tool=mask] :is(#phrases, #ideas) { max-height: 220px; overflow-y: auto; padding: 4px; margin: -4px; }
+[data-tool=mask] #phrases:empty { display: none; }
+[data-tool=mask] :is(#phrases, #ideas) button { overflow-wrap: anywhere; }

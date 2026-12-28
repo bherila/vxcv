@@ -5,6 +5,7 @@ import { editor } from './lib/editor.ts';
 import { regexClient } from './lib/regex-client.ts';
 import { exportLimit, matchLimit, oneLine } from './lib/regex-search.ts';
 import { columnNames, firstMatch, flagChoices, paint, parseLiteral, patternError, tokenize } from './lib/regex.ts';
+import { openIn, receive } from './lib/transfer.ts';
 import { byId, status } from './lib/ui.ts';
 import { virtualRows } from './lib/virtual-rows.ts';
 
@@ -397,22 +398,29 @@ const delimiter = () => {
   return value === 'tab' ? '\t' : value;
 };
 
-async function save(copy: boolean) {
+class ExportProblem extends Error {}
+
+function exported() {
   const active = results!;
-  const name = listing ? 'matches.txt' : delimiter() === '\t' ? 'matches.tsv' : 'matches.csv';
   exporting = true;
   updateExport();
-  status(copy ? 'Copying…' : 'Preparing the file…');
-  let problem = '';
-  const file = client.export(listing
+  return client.export(listing
     ? { format: 'list', group: Number(group.value), rows: active.rows }
     : { format: 'csv', delimiter: delimiter(), header: !byId<HTMLInputElement>('header').checked ? null :
       active.columns.length ? active.columns : ['match'] }).then(blob => {
-    if (blob === null) problem = 'Export exceeds ' + exportLimit / 1024 / 1024 + ' MB. Narrow the pattern or use less text.';
-    else if (!blob || timer || next || results !== active) problem = 'The text or pattern changed. Try again.';
-    if (problem) throw new Error(problem);
-    return blob!;
+    if (blob === null) throw new ExportProblem('Export exceeds ' + exportLimit / 1024 / 1024 + ' MB. Narrow the pattern or use less text.');
+    if (!blob || timer || next || results !== active) throw new ExportProblem('The text or pattern changed. Try again.');
+    return blob;
+  }).finally(() => {
+    exporting = false;
+    updateExport();
   });
+}
+
+async function save(copy: boolean) {
+  const name = listing ? 'matches.txt' : delimiter() === '\t' ? 'matches.tsv' : 'matches.csv';
+  status(copy ? 'Copying…' : 'Preparing the file…');
+  const file = exported();
   try {
     if (copy) {
       // Safari needs the clipboard call to start during the click.
@@ -427,14 +435,14 @@ async function save(copy: boolean) {
       status('Saved ' + name + '.');
     }
   } catch {
-    await file.catch(() => {});
-    status(problem || (copy ? 'Could not copy these results. Use Download.' : 'Could not save this file.'), true);
-  } finally {
-    exporting = false;
-    updateExport();
+    const problem = await file.then(() => null, (error: unknown) => error);
+    status(problem instanceof ExportProblem ? problem.message :
+      copy ? 'Could not copy these results. Use Download.' : 'Could not save this file.', true);
   }
 }
 
+openIn(button('download'), ['csv', 'diff', 'text', 'mask'], () =>
+  button('download').disabled ? {} : exported().then(async blob => ({ text: await blob.text() })));
 button('copy').addEventListener('click', () => void save(true));
 button('download').addEventListener('click', () => void save(false));
 
@@ -474,3 +482,4 @@ button('clear').addEventListener('click', () => {
 setFlags(flags);
 showColumns();
 measure();
+receive(({ text = '' }) => load(text));

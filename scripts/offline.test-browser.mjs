@@ -1,5 +1,7 @@
+import { headers } from './headers.mjs';
+import { checkTransfer } from './transfer.mjs';
 import { chromium } from 'playwright-core';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname } from 'node:path';
 import assert from 'node:assert/strict';
@@ -9,9 +11,9 @@ import { tools } from './tools.mjs';
 const types = {
   '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml',
   '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.bin': 'application/octet-stream',
+  '.wasm': 'application/wasm',
 };
 const pages = new Set(tools.map(tool => '/' + tool.slug));
-const [rootPolicy, , pdfPolicy] = Array.from(readFileSync('dist/.htaccess', 'utf8').matchAll(/Content-Security-Policy "([^"]+)"/g), match => match[1]);
 // Hold the first bundle so a reload exercises an in-progress installation.
 const pause = Promise.withResolvers();
 const server = createServer(async (req, res) => {
@@ -20,7 +22,7 @@ const server = createServer(async (req, res) => {
   const file = path === '/' ? '/index.html' : pages.has(path) ? path + '.html' : path;
   try {
     const data = readFileSync('dist' + file);
-    res.writeHead(200, {'Content-Type': types[extname(file)], 'Content-Security-Policy': path === '/pdf' ? pdfPolicy : rootPolicy});
+    res.writeHead(200, {'Content-Type': types[extname(file)], ...headers(file)});
     res.end(data);
   } catch {
     res.writeHead(404).end();
@@ -38,7 +40,7 @@ try {
   await page.click('#offline');
   await page.waitForFunction(async () => !!(await navigator.serviceWorker.getRegistration())?.installing);
   await page.reload();
-  await page.getByText('Saving the twelve tools on this device…').waitFor();
+  await page.getByText('Saving the tools on this device…').waitFor();
   pause.resolve();
   await page.getByText('Tools saved offline').waitFor();
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
@@ -79,12 +81,16 @@ try {
       await page.getByText('Ready offline.').waitFor();
       await checkOfflinePdf(page);
     }
+    // Newer tools keep both of their browser checks in scripts/<slug>.mjs.
+    const own = path !== '/' && './' + path.slice(1) + '.mjs';
+    if (own && existsSync(new URL(own, import.meta.url))) await (await import(own)).checkOffline?.(page);
     if (path === '/json') {
       await page.fill('#source', '{ "works": true }');
       await page.click('#minify');
       assert.equal(await page.inputValue('#result'), '{"works":true}');
     }
   }
+  await checkTransfer(page, origin);
 } finally {
   pause.resolve();
   await browser.close();

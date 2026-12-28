@@ -1,5 +1,5 @@
 import { history, historyKeymap, standardKeymap } from '@codemirror/commands';
-import { EditorState, type Extension } from '@codemirror/state';
+import { EditorState, type Extension, type Text } from '@codemirror/state';
 import { EditorView, keymap, placeholder } from '@codemirror/view';
 
 const theme = EditorView.theme({
@@ -26,9 +26,9 @@ export function editor(host: HTMLElement, label: string, hint: string, extension
       'aria-label': label, spellcheck: 'false', autocorrect: 'off', autocapitalize: 'off', autocomplete: 'off',
     }),
   ];
-  const create = (doc = '') => EditorState.create({ doc, extensions: setup });
+  const create = (doc: string | Text = '') => EditorState.create({ doc, extensions: setup });
   const root = host.attachShadow({ mode: 'open' });
   const view = new EditorView({ state: create(), parent: root, root });
   // A new state also drops the undo history, which would keep a large file in memory.
-  return { view, load: (doc: string) => view.setState(create(doc)) };
+  return { view, load: (doc: string | Text) => view.setState(create(doc)) };
 }

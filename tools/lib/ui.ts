@@ -1,3 +1,5 @@
+import { openIn, receive } from './transfer.ts';
+
 export function byId<T extends HTMLElement = HTMLElement>(id: string): T {
   return document.getElementById(id) as T;
 }
@@ -38,8 +40,8 @@ export function copyButton(button: string, target: HTMLElement, read?: () => str
   });
 }
 
-// The two-pane converters share the same edit, reuse, reset and error behavior.
-export function converter(actions: Record<string, (input: string) => string>) {
+// The two-pane converters share the same edit, reuse, reset, transfer and error behavior.
+export function converter(actions: Record<string, (input: string) => string>, targets: string[]) {
   const input = byId<HTMLTextAreaElement>('source');
   const output = byId<HTMLTextAreaElement>('result');
   const source = textareaText(input);
@@ -73,4 +75,6 @@ export function converter(actions: Record<string, (input: string) => string>) {
     input.focus();
   });
   copyButton('copy', output, result.read);
+  openIn(byId('copy'), targets, () => ({ text: result.read() }));
+  receive(({ text = '' }) => source.write(text));
 }

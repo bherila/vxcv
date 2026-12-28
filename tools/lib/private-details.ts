@@ -203,7 +203,9 @@ function phones(text: string) {
     if (digits.length < 8 || value.startsWith('00') && value === digits) continue;
     found.push({ kind: 'PHONE', start: match.index, end: match.index + value.length, key: digits });
   }
-  return found;
+  // A number found once is private everywhere, also as plain digits.
+  const known = new Map(found.flatMap(({ key }) => [key, key.replace(/^\+?1(?=\d{10}$)|^\+/, '')].map(digits => [digits, key])));
+  return known.size ? found.concat(matches('PHONE', text, /(?<![\p{Script=Latin}\d])\d{7,15}(?!\d)/gu, value => known.get(value) ?? false)) : found;
 }
 
 // The order settles equal matches: the more specific kind comes first.

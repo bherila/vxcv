@@ -13,7 +13,7 @@ export type Restored = Result & { count: number; unknown: string[]; bare: string
 const kinds = [...Object.keys(detectors), 'NAME', 'LABEL'].join('|');
 // A label as this page writes it, or as an AI tool may change it: other case,
 // 【】, escaped brackets, bold or a possessive inside them, or no brackets.
-const shape = String.raw`(?<open>\\?\[|[【［])?(?<lead>\s?(?:\*{1,3}|_{1,3}|${'`'})?)(?<core>(?<kind>${kinds})(?<gap>\s|\\?_|-)(?<number>[1-9]\d{0,8}))` +
+const shape = String.raw`(?<open>\\?\[|[【［])?(?<lead>\s?(?:\*{1,3}|_{1,3}|${'`'})?)(?<core>(?<kind>${kinds})(?<gap>\s{0,3}|\\?_|-)(?<number>[1-9]\d{0,8}))` +
   String.raw`(?<tail>(?:['’]s)?(?:\*{1,3}|_{1,3}|${'`'})?\s?)(?<close>\\?\]|[】］])?`;
 const pairs: Record<string, string> = { '[': ']', '\\[': '\\]', '【': '】', '［': '］' };
 
@@ -33,7 +33,7 @@ function* labels(text: string): Generator<Label> {
     }
     const start = match.index + (open?.length ?? 0) + lead.length;
     const end = start + core.length;
-    if (gap === '\n' || /[\p{L}\p{N}]_?$/u.test(text.slice(Math.max(0, start - 2), start))) continue;
+    if (gap === '' || gap === '\n' || /\s{2}/.test(gap) || /[\p{L}\p{N}]_?$/u.test(text.slice(Math.max(0, start - 2), start))) continue;
     if (/^(?:_?[\p{L}\p{N}]|[-.,:/]\d)/u.test(text.slice(end, end + 2))) continue;
     yield { ...base, bracketed: false, start, end };
   }

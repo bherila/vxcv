@@ -52,7 +52,7 @@ test('phone numbers, and the dates and order numbers that look like them', () =>
       [phone + ' 2024-12-28 10:30', '[PHONE 1] 2024-12-28 10:30'], ['2024-12-28 ' + phone + ', ' + phone, '2024-12-28 [PHONE 1], [PHONE 1]']]);
   }
   each([
-    ['Phone: 5550142290, order 5550142290', 'Phone: [PHONE 1], order 5550142290'],
+    ['Phone: 5550142290, order 5550142299', 'Phone: [PHONE 1], order 5550142299'],
     ['{"phone_number":"5550142290"}', '{"phone_number":"[PHONE 1]"}'],
     ['call me at 555-0142', 'call me at [PHONE 1]'],
     ['+44 20 7946 0958 10:30', '[PHONE 1] 10:30'],
@@ -63,6 +63,19 @@ test('phone numbers, and the dates and order numbers that look like them', () =>
     'INV-2024-000123', 'ISBN 978-0-306-40615-7', '1,234,567.89', '3.14159265358979', '2024-12-28T10:30:00+05:30', '1+2345678');
   // One number in two formats is one value.
   assert.equal(masked('(555) 014-2290 or 555-014-2290 or +1 555 014 2290'), '[PHONE 1] or [PHONE 1] or [PHONE 2]');
+});
+
+test('a phone number found once is masked as plain digits too', () => {
+  const session = new Session();
+  const text = 'Call (555) 014-2290. Record 5550142290, order 5550142299, +1 555 014 2291 and 5550142291.';
+  const { text: masked } = session.mask(text, [], []);
+  assert.equal(masked, 'Call [PHONE 1]. Record [PHONE 1], order 5550142299, [PHONE 2] and [PHONE 2].');
+});
+
+test('restoring accepts labels with other spacing', () => {
+  const session = new Session();
+  session.mask('Ann', [], ['Ann']);
+  assert.equal(session.restore('[NAME1], [NAME  1], NAME1 and NAME  1').text, 'Ann, Ann, NAME1 and NAME  1');
 });
 
 test('card numbers need a known prefix, a matching length and a valid check digit', () => {

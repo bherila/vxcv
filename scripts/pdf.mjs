@@ -7,6 +7,46 @@ import { lock } from '../tools/pdf/engine/document.ts';
 
 const file = (name, bytes, mimeType = 'application/pdf') => ({ name, mimeType, buffer: Buffer.from(bytes) });
 
+// Store pixels the way PNG (each row picks its own filter) and TIFF do.
+export function predict(pixels, width, channels, predictor, filters = [0, 1, 2, 3, 4]) {
+  const row = width * channels;
+  const rows = [];
+  for (let y = 0; y * row < pixels.length; y++) {
+    const filter = predictor === 2 ? 1 : filters[y % filters.length];
+    if (predictor !== 2) rows.push(filter);
+    for (let x = 0; x < row; x++) {
+      const at = (dx, dy) => x < dx * channels || y < dy ? 0 : pixels[(y - dy) * row + x - dx * channels];
+      const [left, up, corner] = [at(1, 0), at(0, 1), at(1, 1)];
+      const near = [left, up, corner].map((value, i) => [Math.abs(left + up - corner - value), i, value]).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0][2];
+      rows.push((pixels[y * row + x] - [0, left, up, (left + up) >> 1, near][filter]) & 255);
+    }
+  }
+  return new Uint8Array(rows);
+}
+
+// The same picture three times: as plain pixels, PNG rows and TIFF rows.
+async function lossless() {
+  const [width, height] = [600, 800];
+  const pixels = new Uint8Array(width * height * 3);
+  for (let i = 0, y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    pixels[i++] = (x * 255 / width) ^ (y % 40 < 3 ? 60 : 0);
+    pixels[i++] = 128 + 90 * Math.sin(x / 23) * Math.cos(y / 31);
+    pixels[i++] = y * 255 / height;
+  }
+  const doc = await PDFDocument.create();
+  const { context } = doc;
+  for (const predictor of [1, 15, 2]) {
+    const page = doc.addPage([288, 384]);
+    const image = context.register(context.flateStream(predictor === 1 ? pixels : predict(pixels, width, 3, predictor), {
+      Type: 'XObject', Subtype: 'Image', Width: width, Height: height, BitsPerComponent: 8, ColorSpace: 'DeviceRGB',
+      ...predictor > 1 && { DecodeParms: { Predictor: predictor, Columns: width, Colors: 3 } },
+    }));
+    page.node.setXObject(PDFName.of('Scan'), image);
+    page.node.set(PDFName.of('Contents'), context.register(context.stream('q 288 0 0 384 0 0 cm /Scan Do Q')));
+  }
+  return Buffer.from(await doc.save());
+}
+
 // A synthetic scan: grainy paper with small print. No real documents here.
 async function scans(browser, count, width = 1275, height = 1650) {
   const page = await browser.newPage();
@@ -172,6 +212,19 @@ export async function checkPdf(page, requests) {
   await page.getByText('over your limit').waitFor();
   assert.equal(await page.innerText('#headline'), 'Keep your original');
   assert.match(await verdict(), /already compact/);
+  await page.click('#clear');
+
+  // Lossless images give the same JPEG however their rows were stored.
+  const rows = await lossless();
+  await open(file('rows.pdf', rows));
+  await page.locator('#outcome', { hasText: /./ }).waitFor();
+  await limitTo((rows.length * .3 / 1e6).toFixed(3));
+  await page.locator('#after-label', { hasText: 'dpi' }).waitFor();
+  assert.match(await page.innerText('#changes'), /^3 images .*fields stay\.$/);
+  const jpegs = (await PDFDocument.load((await save('#download'))[1])).context.enumerateIndirectObjects()
+    .filter(([, item]) => item.dict?.get(PDFName.of('Filter')) === PDFName.of('DCTDecode')).map(([, item]) => Buffer.from(item.contents));
+  assert.equal(jpegs.length, 3);
+  for (const jpeg of jpegs) assert.ok(jpeg.equals(jpegs[0]));
   await page.click('#clear');
 
   // Passwords: a wrong one, the right one, and copies with and without it.

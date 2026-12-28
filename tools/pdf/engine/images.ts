@@ -1,11 +1,12 @@
 import {
-  decodePDFRawStream, PDFArray, PDFDict, PDFName, PDFNumber, PDFRawStream, PDFRef, PDFStream,
+  decodePDFRawStream, PDFArray, PDFDict, PDFName, PDFNull, PDFNumber, PDFRawStream, PDFRef, PDFStream,
   type PDFDocument, type PDFObject,
 } from '@cantoo/pdf-lib';
+import { undoPredictor } from './predictor.ts';
 
 const name = PDFName.of;
 export type Matrix = [number, number, number, number, number, number];
-export type Picture = { ref: PDFRef; stream: PDFRawStream; width: number; height: number; channels: number; jpeg: boolean; dpi: number };
+export type Picture = { ref: PDFRef; stream: PDFRawStream; width: number; height: number; channels: number; jpeg: boolean; predictor: number; dpi: number };
 
 // Read a content stream far enough to learn how large each image is drawn.
 export function* drawings(data: Uint8Array): Generator<{ operator: string; numbers: number[]; name: string }> {
@@ -121,24 +122,38 @@ export function pictures(doc: PDFDocument) {
     if (filter instanceof PDFArray) filter = filter.size() === 1 ? context.lookup(filter.get(0)) : undefined;
     const channels = colors(doc, dict.get(name('ColorSpace')));
     const jpeg = filter === name('DCTDecode');
-    const parameters = context.lookup(dict.get(name('DecodeParms')));
+    let parameters = context.lookup(dict.get(name('DecodeParms')));
+    if (parameters instanceof PDFArray) parameters = parameters.size() === 1 ? context.lookup(parameters.get(0)) : parameters;
+    if (parameters === PDFNull) parameters = undefined;
     const matte = context.lookup(dict.get(name('SMask')));
-    // The library inflates Flate streams but does not undo PNG or TIFF
-    // predictors. Their filtered rows are not pixel data.
-    const plain = !parameters || (parameters instanceof PDFDict &&
-      (!parameters.has(name('Predictor')) || context.lookup(parameters.get(name('Predictor')))?.toString() === '1'));
+    const predictor = predictorOf(doc, parameters, width, channels);
     const usable = stream instanceof PDFRawStream && channels && number('BitsPerComponent') === 8 && width * height <= 120_000_000 &&
       !dict.has(name('Mask')) && !dict.has(name('Decode')) && !dict.has(name('ImageMask')) &&
       !(matte instanceof PDFStream && matte.dict.has(name('Matte'))) &&
-      (jpeg ? !parameters && jpegChannels(stream.contents) === channels : plain && filter === name('FlateDecode'));
+      (jpeg ? !parameters && jpegChannels(stream.contents) === channels : predictor && filter === name('FlateDecode'));
     if (!usable) { left++; continue; }
     if (stream.contents.length < 8192) continue;
     const size = sizes.get(ref);
     // The size of an image drawn some other way is unknown, so it keeps its pixels.
     const dpi = size && size[0] && size[1] ? Math.min(width / size[0], height / size[1]) * 72 : 0;
-    found.push({ ref, stream, width, height, channels, jpeg, dpi });
+    found.push({ ref, stream, width, height, channels, jpeg, predictor, dpi });
   }
   return { found, left };
+}
+
+// Settings that disagree with the image give 0, so the image stays as it is.
+function predictorOf({ context }: PDFDocument, parameters: PDFObject | undefined, width: number, channels: number) {
+  if (!parameters) return 1;
+  if (!(parameters instanceof PDFDict)) return 0;
+  const number = (key: string, normal: number) => {
+    if (!parameters.has(name(key))) return normal;
+    const value = context.lookup(parameters.get(name(key)));
+    return value instanceof PDFNumber ? value.asNumber() : 0;
+  };
+  const predictor = number('Predictor', 1);
+  if (predictor === 1) return 1;
+  const known = predictor === 2 || (predictor >= 10 && predictor <= 15);
+  return known && number('Columns', 1) === width && number('Colors', 1) === channels && number('BitsPerComponent', 8) === 8 ? predictor : 0;
 }
 
 function colors(doc: PDFDocument, value: PDFObject | undefined): number {
@@ -164,10 +179,10 @@ function jpegChannels(bytes: Uint8Array) {
   return 0;
 }
 
-async function decode({ stream, width, height, channels, jpeg }: Picture) {
+async function decode({ stream, width, height, channels, jpeg, predictor }: Picture) {
   if (jpeg) return createImageBitmap(new Blob([stream.contents as Uint8Array<ArrayBuffer>], { type: 'image/jpeg' }), { imageOrientation: 'none', colorSpaceConversion: 'none' });
-  const raw = decodePDFRawStream(stream).decode();
-  if (raw.length !== width * height * channels) return null;
+  const raw = undoPredictor(decodePDFRawStream(stream).decode(), predictor, width, height, channels);
+  if (!raw) return null;
   const image = new ImageData(width, height);
   for (let i = 0, j = 0; j < image.data.length; j += 4, i += channels) {
     image.data[j] = raw[i];

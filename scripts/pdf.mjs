@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PDFArray, PDFDocument, PDFName, PDFString, StandardFonts } from '@cantoo/pdf-lib';
 import { unzipSync } from 'fflate';
-import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { getDocument, PermissionFlag } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { lock } from '../tools/pdf/engine/document.ts';
 
 const file = (name, bytes, mimeType = 'application/pdf') => ({ name, mimeType, buffer: Buffer.from(bytes) });
@@ -77,6 +77,20 @@ async function read(bytes, password) {
   }
   await doc.loadingTask.destroy();
   return pages;
+}
+
+export async function checkOfflinePdf(page) {
+  const scan = await scanned(await scans(page.context().browser(), 1));
+  await page.setInputFiles('#files', file('sample.pdf', scan));
+  await page.getByText('Keep your original').waitFor();
+  await page.fill('#limit', '0.1');
+  await page.press('#limit', 'Enter');
+  await page.locator('#after-label', { hasText: 'dpi' }).waitFor();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#download')]);
+  const small = readFileSync(await download.path());
+  assert.ok(small.length < scan.length);
+  assert.deepEqual(await read(small), await read(scan));
+  await page.click('#clear');
 }
 
 export async function checkPdf(page, requests) {
@@ -173,10 +187,31 @@ export async function checkPdf(page, requests) {
   const [, kept] = await save('#combine');
   await assert.rejects(read(kept));
   assert.equal((await read(kept, 'open-me'))[1].text, 'Secret 2');
+  const other = await lock(await written('Other', 1), { password: 'different' });
+  await open(file('other.pdf', other));
+  await page.fill('#password', 'different');
+  await page.press('#password', 'Enter');
+  await page.getByText('These files use different passwords').waitFor();
+  assert.equal((await labels()).length, 2);
   await page.uncheck('#keep-password');
   assert.equal((await read((await save('#combine'))[1]))[1].text, 'Secret 2');
   await page.click('#clear');
   assert.equal(await page.inputValue('#password'), '');
+
+  assert.equal(await page.textContent('#question-title'), '');
+  assert.equal(await page.locator('#canvas').evaluate(canvas => canvas.width), 0);
+
+  // Keep restrictions from both sources, including low-resolution printing.
+  await open([
+    file('a.pdf', await lock(await written('A', 1), { password: '', limits: { copying: false } })),
+    file('b.pdf', await lock(await written('B', 1), { password: '', limits: { annotating: false, highQualityPrinting: false } })),
+  ]);
+  const restricted = await getDocument({ data: new Uint8Array((await save('#combine'))[1]), verbosity: 0 }).promise;
+  const flags = await restricted.getPermissions();
+  assert.ok(flags.has(PermissionFlag.PRINT));
+  for (const key of ['COPY', 'MODIFY_ANNOTATIONS', 'PRINT_HIGH_QUALITY']) assert.ok(!flags.has(PermissionFlag[key]), key);
+  await restricted.loadingTask.destroy();
+  await page.click('#clear');
 
   // Combine, reorder with the keyboard, rotate, remove, undo and export.
   await open([file('one.pdf', await written('One', 3)), file('two.pdf', await written('Two', 2)), file('photo.jpg', images[0], 'image/jpeg')]);
@@ -187,6 +222,10 @@ export async function checkPdf(page, requests) {
   for (let i = 0; i < 2; i++) await page.click('#earlier');
   assert.equal(await page.evaluate(() => document.querySelectorAll('#cards [aria-pressed=true]').length), 1);
   await page.click('#rotate');
+  await page.fill('#range', 'bad');
+  await page.press('#range', 'Enter');
+  assert.ok(await page.isDisabled('#remove'));
+  assert.ok(await page.isDisabled('#extract'));
   await page.fill('#range', '1, 4');
   await page.press('#range', 'Enter');
   await page.click('#remove');
@@ -208,6 +247,11 @@ export async function checkPdf(page, requests) {
   const parts = unzipSync(new Uint8Array(zip));
   assert.deepEqual(Object.keys(parts), ['one-1-2.pdf', 'one-3-4.pdf', 'one-5.pdf']);
   assert.deepEqual((await read(parts['one-3-4.pdf'])).map(item => item.text), ['One 3', 'Two 1']);
+  // Adding files after edits must leave Reset available.
+  await open(file('third.pdf', await written('Three', 1)));
+  await page.locator('#cards li').nth(5).waitFor();
+  await page.click('#reset');
+  assert.deepEqual(await labels(), ['one p1', 'one p2', 'one p3', 'two p1', 'two p2', 'photo.jpg', 'third p1']);
   // The combined file can be compressed in the same session.
   await page.click('#show-compress');
   await headline(/KB|MB|Keep/);

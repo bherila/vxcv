@@ -57,7 +57,8 @@ export async function limits(view: View): Promise<Limits | undefined> {
   if (!allowed) return;
   const has = (flag: number) => allowed.has(flag);
   return {
-    printing: has(PermissionFlag.PRINT), modifying: has(PermissionFlag.MODIFY_CONTENTS), copying: has(PermissionFlag.COPY),
+    printing: has(PermissionFlag.PRINT), highQualityPrinting: has(PermissionFlag.PRINT_HIGH_QUALITY),
+    modifying: has(PermissionFlag.MODIFY_CONTENTS), copying: has(PermissionFlag.COPY),
     annotating: has(PermissionFlag.MODIFY_ANNOTATIONS), fillingForms: has(PermissionFlag.FILL_INTERACTIVE_FORMS),
     contentAccessibility: has(PermissionFlag.COPY_FOR_ACCESSIBILITY), documentAssembly: has(PermissionFlag.ASSEMBLE),
   };

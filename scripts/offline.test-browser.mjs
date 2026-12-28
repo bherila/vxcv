@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname } from 'node:path';
 import assert from 'node:assert/strict';
-import { PDFDocument } from '@cantoo/pdf-lib';
+import { checkOfflinePdf } from './pdf.mjs';
 import { tools } from './tools.mjs';
 
 const types = {
@@ -77,10 +77,7 @@ try {
     }
     if (path === '/pdf') {
       await page.getByText('Ready offline.').waitFor();
-      const doc = await PDFDocument.create();
-      doc.addPage();
-      await page.setInputFiles('#files', {name: 'sample.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await doc.save())});
-      await page.getByText('Keep your original').waitFor();
+      await checkOfflinePdf(page);
     }
     if (path === '/json') {
       await page.fill('#source', '{ "works": true }');

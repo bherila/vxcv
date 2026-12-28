@@ -165,10 +165,36 @@ test('content streams give the drawn size through strings, inline images and nes
   assert.equal(left, 1);
 });
 
+test('predictor encoded scans stay intact instead of treating filtered rows as pixels', async () => {
+  const doc = await PDFDocument.create();
+  const { context } = doc;
+  doc.addPage();
+  const image = { Type: 'XObject', Subtype: 'Image', Width: 100, Height: 100, BitsPerComponent: 8, ColorSpace: 'DeviceGray' };
+  const data = crypto.getRandomValues(new Uint8Array(10000));
+  const rows = new Uint8Array(10100);
+  for (let i = 0; i < 100; i++) rows.set(data.subarray(i * 100, i * 100 + 100), i * 101 + 1);
+  const png = context.flateStream(rows, { ...image, DecodeParms: { Predictor: 15, Columns: 100 } });
+  context.register(png);
+  context.register(context.flateStream(data, { ...image, DecodeParms: { Predictor: 2, Columns: 100 } }));
+  const plain = context.register(context.flateStream(data, image));
+  assert.equal(decodePDFRawStream(png).decode().length, 10100);
+  const { found, left } = pictures(doc);
+  assert.deepEqual(found.map(picture => picture.ref), [plain]);
+  assert.equal(left, 2);
+});
+
 test('fitting corrects bad estimates and stops at the lowest quality', async () => {
   const run = async (limit, actual, estimate) => {
     const built = [];
-    const level = await fit(limit, { predict: async k => estimate(k), build: async k => { built.push(k); return actual(k); } });
+    const sizes = new Map();
+    const level = await fit(limit, {
+      predict: async k => sizes.get(k) ?? estimate(k),
+      build: async k => {
+        built.push(k);
+        sizes.set(k, actual(k));
+        return actual(k);
+      },
+    });
     return { level, size: actual(level), built };
   };
   const size = k => 1 + 9 * k;

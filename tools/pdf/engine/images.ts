@@ -123,10 +123,14 @@ export function pictures(doc: PDFDocument) {
     const jpeg = filter === name('DCTDecode');
     const parameters = context.lookup(dict.get(name('DecodeParms')));
     const matte = context.lookup(dict.get(name('SMask')));
+    // The library inflates Flate streams but does not undo PNG or TIFF
+    // predictors. Their filtered rows are not pixel data.
+    const plain = !parameters || (parameters instanceof PDFDict &&
+      (!parameters.has(name('Predictor')) || context.lookup(parameters.get(name('Predictor')))?.toString() === '1'));
     const usable = stream instanceof PDFRawStream && channels && number('BitsPerComponent') === 8 && width * height <= 120_000_000 &&
       !dict.has(name('Mask')) && !dict.has(name('Decode')) && !dict.has(name('ImageMask')) &&
       !(matte instanceof PDFStream && matte.dict.has(name('Matte'))) &&
-      (jpeg ? !parameters && jpegChannels(stream.contents) === channels : filter === name('FlateDecode'));
+      (jpeg ? !parameters && jpegChannels(stream.contents) === channels : plain && filter === name('FlateDecode'));
     if (!usable) { left++; continue; }
     if (stream.contents.length < 8192) continue;
     const size = sizes.get(ref);
@@ -163,7 +167,7 @@ function jpegChannels(bytes: Uint8Array) {
 async function decode({ stream, width, height, channels, jpeg }: Picture) {
   if (jpeg) return createImageBitmap(new Blob([stream.contents as Uint8Array<ArrayBuffer>], { type: 'image/jpeg' }), { imageOrientation: 'none', colorSpaceConversion: 'none' });
   const raw = decodePDFRawStream(stream).decode();
-  if (raw.length < width * height * channels) return null;
+  if (raw.length !== width * height * channels) return null;
   const image = new ImageData(width, height);
   for (let i = 0, j = 0; j < image.data.length; j += 4, i += channels) {
     image.data[j] = raw[i];

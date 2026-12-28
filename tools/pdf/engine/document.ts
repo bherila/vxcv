@@ -6,7 +6,7 @@ import { readPhoto } from './photo.ts';
 
 export type Source = { name: string; kind: 'pdf' | 'jpeg' | 'png'; bytes: Uint8Array; password?: string };
 export type Page = { source: number; index: number; turn: number };
-export type Limits = Partial<Record<'printing' | 'modifying' | 'copying' | 'annotating' | 'fillingForms' | 'contentAccessibility' | 'documentAssembly', boolean>>;
+export type Limits = Partial<Record<'printing' | 'highQualityPrinting' | 'modifying' | 'copying' | 'annotating' | 'fillingForms' | 'contentAccessibility' | 'documentAssembly', boolean>>;
 export type Lock = { password: string; limits?: Limits };
 
 const name = PDFName.of;
@@ -24,12 +24,13 @@ export const save = async (doc: PDFDocument) => {
 export async function lock(bytes: Uint8Array, { password, limits }: Lock) {
   const doc = await PDFDocument.load(bytes, { updateMetadata: false, preserveXFA: true });
   const all = { printing: true, modifying: true, copying: true, annotating: true, fillingForms: true, contentAccessibility: true, documentAssembly: true };
-  const allowed = { ...all, ...limits };
+  const { highQualityPrinting, ...allowed } = { ...all, ...limits };
+  const printing = allowed.printing && (highQualityPrinting === false ? 'lowResolution' : 'highResolution');
   doc.encrypt({
     userPassword: password,
     // Someone who can open the file must not be able to lift its limits.
     ownerPassword: limits || !password ? crypto.randomUUID() : password,
-    permissions: { ...allowed, printing: allowed.printing ? 'highResolution' : false },
+    permissions: { ...allowed, printing },
   });
   return doc.save({ updateFieldAppearances: false, addDefaultPage: false });
 }

@@ -45,7 +45,7 @@ export function comparison(failed: () => void) {
 
   function paint() {
     const { clientWidth: width, clientHeight: height } = canvas;
-    if (!width) return;
+    if (!before || !width) return;
     const ratio = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
@@ -117,7 +117,13 @@ export function comparison(failed: () => void) {
       if (first !== before) index = 0;
       before = first;
       after = second;
-      if (!first) sheets = [];
+      if (!first) {
+        sheets = [];
+        canvas.width = canvas.height = 0;
+        canvas.removeAttribute('aria-label');
+        center = [0.5, 0.25];
+        slider.value = '50';
+      }
       id('compare').hidden = id('before-label').hidden = id('after-label').hidden = !second;
       void load();
     },

@@ -98,10 +98,12 @@ async function add(files: File[]) {
   if (!added.length) return show();
   const first = !entries.length;
   const fresh = added.flatMap((entry, i) => Array.from({ length: entry.count }, (_, index): Item => ({ source: entries.length + i, index, turn: 0, id: nextId++ })));
+  if (added.some(entry => entry.password)) input('keep-password').checked = true;
   entries = [...entries, ...added];
+  // Keep prior edits undoable after adding files. The new pages stay.
+  past = past.map(previous => [...previous, ...fresh]);
   items = [...items, ...fresh];
   start = [...start, ...fresh];
-  past = [];
   changed();
   tab = first && added.length === 1 && added[0].kind === 'pdf' ? 'compress' : 'pages';
   show();
@@ -111,6 +113,7 @@ async function add(files: File[]) {
 async function read(file: File, others: Entry[], turn: number): Promise<Entry | null> {
   if (others.reduce((sum, entry) => sum + entry.file.size, file.size) > maxBytes) throw new Refusal(`${file.name} is too large. Open up to 200 MB at a time.`);
   const data = new Uint8Array(await file.arrayBuffer());
+  if (turn !== session) return null;
   const head = String.fromCharCode(...data.subarray(0, 1024));
   const kind = head.includes('%PDF-') ? 'pdf' : head.startsWith('\xff\xd8\xff') ? 'jpeg' : head.startsWith('\x89PNG') ? 'png' : null;
   if (!kind) throw new Refusal(`${file.name} is not a PDF, JPEG or PNG.`);
@@ -120,6 +123,10 @@ async function read(file: File, others: Entry[], turn: number): Promise<Entry | 
   if (kind !== 'pdf') {
     room(1);
     const full = await createImageBitmap(file);
+    if (turn !== session) {
+      full.close();
+      return null;
+    }
     const scale = Math.min(1, 260 / Math.max(full.width, full.height));
     const canvas = new OffscreenCanvas(Math.max(1, full.width * scale), Math.max(1, full.height * scale));
     canvas.getContext('2d')!.drawImage(full, 0, 0, canvas.width, canvas.height);
@@ -136,6 +143,7 @@ async function read(file: File, others: Entry[], turn: number): Promise<Entry | 
     throw new Refusal('Could not finish loading this tool. Check your connection and try again.');
   }
   while (!view) {
+    if (turn !== session) return null;
     try {
       view = await openView(data.slice(), password);
     } catch (error) {
@@ -148,12 +156,15 @@ async function read(file: File, others: Entry[], turn: number): Promise<Entry | 
       password = answer;
     }
   }
+  if (turn !== session) return null;
   const limits = await limitsOf(view);
+  if (turn !== session) return null;
   const entry: Entry = { name: file.name, kind, file, password, limits, view, count: view.numPages };
   try {
     room(entry.count);
     checkCombining([...others, entry]);
     const { signed, dynamic } = await once('describe', { name: file.name, kind, bytes: data, password });
+    if (turn !== session) return null;
     if (dynamic) throw new Refusal(`${file.name} is an interactive XFA form. Editing it here would lose the form, so it was not opened.`);
     if (signed && await ask({
       title: file.name + ' is signed', text: 'Any change breaks its digital signature. You can make an unsigned copy. Your signed original stays as it is.',
@@ -170,7 +181,10 @@ async function read(file: File, others: Entry[], turn: number): Promise<Entry | 
 }
 
 const fixed = (entry: Pick<Entry, 'limits'>) => entry.limits && !entry.limits.modifying && !entry.limits.documentAssembly;
-function checkCombining(all: Pick<Entry, 'name' | 'limits'>[]) {
+function checkCombining(all: Pick<Entry, 'name' | 'limits' | 'password'>[]) {
+  if (new Set(all.map(entry => entry.password).filter(Boolean)).size > 1) {
+    throw new Refusal('These files use different passwords. Open them separately to keep each password.');
+  }
   const blocked = all.length > 1 && all.find(fixed);
   if (blocked) throw new Refusal(`The author of ${blocked.name} doesn’t allow changes to its pages, so it can’t be combined.`);
 }
@@ -195,6 +209,8 @@ function ask(question: Question) {
       answer = undefined;
       input('password').value = '';
       id('question').hidden = true;
+      id('question-title').textContent = '';
+      id('question-error').textContent = '';
       resolve(value);
     };
   });
@@ -251,7 +267,7 @@ function openPages() {
 function clear() {
   session++;
   runs++;
-  opening = running = false;
+  opening = running = exporting = false;
   answer?.(null);
   compressor.stop();
   for (const job of jobs) job.stop();
@@ -262,6 +278,7 @@ function clear() {
   items = start = [];
   past = [];
   selected.clear();
+  anchor = undefined;
   result = merged = undefined;
   output = undefined;
   loaded = false;
@@ -270,7 +287,10 @@ function clear() {
   closeViews();
   say();
   show();
-  id('name').replaceChildren();
+  for (const name of ['name', 'options', 'selection', 'progress-text', 'position', 'after-label']) id(name).replaceChildren();
+  outcome();
+  id('quality').hidden = id('working').hidden = true;
+  for (const name of ['download', 'retry', 'to-split', 'another']) id(name).hidden = true;
   input('range').value = '';
   input('keep-password').checked = true;
 }
@@ -292,17 +312,31 @@ function changed() {
   merged = result = output = undefined;
 }
 
-function lock(): Lock | null {
-  const locked = entries.find(entry => entry.password && input('keep-password').checked);
-  const limits = entries.find(entry => entry.limits)?.limits;
-  return locked || limits ? { password: locked?.password ?? '', limits } : null;
+// Keep every restriction from every source used in this particular output.
+function lock(pages: Page[] | null): Lock | null {
+  const used = new Set(pages?.map(page => page.source) ?? [0]);
+  let password = '';
+  let limits: Limits | undefined;
+  for (const i of used) {
+    const entry = entries[i];
+    if (entry.password && input('keep-password').checked) password = entry.password;
+    if (!entry.limits) continue;
+    limits ??= {};
+    for (const key of Object.keys(entry.limits) as (keyof Limits)[]) {
+      if (entry.limits[key] === false) limits[key] = false;
+    }
+  }
+  return password || limits ? { password, limits } : null;
 }
 
 async function request(pages: Page[] | null): Promise<Input> {
+  const turn = session;
+  const key = lock(pages);
   const used = new Set(pages?.map(page => page.source) ?? [0]);
   const sources = await Promise.all(entries.map(async ({ name, kind, file, password }, i): Promise<Source> =>
     ({ name, kind, password, bytes: used.has(i) ? new Uint8Array(await file.arrayBuffer()) : new Uint8Array() })));
-  return { sources, pages: pages?.map(({ source, index, turn }) => ({ source, index, turn })) ?? null, lock: lock() };
+  if (turn !== session) throw new DOMException('Cleared', 'AbortError');
+  return { sources, pages: pages?.map(({ source, index, turn }) => ({ source, index, turn })) ?? null, lock: key };
 }
 
 async function once<K extends keyof Requests>(type: K, value: Requests[K]['input']) {
@@ -346,10 +380,18 @@ const limit = () => (Number(input('limit').value) || 0) * 1e6;
 async function original(): Promise<Document> {
   if (untouched()) return { view: entries[0].view!, size: entries[0].file.size, notes: [] };
   if (merged) return merged;
-  const key = lock();
-  const { bytes: data, notes } = await once('assemble', await request(items));
+  const run = runs;
+  const value = await request(items);
+  if (run !== runs) throw new DOMException('Stopped', 'AbortError');
+  const { bytes: data, notes } = await once('assemble', value);
+  if (run !== runs) throw new DOMException('Stopped', 'AbortError');
   const size = data.length;
-  return merged = { view: await openView(data, key?.password), size, notes };
+  const view = await openView(data, value.lock?.password);
+  if (run !== runs) {
+    void view.loadingTask.destroy();
+    throw new DOMException('Stopped', 'AbortError');
+  }
+  return merged = { view, size, notes };
 }
 
 function outcome(headline = '', verdict = '', good = true, savings = '', changes = '') {
@@ -384,12 +426,13 @@ async function compress(choice?: Choice) {
     loaded = false;
   }
   const target = limit();
-  if (!choice && !target) {
+  busy(choice ? 'Compressing' : 'Finding the sharpest copy that fits');
+  if (!choice && !(target > 0)) {
+    result = undefined;
     running = false;
     id('working').hidden = true;
     return outcome('', 'Enter a size limit.', false);
   }
-  busy(choice ? 'Compressing' : 'Finding the sharpest copy that fits');
   let keepWorker = false;
   try {
     const before = await original();
@@ -420,7 +463,7 @@ async function compress(choice?: Choice) {
       id('progress-text').textContent = label === 'Compressing images' ? `Image ${done} of ${total}` : label;
     });
     if (run !== runs) return;
-    const view = await openView(next.bytes.slice(), lock()?.password);
+    const view = await openView(next.bytes.slice(), lock(items)?.password);
     if (run !== runs) return void view.loadingTask.destroy();
     void output?.loadingTask.destroy();
     output = view;
@@ -521,6 +564,7 @@ button('download').addEventListener('click', () => {
 // ---- Pages ----
 
 const grid = cards(id('cards'), (chosen, extend) => {
+  input('range').value = '';
   if (extend && anchor !== undefined) {
     const [from, to] = [items.findIndex(item => item.id === anchor), items.findIndex(item => item.id === chosen)].sort((a, b) => a - b);
     for (const item of items.slice(Math.max(0, from), to + 1)) selected.add(item.id);
@@ -553,6 +597,8 @@ function edit(next: Item[]) {
   finishEdit();
 }
 function finishEdit() {
+  input('range').value = '';
+  anchor = undefined;
   const left = new Set(items.map(item => item.id));
   selected = new Set([...selected].filter(id => left.has(id)));
   changed();
@@ -588,9 +634,10 @@ button('reset').addEventListener('click', () => {
 input('range').addEventListener('change', () => {
   const value = input('range').value;
   const chosen = value.trim() ? parsePages(value, items.length) : [];
-  if (!chosen) return say('Enter page numbers such as 1, 4-6.', true);
-  say();
-  selected = new Set(chosen.map(i => items[i].id));
+  anchor = undefined;
+  selected = new Set((chosen ?? []).map(i => items[i].id));
+  if (!chosen) say('Enter page numbers such as 1, 4-6.', true);
+  else say();
   showPages();
 });
 
@@ -604,7 +651,7 @@ async function exporter(work: (turn: number) => Promise<void>) {
   } catch (error) {
     if (turn === session && !stopped(error)) say('Could not create this file. It may use features this tool can’t edit safely.', true);
   } finally {
-    exporting = false;
+    if (turn === session) exporting = false;
   }
 }
 

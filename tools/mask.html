@@ -1,0 +1,64 @@
+<div class="actions">
+  <button type="button" id="show-mask" aria-pressed="true">Mask text</button>
+  <button type="button" id="show-restore" aria-pressed="false">Restore a reply</button>
+  <button type="button" id="clear" class="end">Clear session</button>
+</div>
+<div id="masking" class="stack">
+  <div class="pair">
+    <section class="stack" aria-label="Your text">
+      <span class="label" id="text-label">Your text</span>
+      <div id="text" class="field"></div>
+    </section>
+    <section class="stack" aria-label="Masked text">
+      <span class="label" id="masked-label">Masked text</span>
+      <div id="masked" class="field"></div>
+    </section>
+  </div>
+  <div class="actions">
+    <p class="grow"><strong id="summary" role="status">Nothing masked yet.</strong> Read it before you share it. This finds patterns, so it can miss addresses, order numbers and unusual names. Unique details can still identify someone.</p>
+    <button type="button" id="copy" class="primary" disabled>Copy masked text</button>
+  </div>
+  <div class="pair rule">
+    <fieldset>
+      <legend>Found by pattern</legend>
+      <label><input type="checkbox" data-kind="EMAIL" checked> <span>Email addresses</span> <strong>0</strong></label>
+      <label><input type="checkbox" data-kind="PHONE" checked> <span>Phone numbers</span> <strong>0</strong></label>
+      <label><input type="checkbox" data-kind="CARD" checked> <span>Card numbers</span> <strong>0</strong></label>
+      <label><input type="checkbox" data-kind="IP" checked> <span>IP addresses</span> <strong>0</strong></label>
+      <label><input type="checkbox" data-kind="LINK" checked> <span>Web links</span> <strong>0</strong></label>
+      <label><input type="checkbox" data-kind="IBAN" checked> <span>Bank accounts (IBAN)</span> <strong>0</strong></label>
+      <label><input type="checkbox" data-kind="SSN" checked> <span>US Social Security numbers</span> <strong>0</strong></label>
+    </fieldset>
+    <section class="stack" aria-labelledby="names-title">
+      <h2 id="names-title">Names and other words</h2>
+      <p class="notice">Names are never masked until you add them.</p>
+      <div id="phrases" class="actions" role="group" aria-label="Masked words"></div>
+      <div id="ideas" class="actions" role="group" aria-label="Suggestions" hidden></div>
+      <form id="add" class="actions">
+        <input id="phrase" class="grow" aria-label="Word or phrase to mask" placeholder="Add a word or phrase" spellcheck="false" autocomplete="off" autocapitalize="off">
+        <button type="submit">Add</button>
+      </form>
+    </section>
+  </div>
+</div>
+<div id="restoring" class="stack" hidden>
+  <div class="pair">
+    <section class="stack" aria-label="Reply with labels">
+      <span class="label" id="reply-label">Reply with labels</span>
+      <div id="reply" class="field"></div>
+    </section>
+    <section class="stack" aria-label="Restored reply">
+      <span class="label" id="restored-label">Restored reply</span>
+      <div id="restored" class="field"></div>
+    </section>
+  </div>
+  <div class="actions">
+    <div class="grow stack">
+      <strong id="restore-summary" role="status">Paste the reply to swap its labels back.</strong>
+      <ul id="restore-notes" hidden></ul>
+    </div>
+    <button type="button" id="copy-restored" class="primary" disabled>Copy restored reply</button>
+  </div>
+</div>
+<output id="feedback"></output>
+<p class="notice">A label keeps its meaning until you clear the session. A value written in several ways comes back in its most common form. The originals exist only in this tab, so keep it open until the reply is back. Closing it loses them.</p>

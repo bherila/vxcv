@@ -62,6 +62,16 @@ Tool pages and their workers can only contact this site. `public/.htaccess` make
 - `openIn(button, slugs, read)` from `tools/lib/transfer.ts` adds the menu after a button. `read` returns `{ text }` or `{ files }`, or a promise of one.
 - `receive(load)` accepts a hand-off. Give the tool a `takes` line in `scripts/tools.mjs` so menus can describe it.
 
+## Mask tool
+
+Mask swaps private details for labels such as `[NAME 1]`, then swaps the originals back into a reply. It finds emails, phone numbers, card numbers, IP addresses, web links, IBANs and US Social Security numbers by pattern. Names are only suggested. It can miss details, so the page never calls the result anonymous.
+
+- A worker holds the originals until the session is cleared or the tab closes. The page warns before closing while there are any.
+- A label never changes meaning during a session. Spellings of one value share a label, and the most common spelling comes back.
+- Overlapping matches become one label. Text that already looks like a label is masked too, so it cannot be mixed up with ours.
+- Restoring accepts labels with other case, escaped or missing brackets, bold and possessives. It leaves anything unclear alone and lists it.
+- `tools/lib/private-details.ts` finds the details and `tools/lib/mask.ts` keeps the labels. Input can be hostile, so keep every search linear. `tests/mask.test.mjs` checks that.
+
 ## Regex tool
 
 Matching runs in a worker that stores two offsets per match and reads capture groups again on demand. The page restarts the worker when a pattern stops responding for ten seconds. The editors and the results table only draw their visible rows. Files can be up to 200 MB, and a search keeps the first 5,000,000 matches. CSV and list exports stop at 256 MB of UTF-8, including quoting and separators. Overlapping captures can produce much more output than the input file size.

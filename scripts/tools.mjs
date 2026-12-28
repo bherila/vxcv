@@ -4,6 +4,7 @@
 /** @type {{slug: string, name: string, icon: string, description: string, takes?: string, shares?: boolean}[]} */
 export const tools = [
   ['markdown', 'Markdown', 'M3 18V6l5 7 5-7v12m6-12v12m-3-3 3 3 3-3', 'Preview Markdown with code highlighting, tables and diagrams.', {shares: true, takes: 'Preview it with formatting.'}],
+  ['mask', 'Mask', 'M3 9q9-4 18 0 0 8-5 8-3 0-4-3-1 3-4 3-5 0-5-8M7 11.5h3m4 0h3', 'Swap names, emails and numbers for labels before you share text, then swap them back in the reply.', {takes: 'Hide private details in it.'}],
   ['toon', 'TOON ↔ JSON', 'M3 8h17l-4-4m5 12H4l4 4', 'Convert between TOON and JSON as you type.', {shares: true, takes: 'Convert between JSON and TOON.'}],
   ['table-diff', 'Table Diff', 'M3 4h18v16H3zM3 9h18M3 15h18M10 9v11', 'Compare two tables pasted from a spreadsheet.'],
   ['json', 'JSON', 'M9 3Q6 3 6 6v3q0 3-3 3 3 0 3 3v3q0 3 3 3M15 3q3 0 3 3v3q0 3 3 3-3 0-3 3v3q0 3-3 3', 'Validate, format or minify JSON without rounding large numbers.', {takes: 'Format or check it.'}],

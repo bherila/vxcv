@@ -11,6 +11,7 @@ import { tools } from './tools.mjs';
 const types = {
   '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml',
   '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.bin': 'application/octet-stream',
+  '.wasm': 'application/wasm',
 };
 const pages = new Set(tools.map(tool => '/' + tool.slug));
 // Hold the first bundle so a reload exercises an in-progress installation.

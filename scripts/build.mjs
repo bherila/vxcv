@@ -58,6 +58,11 @@ ${shell}<main class="workspace stack" data-tool="${slug}">
   writeFileSync('dist/' + slug + '.html', page);
 }
 rmSync('dist/.vite', {recursive: true});
+// The image encoders come with their own terms.
+writeFileSync('dist/assets/image-licenses.txt', [
+  'node_modules/@jsquash/jpeg/LICENSE', 'node_modules/@jsquash/jpeg/codec/LICENSE.codec.md', 'node_modules/@jsquash/webp/codec/LICENSE.codec.md',
+  'node_modules/@jsquash/oxipng/codec/LICENSE.codec.md', 'tools/images/avif-licenses.txt',
+].map(path => readFileSync(path, 'utf8')).join('\n\n' + '-'.repeat(72) + '\n\n'));
 writeFileSync('dist/.htaccess', rules(readFileSync('public/.htaccess', 'utf8')));
 // The deploy job replaces these fixtures with the configured public apps.
 publish(JSON.stringify([{

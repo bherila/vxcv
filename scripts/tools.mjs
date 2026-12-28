@@ -10,6 +10,7 @@ export const tools = [
   ['csv', 'CSV ↔ JSON', 'M4 3h11l5 5v13H4zM15 3v5h5M7 12h10M7 16h10M11 12v4', 'Convert between CSV tables and JSON records.', {takes: 'Convert between rows and records.'}],
   ['regex', 'Regex', 'M15 4v10m-4.3-7.5 8.6 5m0-5-8.6 5M4 17h4v4H4z', 'Test a pattern, list its matches or turn capture groups into CSV.', {takes: 'Search it with a pattern.'}],
   ['pdf', 'PDF', 'M6 2h9l5 5v15H6zM15 2v5h5M3 12l3-3 3 3M9 17h8M9 13h8', 'Make a PDF smaller, or combine and rearrange its pages.', {takes: 'Compress or rearrange it.'}],
+  ['images', 'Images', 'M3 4h18v16H3zM3 16l5-5 5 5 3-3 5 5M17 8.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0', 'Shrink, crop and convert photos, and remove what they reveal.', {takes: 'Compress or convert it.'}],
   ['diff', 'Text Diff', 'M3 7h6M6 4v6m9 7h6M16 3 8 21', 'Compare text line by line and copy the changes.', {takes: 'Compare it with another version.'}],
   ['base64', 'Base64 & URL', 'M5 19 19 5M9 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m12 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0', 'Encode and decode UTF-8 text or URL components.', {takes: 'Encode or decode it.'}],
   ['time', 'Time', 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 6v6l4 2', 'Convert Unix seconds, milliseconds and ISO dates.'],

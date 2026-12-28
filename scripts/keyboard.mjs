@@ -34,6 +34,9 @@ export async function checkKeyboard(page, site) {
   await focused('.switcher');
   await press('ArrowUp');
   await card('table-diff');
+  await page.click('a[href="#apps"]');
+  assert.equal(await page.inputValue('#filter'), '');
+  assert.ok(await page.isVisible('#public-apps'));
   await page.fill('#filter', 'Sketch');
   await press('ArrowDown');
   await focused('#public-apps a');
@@ -86,6 +89,24 @@ export async function checkKeyboard(page, site) {
   await press('Escape');
   assert.equal(await page.locator('#recent a').first().innerText(), 'UUID');
   await page.click('#clear-recent');
+  await page.evaluate(() => {
+    // Simulate a new-tab activation without opening an external site in CI.
+    const link = document.querySelector('#public-apps a');
+    window.addEventListener('click', event => event.preventDefault(), {once: true});
+    link.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, ctrlKey: true}));
+  });
+  await page.getByRole('link', {name: 'Sketch', exact: true}).waitFor();
+  await page.click('#clear-recent');
   assert.equal(await page.locator('#recent a').count(), 0);
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => { throw new DOMException('Storage unavailable'); };
+  });
+  await page.click('[aria-label="Pin UUID"]');
+  await press('Control+k');
+  await press('ArrowDown');
+  await focused('#finder a[href="/uuid"]');
+  await press('Escape');
+  await page.click('[aria-label="Pin UUID"]');
+  assert.equal(await page.locator('#favorites a').count(), 0);
   await page.setViewportSize({width: 360, height: 780});
 }

@@ -138,7 +138,9 @@ function modified(event) {
   return event.isComposing || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey;
 }
 
+const unsaved = new Map();
 function readIds(key) {
+  if (unsaved.has(key)) return unsaved.get(key);
   try {
     const ids = JSON.parse(localStorage.getItem(key));
     if (Array.isArray(ids)) return ids.filter(id => typeof id === 'string');
@@ -146,7 +148,12 @@ function readIds(key) {
   return [];
 }
 function writeIds(key, ids) {
-  try { localStorage.setItem(key, JSON.stringify(ids)); } catch { /* Keep working in memory. */ }
+  try {
+    localStorage.setItem(key, JSON.stringify(ids));
+    unsaved.delete(key);
+  } catch {
+    unsaved.set(key, ids);
+  }
 }
 
 const pinsKey = 'vxcv-pins';
@@ -273,13 +280,18 @@ function directory(filter) {
     showShortcuts();
     filter.focus();
   };
+  document.querySelector('a[href="#apps"]').addEventListener('click', () => {
+    filter.value = '';
+    filter.dispatchEvent(new Event('input'));
+  });
   filter.hidden = false;
   search();
   showShortcuts();
+  return showShortcuts;
 }
 
 const filter = document.getElementById('filter');
-if (filter) directory(filter);
+const refreshShortcuts = filter && directory(filter);
 const finder = document.getElementById('finder');
 const trigger = document.getElementById('find-tools');
 const query = finder.querySelector('input');
@@ -330,8 +342,7 @@ document.addEventListener('keydown', event => {
     if (finder.open) navigateRows(event, results.children, query);
     else if (event.target.matches('#shortcuts a')) {
       navigateRows(event, document.querySelectorAll('#shortcuts a'), filter);
-    }
-    else if (event.target.matches('.card .app, .card .switcher')) {
+    } else if (event.target.matches('.card .app, .card .switcher')) {
       navigateRows(event, document.querySelectorAll('.card .app, .card .switcher'), filter);
     } else if (event.target.matches('button')) {
       const group = event.target.closest('.actions, .theme-switch, #device');
@@ -340,12 +351,18 @@ document.addEventListener('keydown', event => {
   }
 });
 
-document.addEventListener('click', event => {
-  const link = event.target.closest('a');
-  if (!link || !(link.matches('a.app, #shortcuts a'))) return;
+function recordVisit(event) {
+  if (event.defaultPrevented || event.button > 1) return;
+  const link = event.target.closest('a.app, #shortcuts a');
+  if (!link) return;
   const source = [...results.children].find(item => item.href === link.href);
-  if (source) remember(itemId(source));
-});
+  if (!source) return;
+  remember(itemId(source));
+  // Finish native link activation before replacing any directory shortcuts.
+  if (refreshShortcuts) setTimeout(refreshShortcuts, 0);
+}
+document.addEventListener('click', recordVisit);
+document.addEventListener('auxclick', recordVisit);
 
 if (filter) {
   function openFromApp() {
@@ -375,25 +392,31 @@ if (filter) {
       offline.textContent = 'Tools saved offline';
       status.textContent = 'Apps and shared links need a connection.';
     }
-    navigator.serviceWorker.getRegistration().then(reg => {
-      if (reg?.active) ready();
-    }).catch(() => {});
-    offline.onclick = async () => {
+    function saving() {
       offline.disabled = true;
       status.textContent = 'Saving the ten tools on this device…';
-      function failed() {
-        offline.disabled = false;
-        status.textContent = 'Could not save offline. Check your storage and connection, then retry.';
-      }
+    }
+    function failed() {
+      offline.disabled = false;
+      status.textContent = 'Could not save offline. Check your storage and connection, then retry.';
+    }
+    function watch(registration) {
+      if (registration.active) return ready();
+      const worker = registration.installing ?? registration.waiting;
+      if (!worker) return failed();
+      saving();
+      worker.addEventListener('statechange', () => {
+        if (worker.state === 'redundant') failed();
+        if (worker.state === 'activated') ready();
+      });
+    }
+    navigator.serviceWorker.getRegistration().then(registration => {
+      if (registration) watch(registration);
+    }).catch(() => {});
+    offline.onclick = async () => {
+      saving();
       try {
-        const registration = await navigator.serviceWorker.register('/sw.js', {updateViaCache: 'none'});
-        const worker = registration.installing;
-        if (worker) worker.addEventListener('statechange', () => {
-          if (worker.state === 'redundant') failed();
-          if (worker.state === 'activated') ready();
-        });
-        else if (registration.active) ready();
-        else failed();
+        watch(await navigator.serviceWorker.register('/sw.js', {updateViaCache: 'none'}));
       } catch { failed(); }
     };
   }

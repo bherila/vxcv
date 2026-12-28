@@ -11,8 +11,11 @@ const types = {
 };
 const pages = new Set(tools.map(tool => '/' + tool.slug));
 const rootPolicy = readFileSync('dist/.htaccess', 'utf8').match(/Content-Security-Policy "([^"]+)"/)[1];
-const server = createServer((req, res) => {
+// Hold the first bundle so a reload exercises an in-progress installation.
+const pause = Promise.withResolvers();
+const server = createServer(async (req, res) => {
   const path = new URL(req.url, 'http://localhost').pathname;
+  if (path.startsWith('/assets/')) await pause.promise;
   const file = path === '/' ? '/index.html' : pages.has(path) ? path + '.html' : path;
   try {
     const data = readFileSync('dist' + file);
@@ -32,6 +35,10 @@ try {
   page.setDefaultTimeout(15000);
   await page.goto(origin);
   await page.click('#offline');
+  await page.waitForFunction(async () => !!(await navigator.serviceWorker.getRegistration())?.installing);
+  await page.reload();
+  await page.getByText('Saving the ten tools on this device…').waitFor();
+  pause.resolve();
   await page.getByText('Tools saved offline').waitFor();
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
   await page.evaluate(async () => {
@@ -69,6 +76,7 @@ try {
     }
   }
 } finally {
+  pause.resolve();
   await browser.close();
   server.close();
 }

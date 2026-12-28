@@ -9,6 +9,7 @@ export const tools = [
   ['json', 'JSON', 'M9 3Q6 3 6 6v3q0 3-3 3 3 0 3 3v3q0 3 3 3M15 3q3 0 3 3v3q0 3 3 3-3 0-3 3v3q0 3-3 3', 'Validate, format or minify JSON without rounding large numbers.', {takes: 'Format or check it.'}],
   ['csv', 'CSV ↔ JSON', 'M4 3h11l5 5v13H4zM15 3v5h5M7 12h10M7 16h10M11 12v4', 'Convert between CSV tables and JSON records.', {takes: 'Convert between rows and records.'}],
   ['regex', 'Regex', 'M15 4v10m-4.3-7.5 8.6 5m0-5-8.6 5M4 17h4v4H4z', 'Test a pattern, list its matches or turn capture groups into CSV.', {takes: 'Search it with a pattern.'}],
+  ['text', 'Text', 'M4 6h16M4 11h10M4 16h7m6-5v9m-3-3 3 3 3-3', 'Clean up lists and text, one step at a time.', {takes: 'Sort, clean or replace in it.'}],
   ['pdf', 'PDF', 'M6 2h9l5 5v15H6zM15 2v5h5M3 12l3-3 3 3M9 17h8M9 13h8', 'Make a PDF smaller, or combine and rearrange its pages.', {takes: 'Compress or rearrange it.'}],
   ['diff', 'Text Diff', 'M3 7h6M6 4v6m9 7h6M16 3 8 21', 'Compare text line by line and copy the changes.', {takes: 'Compare it with another version.'}],
   ['base64', 'Base64 & URL', 'M5 19 19 5M9 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m12 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0', 'Encode and decode UTF-8 text or URL components.', {takes: 'Encode or decode it.'}],

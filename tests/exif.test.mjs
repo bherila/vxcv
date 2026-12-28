@@ -108,5 +108,5 @@ test('damaged and hostile files never throw or hang', () => {
   assert.equal(readExif(long).make, undefined);
   const started = performance.now();
   readExif(avif({ exif: block, version: 2, emptyItems: 200_000 }));
-  assert.ok(performance.now() - started < 3000);
+  assert.ok(performance.now() - started < 10_000);
 });

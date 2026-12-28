@@ -1,0 +1,51 @@
+<input type="file" id="files" aria-label="Choose files" multiple hidden>
+<section id="start" class="drop" aria-label="Choose files">
+  <h2>Drop files here</h2>
+  <button type="button" id="choose" class="primary">Choose files…</button>
+  <p class="notice">Any type of file. This tool reads it without running it.</p>
+</section>
+<div id="bar" class="actions" hidden>
+  <span id="total"></span>
+  <button type="button" id="add">Add files…</button>
+  <button type="button" id="clear">Clear session</button>
+</div>
+<div id="session" class="split" hidden>
+  <ul id="list" aria-label="Files"></ul>
+  <section aria-label="Selected file">
+    <div role="status">
+      <h2 id="type"></h2>
+      <p id="note"></p>
+      <p id="same"></p>
+    </div>
+    <div>
+      <h2>What it reveals</h2>
+      <dl id="found"></dl>
+      <p id="checked" class="notice"></p>
+      <div id="next" class="actions">
+        <span id="to-images"><span></span></span>
+        <span id="to-pdf"><span></span></span>
+        <span id="advice"></span>
+      </div>
+    </div>
+    <div>
+      <h2>Details</h2>
+      <dl id="more"></dl>
+    </div>
+    <div>
+      <h2>Checksums</h2>
+      <div class="sum"><strong>SHA-256</strong><code id="sha-256"></code><button type="button" id="copy-sha-256" aria-label="Copy SHA-256">Copy</button></div>
+      <div class="sum"><strong>SHA-1</strong><code id="sha-1"></code><button type="button" id="copy-sha-1" aria-label="Copy SHA-1">Copy</button></div>
+      <div class="sum"><strong>MD5</strong><code id="md5"></code><button type="button" id="copy-md5" aria-label="Copy MD5">Copy</button></div>
+      <div id="working" class="actions">
+        <progress id="progress" max="1" value="0" aria-label="Checksum progress"></progress>
+        <span id="percent" class="notice"></span>
+        <button type="button" id="stop">Stop</button>
+      </div>
+      <button type="button" id="calculate">Calculate checksums</button>
+      <label for="wanted">Compare with a checksum you were given</label>
+      <textarea id="wanted" rows="2" placeholder="Paste SHA-256, SHA-1 or MD5" autocomplete="off" spellcheck="false"></textarea>
+      <p id="match" role="status"></p>
+    </div>
+  </section>
+</div>
+<output id="feedback"></output>

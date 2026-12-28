@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { tools } from './tools.mjs';
 
 export async function checkKeyboard(page, site) {
   const press = key => page.keyboard.press(key);
@@ -6,22 +7,23 @@ export async function checkKeyboard(page, site) {
     assert.ok(await page.locator(selector).evaluate(node => node === document.activeElement), selector);
   };
   const card = slug => focused('#tools a[href="/' + slug + '"]');
+  const [first, second, third, fourth] = tools.map(({slug}) => slug);
   await page.goto(site);
   await press('/');
   await focused('#filter');
   await press('ArrowDown');
-  await card('markdown');
+  await card(first);
   await press('ArrowDown');
-  await card('toon');
+  await card(second);
   await page.setViewportSize({width: 1024, height: 800});
   await press('ArrowDown');
-  await card('json');
+  await card(fourth);
   await press('ArrowLeft');
-  await card('table-diff');
+  await card(third);
   await press('ArrowUp');
-  await card('markdown');
+  await card(first);
   await press('ArrowRight');
-  await card('toon');
+  await card(second);
   await press('ArrowUp');
   await focused('#filter');
   await page.fill('#filter', 'no matches here');

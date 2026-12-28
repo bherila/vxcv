@@ -16,7 +16,7 @@ AddType application/manifest+json .webmanifest
     RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
 
     RewriteRule ^(markdown|toon)/s/[A-Za-z0-9]{1,64}/?$ $1.html [END]
-    RewriteRule ^(markdown|toon|table-diff|json|csv|regex|diff|base64|time|uuid|tokens)/?$ $1.html [END]
+    RewriteRule ^(markdown|toon|table-diff|json|csv|regex|pdf|diff|base64|time|uuid|tokens)/?$ $1.html [END]
 </IfModule>
 
 <IfModule mod_headers.c>
@@ -25,6 +25,10 @@ AddType application/manifest+json .webmanifest
     <FilesMatch "^(?!index\.html$).*\.html$">
         Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; object-src 'none'; worker-src 'self'; connect-src 'self' https://bherila.net/tools/shared/; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
     </FilesMatch>
+    # The PDF page cannot reach any other site. Its workers inherit this policy.
+    <Files "pdf.html">
+        Header always set Content-Security-Policy "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    </Files>
     Header always set X-Content-Type-Options "nosniff"
     Header always set Referrer-Policy "no-referrer"
     Header always set X-Robots-Tag "noindex, nofollow" "expr=%{THE_REQUEST} =~ m#/(markdown|toon)/s/#"

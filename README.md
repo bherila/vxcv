@@ -1,6 +1,6 @@
 # vxcv
 
-Browser tools and app picker for [vxcv.com](https://vxcv.com). Deployment fills a static HTML template. All directory links work with JavaScript disabled. Each tool loads its own bundle. The tokenizer and the regex search run in workers, and Markdown loads Mermaid only for diagrams.
+Browser tools and app picker for [vxcv.com](https://vxcv.com). Deployment fills a static HTML template. All directory links work with JavaScript disabled. Each tool loads its own bundle. The tokenizer, the regex search and PDF processing run in workers, and Markdown loads Mermaid only for diagrams.
 
 ```
 public/
@@ -16,7 +16,7 @@ public/
 
 Press `/` on the directory to focus search. Press ↓ to move into the filtered grid, use the arrow keys to explore tools and apps, and press Enter to open the focused link. Pressing Enter in search opens the first result.
 
-Use **Find all tools**, ⌘K or Ctrl+K on any page to search the eleven browser tools and the public apps. Escape closes the finder and returns focus to your last control.
+Use **Find all tools**, ⌘K or Ctrl+K on any page to search the twelve browser tools and the public apps. Escape closes the finder and returns focus to your last control.
 
 ## Shortcuts and offline use
 
@@ -54,6 +54,24 @@ Serve `dist/` with Apache and allow the included rewrite and header directives. 
 Matching runs in a worker that stores two offsets per match and reads capture groups again on demand. The page restarts the worker when a pattern stops responding for ten seconds. The editors and the results table only draw their visible rows. Files can be up to 200 MB, and a search keeps the first 5,000,000 matches. CSV and list exports stop at 256 MB of UTF-8, including quoting and separators. Overlapping captures can produce much more output than the input file size.
 
 CodeMirror sits in a shadow root because the site's policy blocks the style tags it would otherwise add.
+
+## PDF tool
+
+Compression recompresses the JPEG and plain RGB or gray images inside a PDF and leaves everything else in place. Pages are never turned into pictures. Images in other formats stay as they are. The page tools copy pages between files and drop the content of pages that were removed. Files can total 200 MB and 2,000 pages.
+
+- PDF.js draws the previews and pdf-lib (the maintained `@cantoo/pdf-lib` fork) edits the files. Both run in workers that start from the page's own bundle.
+- The page loads its fonts, character maps and image decoders in one file before it says it is ready. After that it makes no requests, which `scripts/pdf.mjs` checks.
+- The page has its own security policy in `public/.htaccess`. It allows no other origin, unlike the document tools.
+- Files, names and passwords stay in memory. Exports keep the author's limits, and keep the password unless the visitor turns that off.
+
+`tools/pdf/` holds the whole tool and imports only its own files and npm packages, which a test enforces. To move it to its own site, take these with it:
+
+- `tools/pdf/`, `tools/pdf.html`, `tests/pdf.test.mjs` and `scripts/pdf.mjs`
+- `@cantoo/pdf-lib`, `fflate` and `pdfjs-dist` from `package.json`
+- the `pdfData()` plugin from `scripts/build.mjs`
+- the `pdf.html` policy from `public/.htaccess`
+
+A new site needs a `<main data-tool="pdf">` around the markup, the color tokens, and the `.stack`, `.actions`, `.panel` and button styles.
 
 ## Publishing documents
 

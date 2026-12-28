@@ -1,0 +1,88 @@
+<input type="file" id="files" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" aria-label="Choose PDF, JPEG or PNG files" multiple hidden>
+<section id="start" class="drop" aria-label="Open files">
+  <h2>Drop a PDF here</h2>
+  <button type="button" id="choose" class="primary">Choose files…</button>
+  <p class="notice">One PDF to compress, or several PDFs, JPEGs and PNGs to combine.</p>
+  <p id="ready" class="notice" role="status">Loading…</p>
+</section>
+<form id="question" class="panel stack" hidden>
+  <h2 id="question-title"></h2>
+  <p id="question-text"></p>
+  <label id="password-field">Password <input type="password" id="password" autocomplete="off" aria-describedby="question-error"></label>
+  <p id="question-error" class="error" role="alert"></p>
+  <div class="actions">
+    <button type="submit" id="accept" class="primary"></button>
+    <button type="button" id="decline"></button>
+  </div>
+</form>
+<div id="bar" class="actions" hidden>
+  <button type="button" id="show-compress" aria-pressed="true">Compress</button>
+  <button type="button" id="show-pages" aria-pressed="false">Pages</button>
+  <span id="name"></span>
+  <label id="keep-lock" hidden><input type="checkbox" id="keep-password" checked> Keep the password</label>
+  <button type="button" id="clear">Clear session</button>
+</div>
+<div id="compress" class="split" hidden>
+  <section class="stack" aria-label="Size">
+    <label class="limit">Size limit <input type="number" id="limit" min="0.1" step="any" value="5" inputmode="decimal"> MB</label>
+    <div id="working" class="stack" hidden>
+      <strong id="working-title">Finding the sharpest copy that fits</strong>
+      <progress id="progress" max="1" aria-label="Compression progress"></progress>
+      <div class="actions"><span id="progress-text" class="notice"></span><button type="button" id="cancel" class="end">Cancel</button></div>
+    </div>
+    <div id="outcome" role="status"><strong id="headline"></strong><span id="verdict"></span><span id="savings"></span></div>
+    <fieldset id="quality" hidden><legend>Quality</legend><div id="options"></div></fieldset>
+    <p id="changes"></p>
+    <div class="actions">
+      <button type="button" id="retry" class="primary" hidden>Compress again</button>
+      <button type="button" id="download" hidden></button>
+      <button type="button" id="to-split" class="primary" hidden>Split into smaller files</button>
+      <button type="button" id="another" hidden>Open another file</button>
+    </div>
+  </section>
+  <section class="stack" aria-label="Preview">
+    <div id="view">
+      <canvas id="canvas" tabindex="0" role="img"></canvas>
+      <span id="before-label">Original</span>
+      <span id="after-label"></span>
+    </div>
+    <label id="compare">Compare <input type="range" id="split" min="0" max="100" value="50"></label>
+    <div class="actions">
+      <button type="button" id="previous" aria-label="Previous page">←</button>
+      <span id="position"></span>
+      <button type="button" id="next" aria-label="Next page">→</button>
+      <span class="actions end" role="group" aria-label="Zoom">
+        <button type="button" data-zoom="0" aria-pressed="false">Whole page</button>
+        <button type="button" data-zoom="1" aria-pressed="true">100%</button>
+        <button type="button" data-zoom="2" aria-pressed="false">200%</button>
+      </span>
+    </div>
+  </section>
+</div>
+<section id="pages" class="stack" aria-label="Pages" hidden>
+  <div class="actions">
+    <button type="button" id="earlier">← Move earlier</button>
+    <button type="button" id="later">Move later →</button>
+    <button type="button" id="rotate">Rotate</button>
+    <button type="button" id="remove">Remove</button>
+    <span class="actions end"><button type="button" id="undo">Undo</button><button type="button" id="reset">Reset</button></span>
+  </div>
+  <div class="actions">
+    <label>Select pages <input type="text" id="range" placeholder="1, 4-6" autocomplete="off"></label>
+    <output id="selection"></output>
+  </div>
+  <ol id="cards"></ol>
+  <div class="actions">
+    <button type="button" id="add">Add files…</button>
+    <span class="actions end">
+      <button type="button" id="extract">Download selected pages</button>
+      <button type="button" id="combine" class="primary"></button>
+    </span>
+  </div>
+  <div class="actions">
+    <label>Split every <input type="number" id="every" min="1" step="1" value="1" inputmode="numeric"> pages</label>
+    <button type="button" id="divide">Download as ZIP</button>
+  </div>
+</section>
+<output id="feedback"></output>
+<p class="notice">Copies keep searchable text, links and form fields. Digital signatures don’t survive changes, so they are removed. Photos you add lose their location data. <a href="/assets/pdf-licenses.txt">Licenses</a></p>

@@ -1,14 +1,16 @@
 import { checkKeyboard } from './keyboard.mjs';
+import { checkPdf } from './pdf.mjs';
 import { checkRegex } from './regex.mjs';
 import { chromium } from 'playwright-core';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { tools } from './tools.mjs';
 
-const [rootPolicy, toolPolicy] = Array.from(
+const [rootPolicy, toolPolicy, pdfPolicy] = Array.from(
   readFileSync('dist/.htaccess', 'utf8').matchAll(/Content-Security-Policy "([^"]+)"/g), match => match[1],
 );
 assert.ok(toolPolicy.includes('https://bherila.net/tools/shared/'));
+assert.doesNotMatch(pdfPolicy, /https?:/);
 const site = 'https://vxcv.com';
 const store = 'https://bherila.net';
 const browser = await chromium.launch();
@@ -16,9 +18,11 @@ try {
   const context = await browser.newContext({viewport: {width: 360, height: 780}});
   const errors = [];
   const reads = [];
+  const requests = [];
   await context.route('**/*', route => {
     const request = route.request();
     const url = new URL(request.url());
+    requests.push(url.href);
     if (url.origin === store && url.pathname === '/tools/shared/markdown/Ab12') {
       reads.push([request.method(), request.headers().cookie, request.headers().referer]);
       return route.fulfill({headers: {'Access-Control-Allow-Origin': site}, json: {title: 'Sample', content: '# Hello'}});
@@ -33,7 +37,7 @@ try {
     }
     const path = url.pathname === '/' ? '/index.html' :
       request.isNavigationRequest() ? '/' + url.pathname.split('/')[1] + '.html' : url.pathname;
-    return route.fulfill({path: 'dist' + path, headers: {'Content-Security-Policy': path === '/index.html' ? rootPolicy : toolPolicy}});
+    return route.fulfill({path: 'dist' + path, headers: {'Content-Security-Policy': path === '/index.html' ? rootPolicy : path === '/pdf.html' ? pdfPolicy : toolPolicy}});
   });
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
@@ -73,6 +77,8 @@ try {
       await page.waitForSelector(slug === 'diff' ? '#result' : '#comparison');
     } else if (slug === 'regex') {
       await checkRegex(page);
+    } else if (slug === 'pdf') {
+      await checkPdf(page, requests);
     } else if (slug === 'uuid') {
       await page.click('#generate');
       assert.match(await page.inputValue('#result'), /-4[0-9a-f]{3}-/);

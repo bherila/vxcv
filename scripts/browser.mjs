@@ -12,6 +12,8 @@ for (const {slug, shares} of tools) {
   assert.deepEqual(other, shares ? ['https://bherila.net/tools/shared/'] : null, slug);
 }
 assert.doesNotMatch(headers('assets/worker.js')['Content-Security-Policy'], /https?:/);
+// Name tools to check only those, as in `node scripts/browser.mjs json csv`.
+const only = process.argv.slice(2);
 const site = 'https://vxcv.com';
 const store = 'https://bherila.net';
 const browser = await chromium.launch();
@@ -48,6 +50,7 @@ try {
   await page.fill('#filter', 'spreadsheet');
   assert.equal(await page.locator('#tools a:visible').count(), 1);
   for (const {slug} of tools) {
+    if (only.length && !only.includes(slug)) continue;
     console.log('Checking ' + slug);
     await page.goto(site + '/' + slug);
     await page.keyboard.press('Meta+k');

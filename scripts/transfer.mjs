@@ -66,6 +66,6 @@ export async function checkTransfer(page, site) {
   await page.waitForFunction(() => document.querySelector('#summary').textContent === '2 matches');
   await page.waitForSelector('#download:enabled');
   const csv = await open(page, 'CSV');
-  assert.equal(await csv.inputValue('#source'), 'match\n1\n22\n');
+  assert.equal(await csv.inputValue('#source'), '"match"\n"1"\n"22"\n');
   await csv.close();
 }

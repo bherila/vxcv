@@ -47,7 +47,7 @@ node scripts/browser.mjs
 node scripts/offline.test-browser.mjs
 ```
 
-Serve `dist/` with Apache and allow the included rewrite and header directives. Tool paths, including `/markdown/s/{code}` and `/toon/s/{code}`, require the rewrites. The browser checks intercept requests and use fixtures for the two origins.
+Serve `dist/` with Apache and allow the included rewrite and header directives. Tool paths, including `/markdown/s/{code}` and `/toon/s/{code}`, require the rewrites. The browser checks intercept requests and use fixtures for the two origins. Name tools to check only those, as in `node scripts/browser.mjs json csv`.
 
 ## Adding a tool
 

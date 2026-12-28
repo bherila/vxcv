@@ -40,6 +40,9 @@ export function turned(rect: Rect, height: number): Rect {
   return { x: height - rect.y - rect.height, y: rect.x, width: rect.height, height: rect.width };
 }
 
+// Previews are at most this long, so big pictures stay light to show.
+export const previewSide = 1400;
+
 // Never enlarges. A side of 0 keeps every pixel.
 export function fitted(width: number, height: number, side: number) {
   const scale = side ? Math.min(1, side / Math.max(width, height)) : 1;

@@ -2,7 +2,7 @@ import { zipSync } from 'fflate';
 import { readExif } from '../lib/exif.ts';
 import { fit } from './fit.ts';
 import { animated, detailed, formats, kind, refit, withExif, withoutExif, type Format } from './metadata.ts';
-import { fitted, matrix, posed, stored, upright, type Pose, type Rect } from './shape.ts';
+import { fitted, matrix, posed, previewSide, stored, upright, type Pose, type Rect } from './shape.ts';
 
 export type Edit = { turn: number; crop: Rect | null };
 export type Settings = { side: number; format: Format; quality: number; limit: number };
@@ -145,11 +145,11 @@ const jobs: { [K in keyof Requests]: (input: Requests[K]['input']) => Promise<Re
 
   async look({ file, edit, copy }) {
     const { bitmap, pose } = await decode(file);
-    const before = preview(bitmap, spun(pose, edit.turn), edit.crop, 1400);
+    const before = preview(bitmap, spun(pose, edit.turn), edit.crop, previewSide);
     bitmap.close();
     if (!copy) return { before };
     const made = await createImageBitmap(copy);
-    const after = preview(made, upright(), null, 1400);
+    const after = preview(made, upright(), null, previewSide);
     made.close();
     return { before, after };
   },

@@ -214,7 +214,11 @@ export async function check(page, requests) {
   const whole = await decode(page, (await download(page)).data);
   assert.deepEqual([whole.width, whole.height], [width, height]);
   same(whole, (x, y) => [x, y]);
-  await page.click('#start-crop');
+  // The crop box is ready at once, before the preview is drawn.
+  assert.equal(await page.evaluate(() => {
+    document.querySelector('#start-crop').click();
+    return document.querySelector('#crop-size').textContent;
+  }), '200 × 120 px');
   await page.focus('[data-corner=nw]');
   for (const key of ['Shift+ArrowRight', 'ArrowRight', 'ArrowDown', 'ArrowDown', 'ArrowDown']) await page.keyboard.press(key);
   await page.focus('[data-corner=se]');

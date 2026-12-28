@@ -1,5 +1,5 @@
 import { byId } from '../lib/ui.ts';
-import { centered, moved, resized, type Corner, type Rect } from './shape.ts';
+import { centered, fitted, moved, previewSide, resized, type Corner, type Rect } from './shape.ts';
 
 type Box = { rect: Rect; ratio: number; width: number; height: number };
 
@@ -18,12 +18,14 @@ export function viewer() {
     const density = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(width * density);
     canvas.height = Math.round(height * density);
-    if (!before || !width) return;
+    // The crop box works before its picture has loaded, so slow devices can start right away.
+    const size = before ?? (box && fitted(box.width, box.height, previewSide));
+    if (!size || !width) return;
     const context = canvas.getContext('2d')!;
     context.scale(density, density);
     context.imageSmoothingQuality = 'high';
-    const scale = Math.min(1, (width - 44) / before.width, (height - 44) / before.height);
-    const [w, h] = [before.width * scale, before.height * scale];
+    const scale = Math.min(1, (width - 44) / size.width, (height - 44) / size.height);
+    const [w, h] = [size.width * scale, size.height * scale];
     area = { x: (width - w) / 2, y: (height - h) / 2, width: w, height: h };
     const cut = area.x + (after && !box ? w * Number(slider.value) / 100 : w);
     for (const [picture, from, to] of [[before, area.x, cut], [after, cut, area.x + w]] as const) {

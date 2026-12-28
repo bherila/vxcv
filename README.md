@@ -105,6 +105,24 @@ Compression recompresses the JPEG and plain RGB or gray images inside a PDF and 
 
 A new site needs a `<main data-tool="pdf">` around the markup, the color tokens, and the `.stack`, `.actions`, `.panel` and button styles.
 
+## Inspect tool
+
+Inspect names a file's type from its contents, compares that with its name, lists private details and calculates checksums. It never calls a file safe. "No private details found" only covers the places it checks: Exif, XMP, IPTC and PNG text in pictures (Exif only in TIFF), the properties, comments and hidden parts of Office and OpenDocument files, and the properties, comments, attachments and scripts of PDFs.
+
+- `tools/lib/exif.ts` is shared with other tools and has no dependencies. Damaged offsets lose a field instead of throwing.
+- ZIP-based files are read one entry at a time with a limit on the unpacked size. XML is searched as text and never added to a page.
+- Checksums read 1 MB at a time in one worker each, so files of several GB work. Only the selected file, and files of equal size that could be copies, are read in full.
+- PDFs over 200 MB are not opened, and only the first 128 MB of a picture is searched. A check that takes over a minute is stopped.
+- Tests build tiny headers. Never add a real program or malware sample.
+
+## QR codes tool
+
+Codes are drawn on the page as you type, with medium error correction, or low when only that fits. PNG files use whole pixels per module and are at least 1200 pixels wide. Wi-Fi details follow the format Android writes, and contacts are vCard 3.0.
+
+Images are read in a worker. The `qr` package finds every code in an image and retries at other sizes. `jsqr` runs only when that finds nothing, because it also knows kanji codes. Images over 4096 pixels a side are scaled down first.
+
+A link that was read shows its real host in bold, with a note when the address is misleading. Only http and https links can be opened, in a new tab without a link back. Camera scanning is left out because the site's policy blocks the camera.
+
 ## Publishing documents
 
 Inputs stay in the current tab unless the visitor chooses to share a Markdown or TOON document. A saved link reads title and content from bherila.net without credentials. Saving opens a first-party confirmation window on that site. Each window checks the other window and origin before exchanging the draft or saved code. Account details and session cookies stay on the publishing site. Never include real documents or share codes in tests.

@@ -11,6 +11,7 @@ export const tools = [
   ['regex', 'Regex', 'M15 4v10m-4.3-7.5 8.6 5m0-5-8.6 5M4 17h4v4H4z', 'Test a pattern, list its matches or turn capture groups into CSV.', {takes: 'Search it with a pattern.'}],
   ['pdf', 'PDF', 'M6 2h9l5 5v15H6zM15 2v5h5M3 12l3-3 3 3M9 17h8M9 13h8', 'Make a PDF smaller, or combine and rearrange its pages.', {takes: 'Compress or rearrange it.'}],
   ['diff', 'Text Diff', 'M3 7h6M6 4v6m9 7h6M16 3 8 21', 'Compare text line by line and copy the changes.', {takes: 'Compare it with another version.'}],
+  ['inspect', 'Inspect', 'M14 3H5v18h6M14 3l4 4v2M14 3v4h4M8 10h4M8 14h2m10 7-2.5-2.5M19 15.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0', 'See what a file really is, what it reveals about you, and whether it’s the one you expected.', {takes: 'See what it is and what it reveals.'}],
   ['base64', 'Base64 & URL', 'M5 19 19 5M9 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m12 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0', 'Encode and decode UTF-8 text or URL components.', {takes: 'Encode or decode it.'}],
   ['time', 'Time', 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 6v6l4 2', 'Convert Unix seconds, milliseconds and ISO dates.'],
   ['uuid', 'UUID', 'M10 3 6 21M18 3l-4 18M4 9h17M3 15h17', 'Generate and copy random version 4 UUIDs.'],

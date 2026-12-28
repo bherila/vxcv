@@ -1,6 +1,7 @@
 Options -Indexes -MultiViews
 DirectoryIndex index.html
 AddType application/manifest+json .webmanifest
+AddType application/wasm .wasm
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
@@ -28,6 +29,10 @@ AddType application/manifest+json .webmanifest
     <FilesMatch "\.js$">
         Header always set Content-Security-Policy "default-src 'none'; script-src 'self'; worker-src 'self'; connect-src 'self'"
     </FilesMatch>
+    # A worker follows the policy sent with its own script. Only this one runs WebAssembly.
+    <FilesMatch "^image-worker-[\w-]+\.js$">
+        Header always set Content-Security-Policy "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'"
+    </FilesMatch>
     # Links to saved documents read their text from bherila.net.
     <FilesMatch "^(@shared@)\.html$">
         Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; object-src 'none'; worker-src 'self'; connect-src 'self' https://bherila.net/tools/shared/; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
@@ -45,7 +50,7 @@ AddType application/manifest+json .webmanifest
     <FilesMatch "\.html$">
         Header set Cache-Control "no-cache"
     </FilesMatch>
-    <FilesMatch "\.(css|js)$">
+    <FilesMatch "\.(css|js|wasm)$">
         Header set Cache-Control "public, max-age=3600"
     </FilesMatch>
     <Files "sw.js">

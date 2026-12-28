@@ -1,0 +1,80 @@
+<input type="file" id="files" accept="image/*,.heic,.avif" aria-label="Choose images" multiple hidden>
+<section id="start" class="drop" aria-label="Open images">
+  <h2>Drop images here</h2>
+  <button type="button" id="choose" class="primary">Choose images…</button>
+  <p class="notice">Or paste one. Opens JPEG, PNG, WebP, AVIF and GIF, and HEIC in Safari.</p>
+  <p id="opening" role="status"></p>
+</section>
+<div id="bar" class="actions" hidden>
+  <span id="name"></span>
+  <button type="button" id="add">Add images…</button>
+  <button type="button" id="clear">Clear session</button>
+</div>
+<div id="work" class="split" hidden>
+  <section class="stack" aria-label="Settings">
+    <div id="outcome" role="status"><strong id="headline"></strong><span id="verdict"></span></div>
+    <progress id="progress" aria-label="Copies ready"></progress>
+    <fieldset id="shared">
+      <legend>For all images</legend>
+      <div class="fields">
+        <label>Longest side
+          <select name="side"><option value="0">Keep original</option><option value="2560">2560 px</option><option value="1600" selected>1600 px</option><option value="1080">1080 px</option></select>
+        </label>
+        <label>Format
+          <select name="format"><option value="jpg">JPEG</option><option value="webp">WebP</option><option value="avif">AVIF, slower</option><option value="png">PNG</option></select>
+        </label>
+        <label data-lossy>Fit each under
+          <select name="limit"><option value="0">No limit</option><option value="500000">500 KB</option><option value="1000000">1 MB</option><option value="2000000">2 MB</option><option value="5000000">5 MB</option></select>
+        </label>
+      </div>
+      <label data-quality><span>Quality: <output name="level">80</output></span>
+        <input type="range" name="quality" min="40" max="95" value="80">
+      </label>
+      <p class="notice" data-note></p>
+    </fieldset>
+    <label class="choice"><input type="checkbox" id="strip" checked> <span><strong>Remove location and camera details</strong><span id="strip-text"></span></span></label>
+    <div class="actions"><button type="button" id="download" class="primary"></button></div>
+    <output id="feedback"></output>
+  </section>
+  <section class="stack" aria-label="Selected image">
+    <div id="view">
+      <canvas id="canvas" role="img"></canvas>
+      <span id="before-label"></span>
+      <span id="after-label"></span>
+      <div id="crop" role="group" aria-label="Crop box" hidden>
+        <button type="button" id="crop-move" aria-describedby="crop-help"><span class="sr-only">Move the crop box</span></button>
+        <button type="button" data-corner="nw" aria-label="Top left corner" aria-describedby="crop-help"></button>
+        <button type="button" data-corner="ne" aria-label="Top right corner" aria-describedby="crop-help"></button>
+        <button type="button" data-corner="sw" aria-label="Bottom left corner" aria-describedby="crop-help"></button>
+        <button type="button" data-corner="se" aria-label="Bottom right corner" aria-describedby="crop-help"></button>
+      </div>
+    </div>
+    <label id="compare">Compare <input type="range" id="split" min="0" max="100" value="50"></label>
+    <p id="crop-help" class="notice" hidden>Drag the box or its corners, or select one and use the arrow keys. Hold Shift for bigger steps.</p>
+    <div id="selected"><strong id="selected-name"></strong> <span id="info"></span></div>
+    <div id="edit" class="actions">
+      <button type="button" id="start-crop">Crop</button>
+      <button type="button" id="rotate">Rotate</button>
+      <button type="button" id="reset">Reset image</button>
+      <button type="button" id="remove">Remove image</button>
+      <button type="button" id="download-one">Download image</button>
+    </div>
+    <div id="cropping" class="actions" hidden>
+      <span class="actions" role="group" aria-label="Crop shape">
+        <button type="button" data-ratio="0">Free</button>
+        <button type="button" data-ratio="1">Square</button>
+        <button type="button" data-ratio="4/3">4:3</button>
+        <button type="button" data-ratio="16/9">16:9</button>
+      </span>
+      <output id="crop-size"></output>
+      <button type="button" id="apply-crop" class="primary">Apply crop</button>
+      <button type="button" id="cancel-crop">Cancel</button>
+    </div>
+    <ul id="notes"></ul>
+    <button type="button" id="keep-original" hidden></button>
+    <label class="choice"><input type="checkbox" id="override"> <strong>Different settings for this image</strong></label>
+    <fieldset id="own" class="panel" aria-label="Settings for this image" hidden></fieldset>
+  </section>
+</div>
+<ol id="cards" aria-label="Images"></ol>
+<p class="notice">Your originals stay as they are. Copies use standard sRGB color with 8 bits per channel, so HDR effects are lost. Open in… offers PDF for JPEG and PNG copies. <a href="/assets/image-licenses.txt">Licenses</a></p>

@@ -105,6 +105,18 @@ Compression recompresses the JPEG and plain RGB or gray images inside a PDF and 
 
 A new site needs a `<main data-tool="pdf">` around the markup, the color tokens, and the `.stack`, `.actions`, `.panel` and button styles.
 
+## Images tool
+
+Photos are decoded by the browser, then resized and encoded in workers with the Squoosh codecs (`@jsquash/*`), so copies come from the same encoders in every browser. A codec loads when its format is first used. AVIF is much larger and slower than the others.
+
+- Copies are 8-bit sRGB. Wide colors are converted, HDR effects are lost and only the first frame of an animation is kept.
+- Copies carry no metadata by default. When it is kept, `tools/images/metadata.ts` writes the original Exif into JPEG, WebP or PNG with a normal orientation, the new size and no embedded preview. AVIF copies cannot hold it. Captions and XMP are never copied.
+- The quality slider follows the JPEG scale. AVIF values are remapped to look about the same.
+- "Fit each under" searches for the highest quality up to 90 that fits. It never changes the dimensions, and says so when nothing fits.
+- Only small previews and the finished copies stay in memory. When any open picture is over 24 megapixels, images are processed one at a time.
+- Only the `image-worker` script may run WebAssembly. `public/.htaccess` matches it by name, so keep that name in step.
+- `tools/images/avif-licenses.txt` holds the libavif and libaom terms, which the package leaves out.
+
 ## Inspect tool
 
 Inspect names a file's type from its contents, compares that with its name, lists private details and calculates checksums. It never calls a file safe. "No private details found" only covers the places it checks: Exif, XMP, IPTC and PNG text in pictures (Exif only in TIFF), the properties, comments and hidden parts of Office and OpenDocument files, and the properties, comments, attachments and scripts of PDFs.

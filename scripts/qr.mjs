@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const feedback = (page, text) => page.waitForFunction(text => document.querySelector('#feedback').textContent.includes(text), text);
+const feedback = (page, text) => page.waitForFunction(text => document.querySelector('#feedback')?.textContent.includes(text), text);
 
 async function save(page, button) {
   const [download] = await Promise.all([page.waitForEvent('download'), page.click(button)]);

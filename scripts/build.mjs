@@ -58,6 +58,14 @@ ${shell}<main class="workspace stack" data-tool="${slug}">
   writeFileSync('dist/' + slug + '.html', page);
 }
 rmSync('dist/.vite', {recursive: true});
+// Some packages ask for their terms to be passed on.
+const licenses = (name, paths) => writeFileSync('dist/assets/' + name + '-licenses.txt',
+  paths.map(path => readFileSync(path, 'utf8')).join('\n\n' + '-'.repeat(72) + '\n\n'));
+licenses('qr', ['node_modules/qr/LICENSE-MIT', 'node_modules/jsqr/LICENSE']);
+licenses('image', [
+  'node_modules/@jsquash/jpeg/LICENSE', 'node_modules/@jsquash/jpeg/codec/LICENSE.codec.md', 'node_modules/@jsquash/webp/codec/LICENSE.codec.md',
+  'node_modules/@jsquash/oxipng/codec/LICENSE.codec.md', 'tools/images/avif-licenses.txt',
+]);
 writeFileSync('dist/.htaccess', rules(readFileSync('public/.htaccess', 'utf8')));
 // The deploy job replaces these fixtures with the configured public apps.
 publish(JSON.stringify([{

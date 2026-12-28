@@ -12,6 +12,12 @@ public/
   .htaccess     HTTPS and www redirects, security headers, caching
 ```
 
+## Keyboard navigation
+
+Press `/` on the directory to focus search. Press ↓ to move into the filtered grid, use the arrow keys to explore tools and apps, and press Enter to open the focused link. Pressing Enter in search opens the first result.
+
+Use **Find all tools**, ⌘K or Ctrl+K on any page to search the ten browser tools. Escape closes the finder and returns focus to your last control.
+
 ## Public links
 
 Set two GitHub Actions secrets in the `prod` environment and run Deploy on main. Only list public apps that support sign-in. Order in the array is display order. The links are public, so keep private addresses, tokens and account details out of both values.

@@ -545,3 +545,43 @@ body:has(#finder[open]) { overflow: hidden; }
 #finder p { margin: 0; color: var(--text-muted); font-size: 14px; }
 @media (max-width: 370px) { #find-tools kbd { display: none; } }
 @media print { #find-tools, #finder[open] { display: none; } }
+
+/* Device shortcuts */
+.entry { position: relative; display: grid; min-width: 0; }
+.entry .app, .card .entry .tool { grid-template-columns: auto minmax(0, 1fr); padding: 16px 45px 16px 14px; }
+.entry:nth-child(4n + 2) .app { --tint: #067b9a; }
+.entry:nth-child(4n + 3) .app { --tint: #c03875; }
+.entry:nth-child(4n + 4) .app { --tint: #00826c; }
+.entry .arrow { display: none; }
+.pin, #device button {
+  border: 1px solid transparent;
+  border-radius: 9px;
+  cursor: pointer;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+}
+.pin { position: absolute; right: 4px; top: 6px; font-size: 20px; width: 40px; height: 40px; }
+.pin[aria-pressed=true] { color: var(--accent); background: var(--lit-fill); }
+.pin:hover, #device button:hover { border-color: var(--accent); }
+.pin:focus-visible, #device button:focus-visible { outline: 2px solid var(--accent); }
+#device, #shortcuts > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  font-size: 14px;
+  gap: 8px;
+}
+#shortcuts > div { margin: 14px 0; }
+#shortcuts strong { color: var(--text-muted); }
+#device button, #shortcuts a {
+  border: 1px solid var(--tile-border);
+  background: var(--tile);
+  border-radius: 10px;
+  padding: 7px 12px;
+}
+#shortcuts a:hover { border-color: var(--accent); }
+#device button:disabled { color: var(--text-muted); cursor: default; }
+#device output:not(:empty) { flex-basis: 100%; }
+#finder .external { grid-template-columns: auto 1fr auto; }

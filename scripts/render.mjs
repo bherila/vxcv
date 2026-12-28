@@ -34,7 +34,7 @@ function label(value) {
   return escape(value.trim());
 }
 
-export function render(list, switcher, site = 'vxcv.com') {
+export function render(list, switcher, site = 'vxcv.com', toolPage = null) {
   let apps;
   try {
     apps = JSON.parse(list);
@@ -54,17 +54,20 @@ export function render(list, switcher, site = 'vxcv.com') {
           <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
         </a>`;
   });
-  const picker = `<nav aria-label="Apps">
+  const picker = `<nav aria-label="Apps" id="public-apps">
         ${links.join('\n        ')}
       </nav>
       <a class="switcher" href="${link(switcher)}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4h9v16h-9M3 12h11m-5-5 5 5-5 5"/></svg>
         Sign in to switch apps
       </a>`;
-  const template = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
-  if (!template.includes('<!-- picker -->')) throw new Error('Missing app picker placeholder.');
-  return template.replace('<!-- directory -->', toolLinks)
-    .replace('<!-- finder-links -->', toolLinks)
+  const finder = toolLinks() + links.map(html => html.replace('class="app"', 'class="app external"')).join('');
+  const template = toolPage ?? readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  if (!toolPage && !template.includes('<!-- picker -->')) throw new Error('Missing app picker placeholder.');
+  const marker = /<!-- finder-links -->[\s\S]*?<!-- end-finder -->/;
+  if (!marker.test(template)) throw new Error('Missing finder placeholder.');
+  return template.replace(marker, () => '<!-- finder-links -->' + finder + '<!-- end-finder -->')
+    .replace('<!-- directory -->', toolLinks)
     .replace('<!-- picker -->', () => picker);
 }
 

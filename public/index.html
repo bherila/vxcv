@@ -12,13 +12,15 @@
   <meta property="og:description" content="Browser tools and apps.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://vxcv.com/">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icon-192.png">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <script src="/theme.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Space+Mono&display=swap">
-  <link rel="stylesheet" href="/styles.css?v=4">
-  <script src="/app.js?v=4" defer></script>
+  <link rel="stylesheet" href="/styles.css?v=5">
+  <script src="/app.js?v=5" defer></script>
 </head>
 <body>
   <!-- Tile field: v x c repeating, each row shifted one letter, so letters run on diagonals and no two v's touch. -->
@@ -50,10 +52,10 @@
       <h2 id="finder-title">Find all tools</h2>
       <button type="button" aria-label="Close tool finder">Esc</button>
     </div>
-    <input id="finder-search" type="search" aria-label="Search all tools" autocomplete="off"
-           aria-describedby="finder-help" placeholder="Search tools…" autofocus>
-    <nav aria-label="Tool results"><!-- finder-links --></nav>
-    <p role="status" hidden>No matching tools. Try a different search.</p>
+    <input id="finder-search" type="search" aria-label="Search all tools and apps" autocomplete="off"
+           aria-describedby="finder-help" placeholder="Search tools and apps…" autofocus>
+    <nav aria-label="Tool results"><!-- finder-links --><!-- end-finder --></nav>
+    <p role="status" hidden>No matching tools or apps. Try a different search.</p>
     <p id="finder-help">↑ ↓ Move · Enter Open · Esc Close</p>
   </dialog>
 
@@ -72,12 +74,22 @@
   <main class="card">
     <h1 class="welcome"><span class="sr-only">vxcv</span><span class="welcome-glyphs" aria-hidden="true">vxcv</span></h1>
     <p class="status">Browser tools <span class="sep">//</span> <a href="#apps">apps ↓</a><span class="cursor" aria-hidden="true"></span></p>
-    <input type="search" aria-label="Search tools" id="filter" aria-describedby="filter-help" placeholder="Search tools  ( / )" autocomplete="off" hidden>
+    <input type="search" aria-label="Search tools and apps" id="filter" aria-describedby="filter-help" placeholder="Search tools and apps  ( / )" autocomplete="off" hidden>
     <span id="filter-help" class="sr-only">Press Down to explore results with the arrow keys. Enter opens a tool.</span>
+    <section id="shortcuts" aria-label="Your shortcuts" hidden>
+      <div id="favorites" hidden><strong>Pinned</strong></div>
+      <div id="recent" hidden><strong>Recent</strong></div>
+    </section>
     <nav aria-label="Tools" id="tools"><!-- directory --></nav>
-    <p id="empty" role="status" hidden>No matching tools. Try searching for a format like JSON.</p>
+    <p id="empty" role="status" hidden>No matching tools or apps. Try searching for a format like JSON.</p>
     <h2 id="apps">Apps</h2>
     <!-- picker -->
+    <div id="device" hidden>
+      <button type="button" id="install" hidden>Install vxcv</button>
+      <button type="button" id="offline" hidden>Save tools offline</button>
+      <button type="button" id="clear-recent" hidden>Clear recent</button>
+      <output id="device-status"></output>
+    </div>
   </main>
 </body>
 </html>

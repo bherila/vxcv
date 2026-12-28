@@ -85,7 +85,9 @@ try {
     }
   }
 
+  await page.evaluate(() => localStorage.removeItem('vxcv-recent'));
   await page.goto(site + '/markdown/s/Ab12');
+  assert.equal(await page.evaluate(() => localStorage.getItem('vxcv-recent')), null);
   await page.waitForSelector('#preview h1');
   await page.keyboard.press('Control+k');
   await page.waitForSelector('#finder-search:focus');

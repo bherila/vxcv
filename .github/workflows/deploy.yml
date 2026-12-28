@@ -32,6 +32,7 @@ jobs:
       - run: pnpm run build
       - run: pnpm exec playwright-core install --only-shell chromium
       - run: node scripts/browser.mjs
+      - run: node scripts/offline.test-browser.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: static-site
@@ -63,8 +64,7 @@ jobs:
           APP_SWITCHER_URL: ${{ secrets.APP_SWITCHER_URL }}
         run: |
           test -f dist/.htaccess
-          node scripts/render.mjs > "$RUNNER_TEMP/index.html"
-          mv "$RUNNER_TEMP/index.html" dist/index.html
+          node scripts/publish.mjs
           grep -q 'Sign in to switch apps' dist/index.html
 
       - name: Configure SSH

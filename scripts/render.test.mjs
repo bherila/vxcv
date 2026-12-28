@@ -56,3 +56,13 @@ test('each tool has one directory link and an extensionless route', () => {
     for (const section of [finder, directory]) assert.equal(section.split('href="/' + slug + '"').length, 2);
   }
 });
+
+test('production replacement removes the entire fixture app list on tool pages', () => {
+  const marker = '<!-- finder-links --><!-- end-finder -->';
+  const fixture = render(JSON.stringify([app]), switcher, 'example.test', marker);
+  const deployed = render(JSON.stringify([{ ...app, name: 'Memo', url: 'https://memo.example.test/' }]),
+    switcher, 'example.test', fixture);
+  assert.equal(deployed.split('href="https://memo.example.test/"').length, 2);
+  assert.ok(!deployed.includes('sketch.example.test'));
+  assert.ok(!deployed.includes(switcher));
+});

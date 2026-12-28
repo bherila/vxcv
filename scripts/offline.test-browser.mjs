@@ -3,14 +3,15 @@ import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname } from 'node:path';
 import assert from 'node:assert/strict';
+import { PDFDocument } from '@cantoo/pdf-lib';
 import { tools } from './tools.mjs';
 
 const types = {
   '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml',
-  '.webmanifest': 'application/manifest+json', '.png': 'image/png',
+  '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.bin': 'application/octet-stream',
 };
 const pages = new Set(tools.map(tool => '/' + tool.slug));
-const rootPolicy = readFileSync('dist/.htaccess', 'utf8').match(/Content-Security-Policy "([^"]+)"/)[1];
+const [rootPolicy, , pdfPolicy] = Array.from(readFileSync('dist/.htaccess', 'utf8').matchAll(/Content-Security-Policy "([^"]+)"/g), match => match[1]);
 // Hold the first bundle so a reload exercises an in-progress installation.
 const pause = Promise.withResolvers();
 const server = createServer(async (req, res) => {
@@ -19,7 +20,7 @@ const server = createServer(async (req, res) => {
   const file = path === '/' ? '/index.html' : pages.has(path) ? path + '.html' : path;
   try {
     const data = readFileSync('dist' + file);
-    res.writeHead(200, {'Content-Type': types[extname(file)], 'Content-Security-Policy': rootPolicy});
+    res.writeHead(200, {'Content-Type': types[extname(file)], 'Content-Security-Policy': path === '/pdf' ? pdfPolicy : rootPolicy});
     res.end(data);
   } catch {
     res.writeHead(404).end();
@@ -37,7 +38,7 @@ try {
   await page.click('#offline');
   await page.waitForFunction(async () => !!(await navigator.serviceWorker.getRegistration())?.installing);
   await page.reload();
-  await page.getByText('Saving the eleven tools on this device…').waitFor();
+  await page.getByText('Saving the twelve tools on this device…').waitFor();
   pause.resolve();
   await page.getByText('Tools saved offline').waitFor();
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
@@ -73,6 +74,13 @@ try {
       await page.locator('#pattern .cm-content').fill('a+');
       await page.locator('#text .cm-content').fill('a aa');
       await page.waitForFunction(() => document.querySelector('#summary').textContent === '2 matches');
+    }
+    if (path === '/pdf') {
+      await page.getByText('Ready offline.').waitFor();
+      const doc = await PDFDocument.create();
+      doc.addPage();
+      await page.setInputFiles('#files', {name: 'sample.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await doc.save())});
+      await page.getByText('Keep your original').waitFor();
     }
     if (path === '/json') {
       await page.fill('#source', '{ "works": true }');

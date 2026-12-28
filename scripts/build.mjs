@@ -1,10 +1,12 @@
 import { readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { build } from 'vite';
+import { pdfData } from '../tools/pdf/build.mjs';
 import { tools } from './tools.mjs';
 import { publish } from './publish.mjs';
 
 await build({
+  plugins: [pdfData()],
   worker: { format: 'es' },
   build: {
     manifest: true,

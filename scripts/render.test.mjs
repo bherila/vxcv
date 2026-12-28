@@ -49,7 +49,7 @@ test('each tool has one directory link and an extensionless route', () => {
   const html = page([app]);
   const rules = readFileSync('public/.htaccess', 'utf8');
   const slugs = tools.map(tool => tool.slug);
-  assert.equal(new Set(slugs).size, 11);
+  assert.equal(new Set(slugs).size, 12);
   assert.ok(rules.includes('^(' + slugs.join('|') + ')/?$'));
   const [finder, directory] = html.split('</dialog>');
   for (const slug of slugs) {

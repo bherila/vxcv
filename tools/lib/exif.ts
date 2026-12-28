@@ -147,7 +147,7 @@ function parse(raw: Uint8Array): Exif {
       const entry = at + 2 + i * 12;
       const type = read(entry + 2, 2);
       const count = read(entry + 4, 4);
-      const size = ([0, 1, 1, 2, 4, 8, 1, 1, 2, 4, 8][type] ?? 0) * count;
+      const size = ([0, 1, 1, 2, 4, 8, 1, 1, 2, 4, 8, 4, 8, 4][type] ?? 0) * count;
       const place = size > 4 ? read(entry + 8, 4) : entry + 8;
       const tag = read(entry, 2);
       if (size && place + size <= raw.length && !entries.has(tag)) entries.set(tag, { type, count, at: place });
@@ -165,7 +165,7 @@ function parse(raw: Uint8Array): Exif {
   }
   function whole(from: Directory, tag: number) {
     const entry = from.get(tag);
-    return entry && (entry.type === 3 ? read(entry.at, 2) : entry.type === 4 ? read(entry.at, 4) : undefined);
+    return entry && (entry.type === 3 ? read(entry.at, 2) : [4, 13].includes(entry.type) ? read(entry.at, 4) : undefined);
   }
   function date(from: Directory, tag: number, offsets: Directory, offsetTag: number) {
     const value = text(from, tag);

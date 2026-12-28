@@ -32,10 +32,10 @@ export function exif({ main = {}, photo, gps }, little = true) {
     }
     return join(n(Object.keys(tags).length, 2), ...entries, n(0, 4), ...data);
   };
-  const tags = { ...main, ...photo && { 0x8769: [4, [0]] }, ...gps && { 0x8825: [4, [0]] } };
+  const tags = { ...main, ...photo && { 0x8769: [4, [0]] }, ...gps && { 0x8825: [13, [0]] } };
   const after = 8 + size(tags);
   if (photo) tags[0x8769] = [4, [after]];
-  if (gps) tags[0x8825] = [4, [after + (photo ? size(photo) : 0)]];
+  if (gps) tags[0x8825] = [13, [after + (photo ? size(photo) : 0)]];
   return join(little ? 'II' : 'MM', n(42, 2), n(8, 4), directory(tags, 8), photo ? directory(photo, after) : '',
     gps ? directory(gps, tags[0x8825][1][0]) : '');
 }

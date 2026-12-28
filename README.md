@@ -114,7 +114,7 @@ Photos are decoded by the browser, then resized and encoded in workers with the 
 - The quality slider follows the JPEG scale. AVIF values are remapped to look about the same.
 - "Fit each under" searches for the highest quality up to 90 that fits. It never changes the dimensions, and says so when nothing fits.
 - Only small previews and the finished copies stay in memory. When any open picture is over 24 megapixels, images are processed one at a time.
-- Only the `image-worker` script may run WebAssembly. `public/.htaccess` matches it by name, so keep that name in step.
+- Of the scripts served on their own, only `image-worker` may run WebAssembly. The PDF page has its own rule. `public/.htaccess` matches it by name, so keep that name in step.
 - `tools/images/avif-licenses.txt` holds the libavif and libaom terms, which the package leaves out.
 
 ## Inspect tool

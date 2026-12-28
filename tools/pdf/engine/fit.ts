@@ -27,9 +27,11 @@ export async function fit(limit: number, { predict, build }: Steps) {
       if (await predict(middle) <= target) low = middle;
       else high = middle;
     }
+    // Building replaces the cached estimate with the actual size.
+    const estimate = await predict(low);
     const size = await build(low);
     if (size <= limit || low === 0) return low;
-    error = Math.max(error * 1.02, size / await predict(low));
+    error = Math.max(error * 1.02, size / estimate);
     ceiling = low;
   }
   await build(0);

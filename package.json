@@ -21,10 +21,12 @@
     "fflate": "0.8.4",
     "gpt-tokenizer": "4.1.2",
     "highlight.js": "11.13.0",
+    "jsqr": "1.4.0",
     "marked": "18.4.4",
     "mermaid": "13.0.0",
     "papaparse": "5.7.2",
-    "pdfjs-dist": "6.5.438"
+    "pdfjs-dist": "6.5.438",
+    "qr": "0.7.2"
   },
   "devDependencies": {
     "@types/papaparse": "5.5.3",

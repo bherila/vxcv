@@ -12,6 +12,7 @@ export const tools = [
   ['pdf', 'PDF', 'M6 2h9l5 5v15H6zM15 2v5h5M3 12l3-3 3 3M9 17h8M9 13h8', 'Make a PDF smaller, or combine and rearrange its pages.', {takes: 'Compress or rearrange it.'}],
   ['diff', 'Text Diff', 'M3 7h6M6 4v6m9 7h6M16 3 8 21', 'Compare text line by line and copy the changes.', {takes: 'Compare it with another version.'}],
   ['base64', 'Base64 & URL', 'M5 19 19 5M9 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m12 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0', 'Encode and decode UTF-8 text or URL components.', {takes: 'Encode or decode it.'}],
+  ['qr', 'QR codes', 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM21 14v3M21 21h-4', 'Make a code, or read one from an image, without sending it anywhere.', {takes: 'Turn it into a QR code.'}],
   ['time', 'Time', 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 6v6l4 2', 'Convert Unix seconds, milliseconds and ISO dates.'],
   ['uuid', 'UUID', 'M10 3 6 21M18 3l-4 18M4 9h17M3 15h17', 'Generate and copy random version 4 UUIDs.'],
   ['tokens', 'Tokens', 'M12 3 3 8l9 5 9-5zM3 12l9 5 9-5M3 16l9 5 9-5', 'Count text tokens locally with o200k_base or cl100k_base.', {takes: 'Count its tokens.'}],

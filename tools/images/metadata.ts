@@ -88,26 +88,23 @@ export function refit(raw: Uint8Array, width: number, height: number, cropped = 
     for (let i = 0; i < count && at + 14 + i * 12 <= out.length; i++) entries.set(read(at + 2 + i * 12, 2), at + 2 + i * 12);
     return { entries, end: at + 2 + count * 12 };
   }
-  const set = (entries: Map<number, number>, tag: number, value: number) => {
+  // Types 3 and 4 are numbers of two and four bytes.
+  const set = (entries: Map<number, number>, tag: number, value: number, type = 4) => {
     const at = entries.get(tag);
     if (at === undefined) return;
-    write(at + 2, 2, 4);
+    write(at + 2, 2, type);
     write(at + 4, 4, 1);
-    write(at + 8, 4, value);
+    write(at + 8, 4, 0);
+    write(at + 8, type === 3 ? 2 : 4, value);
   };
   const main = directory(read(4, 4));
   const photo = main.entries.get(0x8769);
-  const orientation = main.entries.get(0x112);
-  if (orientation !== undefined) {
-    write(orientation + 2, 2, 3);
-    write(orientation + 4, 4, 1);
-    write(orientation + 8, 4, 0);
-    write(orientation + 8, 2, 1);
-  }
+  set(main.entries, 0x112, 1, 3);
   set(main.entries, 0x100, width);
   set(main.entries, 0x101, height);
   if (photo !== undefined) {
     const { entries } = directory(read(photo + 8, 4));
+    set(entries, 0xa001, 1, 3); // sRGB
     set(entries, 0xa002, width);
     set(entries, 0xa003, height);
     const maker = entries.get(0x927c);

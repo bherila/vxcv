@@ -144,6 +144,9 @@ test('a kept Exif block fits the new picture and drops old previews', () => {
     const old = Buffer.alloc(2);
     little ? old.writeUInt16LE(9999) : old.writeUInt16BE(9999);
     assert.ok(has(raw, old) && !has(kept, old));
+    // The color space tag changes from "unknown" to sRGB.
+    const tag = value => Buffer.from(little ? [1, 0xa0, 3, 0, 1, 0, 0, 0, value, value > 1 ? 255 : 0] : [0xa0, 1, 0, 3, 0, 0, 0, 1, value > 1 ? 255 : 0, value]);
+    assert.ok(has(raw, tag(255)) && has(kept, tag(1)));
   }
 });
 

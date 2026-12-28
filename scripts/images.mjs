@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
 import { unzipSync } from 'fflate';
 import { readExif } from '../tools/lib/exif.ts';
-import { headers } from './headers.mjs';
 
 const file = (name, buffer, mimeType = '') => ({ name, mimeType, buffer: Buffer.from(buffer) });
 const u32 = value => { const out = Buffer.alloc(4); out.writeUInt32BE(value); return out; };
@@ -27,14 +26,14 @@ export function tiff({ little = true, orientation = 1, place = true, preview = B
   const short = value => Buffer.concat([number(value, 2), Buffer.alloc(2)]);
   const entry = (tag, type, count, value) => Buffer.concat([number(tag, 2), number(type, 2), number(count, 4), value]);
   const lists = [], extra = [];
-  const sizes = [5 + place, 3, 4, 2].map(n => 2 + n * 12 + 4);
+  const sizes = [5 + place, 4, 4, 2].map(n => 2 + n * 12 + 4);
   const starts = sizes.map((_, i) => 8 + sizes.slice(0, i).reduce((a, b) => a + b, 0));
   let end = starts[3] + sizes[3];
   const put = data => { extra.push(data); end += data.length; return number(end - data.length, 4); };
   const angle = (...parts) => Buffer.concat(parts.flatMap(part => [number(part, 4), number(1, 4)]));
   lists.push([entry(0x100, 4, 1, number(9999, 4)), entry(0x10f, 2, 8, put(Buffer.from('Example\0'))), entry(0x110, 2, 4, Buffer.from('C-1\0')), entry(0x112, 3, 1, short(orientation)),
     entry(0x8769, 4, 1, number(starts[1], 4)), ...place ? [entry(0x8825, 4, 1, number(starts[2], 4))] : []]);
-  lists.push([entry(0x927c, 7, maker.length, put(maker)), entry(0xa002, 3, 1, short(9999)), entry(0xa003, 4, 1, number(9999, 4))]);
+  lists.push([entry(0x927c, 7, maker.length, put(maker)), entry(0xa001, 3, 1, short(65535)), entry(0xa002, 3, 1, short(9999)), entry(0xa003, 4, 1, number(9999, 4))]);
   lists.push([entry(1, 2, 2, Buffer.from('N\0\0\0')), entry(2, 5, 3, put(angle(12, 30, 0))), entry(3, 2, 2, Buffer.from('W\0\0\0')), entry(4, 5, 3, put(angle(45, 15, 0)))]);
   lists.push([entry(0x201, 4, 1, put(preview)), entry(0x202, 4, 1, number(preview.length, 4))]);
   return Buffer.concat([Buffer.from(little ? 'II*\0' : 'MM\0*', 'latin1'), number(8, 4),
@@ -140,6 +139,8 @@ async function fresh(page, side = 0, format = 'png') {
 
 export async function check(page, requests) {
   // Only the worker that needs WebAssembly may run it.
+  // The unit tests also load this file, before anything is built.
+  const { headers } = await import('./headers.mjs');
   const policy = path => headers(path)['Content-Security-Policy'];
   assert.match(policy('assets/image-worker-a_B-9.js'), /script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'$/);
   for (const path of ['images.html', 'json.html', 'assets/images-abc.js', 'assets/regex-worker-abc.js', 'index.html']) assert.doesNotMatch(policy(path), /wasm|unsafe/, path);

@@ -23,7 +23,8 @@ export function pool(size: () => number) {
     for (const job of waiting.slice(0, Math.max(0, free))) {
       const worker = job.worker = idle.pop() ?? new Worker(new URL('./image-worker.ts', import.meta.url), { type: 'module' });
       worker.onmessage = ({ data }: MessageEvent<Reply>) => {
-        finish(job, worker);
+        // Encoders keep the memory of the largest picture they saw, and may not work after a failure.
+        finish(job, 'result' in data && size() > 1 ? worker : undefined);
         if ('result' in data) job.done(data.result as never);
         else job.fail(new Error(data.problem));
       };
@@ -52,7 +53,6 @@ export function pool(size: () => number) {
     };
   }
 
-  // Encoders keep the memory of the largest picture they saw.
   function clear() {
     for (const { worker, fail } of jobs) {
       worker?.terminate();

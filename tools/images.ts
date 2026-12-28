@@ -15,6 +15,7 @@ type Image = {
 
 let images: Image[] = [];
 let current: Image | undefined;
+let opening = 0;
 let session = 0; // rises when the visitor clears, so late results are dropped
 let waiting = new Set<Image>(); // images whose settings just changed
 let timer = 0;
@@ -67,6 +68,7 @@ document.addEventListener('paste', event => {
 
 async function add(files: File[]) {
   if (!files.length) return;
+  opening++;
   const turn = session;
   const problems: string[] = [];
   status(`Opening ${count(files.length, 'image')}…`);
@@ -96,6 +98,7 @@ async function add(files: File[]) {
         : `${file.name} did not open. It may be damaged, too large or a kind of file this browser can’t show.`);
     }
   }
+  opening--;
   status(problems.join(' '), problems.length > 0);
   byId('opening').textContent = images.length ? '' : problems.join(' ');
   show();
@@ -111,6 +114,7 @@ button('clear').addEventListener('click', () => {
   urls.clear();
   waiting.clear();
   images = [];
+  opening = 0;
   current = looking = undefined;
   saving = false;
   byId('cards').replaceChildren();
@@ -204,7 +208,7 @@ async function convert(image: Image) {
 }
 
 const output = (image: Image) => image.kept ? image.file : image.copy?.blob;
-const ready = () => images.length > 0 && images.every(image => image.copy || image.problem);
+const ready = () => !opening && images.length > 0 && images.every(image => image.copy || image.problem);
 
 function results() {
   const made = images.filter(image => image.copy);
@@ -245,7 +249,8 @@ function showTotals() {
   const made = images.filter(image => image.copy);
   const done = ready();
   const progress = byId<HTMLProgressElement>('progress');
-  progress.hidden = done;
+  // Hiding it any other way would move the slider while someone drags it.
+  progress.style.visibility = done ? 'hidden' : '';
   progress.max = images.length;
   progress.value = images.length - images.filter(image => !image.copy && !image.problem).length;
   const failed = images.length - made.length;
@@ -314,8 +319,7 @@ function showCurrent() {
   if (!current) return;
   const { facts, edit, copy, file } = current;
   const box = view.box();
-  byId('compare').hidden = Boolean(box) || !copy;
-  byId('before-label').hidden = byId('after-label').hidden = Boolean(box);
+  byId('compare').hidden = byId('before-label').hidden = byId('after-label').hidden = Boolean(box);
   byId('edit').hidden = Boolean(box);
   byId('cropping').hidden = byId('crop-help').hidden = !box;
   byId('before-label').textContent = 'Original ' + bytes(file.size);

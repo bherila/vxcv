@@ -64,6 +64,7 @@ function draw(bitmap: ImageBitmap, pose: Pose, crop: Rect | null, width: number,
     const half = { x: 0, y: 0, width: Math.ceil(part.width / 2), height: Math.ceil(part.height / 2) };
     const context = canvas(half.width, half.height);
     context.drawImage(source, part.x, part.y, part.width, part.height, 0, 0, half.width, half.height);
+    if (source instanceof OffscreenCanvas) release(source);
     source = context.canvas;
     part = half;
   }
@@ -72,7 +73,13 @@ function draw(bitmap: ImageBitmap, pose: Pose, crop: Rect | null, width: number,
   context.setTransform(...matrix(pose, size.width, size.height));
   context.drawImage(source, part.x, part.y, part.width, part.height, 0, 0, size.width, size.height);
   context.resetTransform();
+  if (source instanceof OffscreenCanvas) release(source);
   return context;
+}
+
+// Browsers can hold the memory of an unused canvas for a long time.
+function release(canvas: OffscreenCanvas) {
+  canvas.width = canvas.height = 1;
 }
 
 const spun = (pose: Pose, turn: number): Pose => ({ ...pose, turn: (pose.turn + turn) % 360 });
@@ -163,7 +170,7 @@ const jobs: { [K in keyof Requests]: (input: Requests[K]['input']) => Promise<Re
       context.fillRect(0, 0, width, height);
       pixels = context.getImageData(0, 0, width, height);
     }
-    context.canvas.width = context.canvas.height = 1;
+    release(context.canvas);
 
     const encode = await (loaded[format] ??= encoders[format]());
     const raw = keep && exif ? refit(exif.raw, width, height, Boolean(edit.crop)) : null;

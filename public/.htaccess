@@ -1,5 +1,6 @@
 Options -Indexes -MultiViews
 DirectoryIndex index.html
+AddType application/manifest+json .webmanifest
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
@@ -36,6 +37,9 @@ DirectoryIndex index.html
     <FilesMatch "\.(css|js)$">
         Header set Cache-Control "public, max-age=3600"
     </FilesMatch>
+    <Files "sw.js">
+        Header set Cache-Control "no-cache, no-transform"
+    </Files>
     <FilesMatch "\.(svg|txt)$">
         Header set Cache-Control "public, max-age=86400"
     </FilesMatch>

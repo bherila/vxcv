@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { build } from 'vite';
 import { tools } from './tools.mjs';
-import { render, toolLinks } from './render.mjs';
+import { publish } from './publish.mjs';
 
 await build({
   worker: { format: 'es' },
@@ -17,7 +17,7 @@ await build({
 });
 
 const template = readFileSync('public/index.html', 'utf8');
-const shell = template.slice(template.indexOf('<body>'), template.indexOf('<main')).replace('<!-- finder-links -->', toolLinks);
+const shell = template.slice(template.indexOf('<body>'), template.indexOf('<main'));
 const entries = JSON.parse(readFileSync('dist/.vite/manifest.json', 'utf8'));
 for (const {slug, name, description} of tools) {
   const entry = entries['tools/' + slug + '.ts'];
@@ -37,11 +37,13 @@ for (const {slug, name, description} of tools) {
   <title>${name} · vxcv</title>
   <meta name="description" content="${description}">
   <meta name="referrer" content="no-referrer">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icon-192.png">
   <link rel="icon" href="/favicon.svg">
   <script src="/theme.js"></script>
-  <link rel="stylesheet" href="/styles.css?v=4">
+  <link rel="stylesheet" href="/styles.css?v=5">
   ${[...styles].map(file => '<link rel="stylesheet" href="/' + file + '">').join('\n  ')}
-  <script src="/app.js?v=4" defer></script>
+  <script src="/app.js?v=5" defer></script>
   <script type="module" src="/${entry.file}"></script>
 </head>
 ${shell}<main class="workspace stack" data-tool="${slug}">
@@ -54,6 +56,6 @@ ${shell}<main class="workspace stack" data-tool="${slug}">
 }
 rmSync('dist/.vite', {recursive: true});
 // The deploy job replaces these fixtures with the configured public apps.
-writeFileSync('dist/index.html', render(JSON.stringify([{
+publish(JSON.stringify([{
   name: 'Sketch', description: 'Draw together', url: 'https://sketch.example.test/',
-}]), 'https://login.example.test/apps', 'example.test'));
+}]), 'https://login.example.test/apps', 'example.test');

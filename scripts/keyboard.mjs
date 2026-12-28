@@ -31,9 +31,25 @@ export async function checkKeyboard(page, site) {
   await press('ArrowDown');
   await card('table-diff');
   await press('ArrowDown');
-  await focused('.card a.app:not(.tool):first-child');
+  await focused('.switcher');
   await press('ArrowUp');
   await card('table-diff');
+  await page.click('a[href="#apps"]');
+  assert.equal(await page.inputValue('#filter'), '');
+  assert.ok(await page.isVisible('#public-apps'));
+  await page.fill('#filter', 'Sketch');
+  await press('ArrowDown');
+  await focused('#public-apps a');
+  await press('ArrowUp');
+  await focused('#filter');
+  await page.fill('#filter', '');
+  await page.click('[aria-label="Pin UUID"]');
+  assert.equal(await page.innerText('#favorites a'), 'UUID');
+  await page.reload();
+  assert.equal(await page.innerText('#favorites a'), 'UUID');
+  await page.click('[aria-label="Pin UUID"]');
+  await page.fill('#filter', 'spreadsheet');
+  await press('ArrowDown');
 
   await press('Meta+k');
   await focused('#finder-search');
@@ -48,6 +64,9 @@ export async function checkKeyboard(page, site) {
   await page.waitForURL(site + '/table-diff');
   await page.click('#find-tools');
   await focused('#finder-search');
+  await page.fill('#finder-search', 'sketch');
+  await press('ArrowDown');
+  await focused('#finder a[href="https://sketch.example.test/"]');
   await page.fill('#finder-search', 'json');
   await press('Enter');
   await page.waitForURL(site + '/json');
@@ -65,5 +84,29 @@ export async function checkKeyboard(page, site) {
   await press('ArrowDown');
   await press('Enter');
   await page.waitForURL(site + '/uuid');
+  await page.goto(site + '/#find');
+  await focused('#finder-search');
+  await press('Escape');
+  assert.equal(await page.locator('#recent a').first().innerText(), 'UUID');
+  await page.click('#clear-recent');
+  await page.evaluate(() => {
+    // Simulate a new-tab activation without opening an external site in CI.
+    const link = document.querySelector('#public-apps a');
+    window.addEventListener('click', event => event.preventDefault(), {once: true});
+    link.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, ctrlKey: true}));
+  });
+  await page.getByRole('link', {name: 'Sketch', exact: true}).waitFor();
+  await page.click('#clear-recent');
+  assert.equal(await page.locator('#recent a').count(), 0);
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => { throw new DOMException('Storage unavailable'); };
+  });
+  await page.click('[aria-label="Pin UUID"]');
+  await press('Control+k');
+  await press('ArrowDown');
+  await focused('#finder a[href="/uuid"]');
+  await press('Escape');
+  await page.click('[aria-label="Pin UUID"]');
+  assert.equal(await page.locator('#favorites a').count(), 0);
   await page.setViewportSize({width: 360, height: 780});
 }

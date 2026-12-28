@@ -16,7 +16,13 @@ public/
 
 Press `/` on the directory to focus search. Press ↓ to move into the filtered grid, use the arrow keys to explore tools and apps, and press Enter to open the focused link. Pressing Enter in search opens the first result.
 
-Use **Find all tools**, ⌘K or Ctrl+K on any page to search the eleven browser tools. Escape closes the finder and returns focus to your last control.
+Use **Find all tools**, ⌘K or Ctrl+K on any page to search the eleven browser tools and the public apps. Escape closes the finder and returns focus to your last control.
+
+## Shortcuts and offline use
+
+Search and the finder include the same public apps. A standalone app can link to `/#find` to open the finder. The account switcher remains separate. Stars pin items to the directory, and up to four recent entries use local storage. Only catalog identifiers are recorded. Opening a shared link does not create a recent entry.
+
+Choose **Save tools offline** to download the static toolbox, including optional diagram and tokenizer bundles. This is opt-in to avoid a large download for occasional visitors. Apps, sign-in and document sharing need a connection. The service worker only writes its build-time list of anonymous static resources during installation. An update replaces the previous cache after the old tabs close. Clearing site data removes downloads and shortcuts.
 
 ## Public links
 
@@ -38,6 +44,7 @@ pnpm test
 pnpm run build
 pnpm exec playwright-core install --only-shell chromium
 node scripts/browser.mjs
+node scripts/offline.test-browser.mjs
 ```
 
 Serve `dist/` with Apache and allow the included rewrite and header directives. Tool paths, including `/markdown/s/{code}` and `/toon/s/{code}`, require the rewrites. The browser checks intercept requests and use fixtures for the two origins.

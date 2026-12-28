@@ -107,9 +107,10 @@
 // rows on each keypress so filtering, wrapping and resizing all work alike.
 function navigateRows(event, items, search) {
   const rows = [];
+  const top = node => (node.closest('.entry') ?? node).offsetTop;
   for (const item of items) {
     if (!item.getClientRects().length) continue;
-    if (rows.at(-1)?.[0].offsetTop !== item.offsetTop) rows.push([]);
+    if (!rows.length || top(rows.at(-1)[0]) !== top(item)) rows.push([]);
     rows.at(-1).push(item);
   }
   const row = rows.findIndex(items => items.includes(event.target));
@@ -133,54 +134,178 @@ function navigateRows(event, items, search) {
   next?.focus();
 }
 
-function bindSearch(input, list, empty) {
-  const links = [...list.querySelectorAll('a')];
+function modified(event) {
+  return event.isComposing || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey;
+}
+
+const unsaved = new Map();
+function readIds(key) {
+  if (unsaved.has(key)) return unsaved.get(key);
+  try {
+    const ids = JSON.parse(localStorage.getItem(key));
+    if (Array.isArray(ids)) return ids.filter(id => typeof id === 'string');
+  } catch { /* Browser storage may be blocked. */ }
+  return [];
+}
+function writeIds(key, ids) {
+  try {
+    localStorage.setItem(key, JSON.stringify(ids));
+    unsaved.delete(key);
+  } catch {
+    unsaved.set(key, ids);
+  }
+}
+
+const pinsKey = 'vxcv-pins';
+const recentKey = 'vxcv-recent';
+let pins = readIds(pinsKey);
+let recent = readIds(recentKey);
+
+function itemId(link) {
+  return link.classList.contains('tool') ? link.pathname.slice(1) : '@' + link.hostname.split('.')[0];
+}
+
+function remember(id) {
+  recent = [id, ...readIds(recentKey).filter(other => other !== id)].slice(0, 4);
+  writeIds(recentKey, recent);
+}
+
+const currentTool = document.querySelector('main[data-tool]')?.dataset.tool;
+if (currentTool && location.pathname === '/' + currentTool && !location.search) remember(currentTool);
+
+function bindSearch(input, lists, empty) {
+  const groups = lists.map(list => ({list, links: [...list.querySelectorAll('a')]}));
   function search() {
     const term = input.value.trim().toLowerCase();
-    const results = links.filter(link => link.textContent.toLowerCase().includes(term));
-    // Put an exact tool name before tools that merely mention it.
-    const exact = results.find(link => link.querySelector('strong').textContent.toLowerCase() === term);
-    for (const link of links) link.hidden = !results.includes(link);
-    if (list.firstElementChild !== (exact || links[0])) {
-      list.append(...links);
-      if (exact) list.prepend(exact);
+    let count = 0;
+    for (const {list, links} of groups) {
+      const matches = links.filter(link => link.textContent.toLowerCase().includes(term)
+        || (!link.classList.contains('tool') && itemId(link).slice(1).includes(term)));
+      const exact = matches.find(link => link.querySelector('strong').textContent.toLowerCase() === term);
+      for (const link of links) {
+        link.hidden = !matches.includes(link);
+        if (link.parentElement.classList.contains('entry')) link.parentElement.hidden = link.hidden;
+      }
+      // Use stable source order apart from exact matches and finder shortcuts.
+      const rank = link => {
+        if (link === exact) return -1;
+        if (input.id !== 'finder-search' || term) return 2;
+        const id = itemId(link);
+        return pins.includes(id) ? 0 : recent.includes(id) ? 1 : 2;
+      };
+      const sorted = [...links].sort((a, b) => rank(a) - rank(b));
+      list.append(...sorted.map(link => link.closest('.entry') ?? link));
+      list.hidden = matches.length === 0;
+      if (list.id === 'public-apps') document.getElementById('apps').hidden = list.hidden;
+      count += matches.length;
     }
-    empty.hidden = results.length > 0;
+    empty.hidden = count > 0;
   }
   input.addEventListener('input', search);
   input.addEventListener('keydown', event => {
     if (modified(event) || !['ArrowDown', 'Enter'].includes(event.key)) return;
     event.preventDefault();
-    const first = list.querySelector('a:not([hidden])');
+    const first = lists.find(list => !list.hidden)?.querySelector('a:not([hidden])');
     if (event.key === 'Enter') first?.click();
     else first?.focus();
   });
   return search;
 }
 
-function modified(event) {
-  return event.isComposing || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey;
+function directory(filter) {
+  const tools = document.getElementById('tools');
+  const apps = document.getElementById('public-apps');
+  const shortcuts = document.getElementById('shortcuts');
+  const clear = document.getElementById('clear-recent');
+  const links = new Map();
+  const buttons = new Map();
+  function showShortcuts() {
+    for (const [section, ids] of [['favorites', pins], ['recent', recent.filter(id => !pins.includes(id))]]) {
+      const group = document.getElementById(section);
+      group.replaceChildren(group.querySelector('strong'));
+      for (const id of ids) {
+        const source = links.get(id);
+        if (!source) continue;
+        const link = document.createElement('a');
+        link.href = source.href;
+        link.textContent = source.querySelector('strong').textContent;
+        group.append(link);
+      }
+      group.hidden = !group.querySelector('a');
+    }
+    for (const [id, button] of buttons) {
+      button.setAttribute('aria-pressed', String(pins.includes(id)));
+      button.title = pins.includes(id) ? 'Unpin' : 'Pin to favorites';
+    }
+    clear.hidden = !recent.length;
+    shortcuts.hidden = Boolean(filter.value.trim()) || !shortcuts.querySelector('a');
+  }
+
+  for (const link of document.querySelectorAll('.card a.app')) {
+    const id = itemId(link);
+    links.set(id, link);
+    const entry = document.createElement('div');
+    entry.className = 'entry';
+    const star = document.createElement('button');
+    star.className = 'pin';
+    star.type = 'button';
+    star.setAttribute('aria-label', 'Pin ' + link.querySelector('strong').textContent);
+    star.append(document.getElementById('pin-icon').content.cloneNode(true));
+    star.onclick = () => {
+      pins = pins.includes(id) ? pins.filter(other => other !== id) : [...pins, id];
+      writeIds(pinsKey, pins);
+      showShortcuts();
+      star.focus({preventScroll: true});
+    };
+    buttons.set(id, star);
+    link.replaceWith(entry);
+    entry.append(link, star);
+  }
+
+  const search = bindSearch(filter, [tools, apps], document.getElementById('empty'));
+  function sync() {
+    pins = readIds(pinsKey);
+    recent = readIds(recentKey);
+    showShortcuts();
+  }
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) sync();
+    else search();
+  });
+  window.addEventListener('storage', sync);
+  filter.addEventListener('input', showShortcuts);
+  clear.onclick = () => {
+    recent = [];
+    writeIds(recentKey, recent);
+    showShortcuts();
+    filter.focus();
+  };
+  document.querySelector('a[href="#apps"]').addEventListener('click', () => {
+    filter.value = '';
+    filter.dispatchEvent(new Event('input'));
+  });
+  filter.hidden = false;
+  search();
+  showShortcuts();
+  return showShortcuts;
 }
 
 const filter = document.getElementById('filter');
-if (filter) {
-  filter.hidden = false;
-  const search = bindSearch(filter, document.getElementById('tools'), document.getElementById('empty'));
-  window.addEventListener('pageshow', search);
-  search();
-}
-
+const refreshShortcuts = filter && directory(filter);
 const finder = document.getElementById('finder');
 const trigger = document.getElementById('find-tools');
 const query = finder.querySelector('input');
 const results = finder.querySelector('nav');
-const refresh = bindSearch(query, results, finder.querySelector('[role=status]'));
+const refresh = bindSearch(query, [results], finder.querySelector('[role=status]'));
 
 function openFinder() {
   if (finder.open) {
+    query.focus();
     query.select();
     return;
   }
+  pins = readIds(pinsKey);
+  recent = readIds(recentKey);
   query.value = '';
   refresh();
   finder.showModal();
@@ -215,11 +340,84 @@ document.addEventListener('keydown', event => {
     filter.focus();
   } else if (event.key.startsWith('Arrow')) {
     if (finder.open) navigateRows(event, results.children, query);
-    else if (event.target.matches('.card .app, .card .switcher')) {
+    else if (event.target.matches('#shortcuts a')) {
+      navigateRows(event, document.querySelectorAll('#shortcuts a'), filter);
+    } else if (event.target.matches('.card .app, .card .switcher')) {
       navigateRows(event, document.querySelectorAll('.card .app, .card .switcher'), filter);
     } else if (event.target.matches('button')) {
-      const group = event.target.closest('.actions, .theme-switch');
+      const group = event.target.closest('.actions, .theme-switch, #device');
       if (group) navigateRows(event, group.querySelectorAll('button:enabled'));
     }
   }
 });
+
+function recordVisit(event) {
+  if (event.defaultPrevented || event.button > 1) return;
+  const link = event.target.closest('a.app, #shortcuts a');
+  if (!link) return;
+  const source = [...results.children].find(item => item.href === link.href);
+  if (!source) return;
+  remember(itemId(source));
+  // Finish native link activation before replacing any directory shortcuts.
+  if (refreshShortcuts) setTimeout(refreshShortcuts, 0);
+}
+document.addEventListener('click', recordVisit);
+document.addEventListener('auxclick', recordVisit);
+
+if (filter) {
+  function openFromApp() {
+    if (location.hash !== '#find') return;
+    history.replaceState(null, '', location.pathname + location.search);
+    openFinder();
+  }
+  openFromApp();
+  window.addEventListener('hashchange', openFromApp);
+
+  const offline = document.getElementById('offline');
+  const install = document.getElementById('install');
+  const status = document.getElementById('device-status');
+  document.getElementById('device').hidden = false;
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    install.hidden = false;
+    install.onclick = () => {
+      install.hidden = true;
+      event.prompt();
+    };
+  });
+  if ('serviceWorker' in navigator) {
+    offline.hidden = false;
+    function ready() {
+      offline.disabled = true;
+      offline.textContent = 'Tools saved offline';
+      status.textContent = 'Apps and shared links need a connection.';
+    }
+    function saving() {
+      offline.disabled = true;
+      status.textContent = 'Saving the eleven tools on this device…';
+    }
+    function failed() {
+      offline.disabled = false;
+      status.textContent = 'Could not save offline. Check your storage and connection, then retry.';
+    }
+    function watch(registration) {
+      if (registration.active) return ready();
+      const worker = registration.installing ?? registration.waiting;
+      if (!worker) return failed();
+      saving();
+      worker.addEventListener('statechange', () => {
+        if (worker.state === 'redundant') failed();
+        if (worker.state === 'activated') ready();
+      });
+    }
+    navigator.serviceWorker.getRegistration().then(registration => {
+      if (registration) watch(registration);
+    }).catch(() => {});
+    offline.onclick = async () => {
+      saving();
+      try {
+        watch(await navigator.serviceWorker.register('/sw.js', {updateViaCache: 'none'}));
+      } catch { failed(); }
+    };
+  }
+}

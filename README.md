@@ -51,7 +51,7 @@ Serve `dist/` with Apache and allow the included rewrite and header directives. 
 
 ## Regex tool
 
-Matching runs in a worker that stores two offsets per match and reads capture groups again on demand. The page restarts the worker when a pattern stops responding for ten seconds. The editors and the results table only draw their visible rows. Files can be up to 200 MB, and a search keeps the first 5,000,000 matches.
+Matching runs in a worker that stores two offsets per match and reads capture groups again on demand. The page restarts the worker when a pattern stops responding for ten seconds. The editors and the results table only draw their visible rows. Files can be up to 200 MB, and a search keeps the first 5,000,000 matches. CSV and list exports stop at 256 MB of UTF-8, including quoting and separators. Overlapping captures can produce much more output than the input file size.
 
 CodeMirror sits in a shadow root because the site's policy blocks the style tags it would otherwise add.
 

@@ -17,7 +17,9 @@ export function tokenize(source: string) {
   const open: number[] = [];
   const inner = () => open.findLast(group => group > 0) ?? 0;
   const syntax = new RegExp([
-    /\\(?:k<[^>]*>|[pP]\{[^}]*\}|u\{[^}]*\}|x[\da-f]{2}|u[\da-f]{4}|c[a-z]|[^]?)/, // escape
+    // In legacy mode \p, \u and \k can be identity escapes. Never
+    // swallow a capture in the literal text that follows them.
+    /\\(?:k<[^<>()\\[\]]+>|[pP]\{[\w=]+\}|u\{[\da-f]+\}|x[\da-f]{2}|u[\da-f]{4}|c[a-z]|[^]?)/, // escape
     /\[(?:\\[^]|[^\]\\])*\]?/, // class
     /(?<open>\((?:\?(?:<[=!]|[=!:]|[ims]*(?:-[ims]*)?:|<(?<name>[^>=!][^>]*)>))?)/,
     /(?<close>\))/,
@@ -33,7 +35,10 @@ export function tokenize(source: string) {
     let kind: Token['kind'] = plain ? 'plain' : 'special';
     if (opened) {
       const captures = opened === '(' || name !== undefined;
-      if (captures) names.push(name ?? '');
+      if (captures) names.push((name ?? '').replace(/\\u(?:\{([\da-f]+)\}|([\da-f]{4}))/gi, (raw, braced, hex) => {
+        const code = parseInt(braced ?? hex, 16);
+        return code <= 0x10ffff ? String.fromCodePoint(code) : raw;
+      }));
       open.push(captures ? names.length : 0);
       group = inner();
     } else if (close) {

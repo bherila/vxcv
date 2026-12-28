@@ -14,7 +14,7 @@ export type Reply = Matches |
   { type: 'started'; id: number } |
   { type: 'spans'; id: number; from: number; spans: Int32Array } |
   { type: 'unique'; id: number; job: number; rows: Uint32Array } |
-  { type: 'export'; id: number; job: number; blob: Blob } |
+  { type: 'export'; id: number; job: number; blob: Blob | null } |
   { type: 'error'; id: number; message: string };
 
 type Handlers = {
@@ -112,9 +112,11 @@ export function regexClient(handlers: Handlers) {
     // Replace a worker that is stuck on the previous pattern.
     if (interrupts) nudge = window.setTimeout(() => {
       const later = pending;
+      const replaced = !synced;
       kill();
       scan(source, flags);
       pending = later;
+      if (replaced) synced = false;
     }, patience);
     watch();
   }
@@ -125,7 +127,7 @@ export function regexClient(handlers: Handlers) {
     replace() { synced = false; pending = undefined; },
     // Ignore anything still to come from the current scan.
     cancel() {
-      if (busy) kill();
+      if (busy || waiting.size) kill();
       settle();
       id++;
     },
@@ -136,6 +138,6 @@ export function regexClient(handlers: Handlers) {
     },
     spans(from: number, to: number) { send({ type: 'spans', id, from, to }); },
     unique: (group: number) => ask<Uint32Array>(job => ({ type: 'unique', id, job, group })),
-    export: (options: Export) => ask<Blob>(job => ({ type: 'export', id, job, ...options })),
+    export: (options: Export) => ask<Blob | null>(job => ({ type: 'export', id, job, ...options })),
   };
 }

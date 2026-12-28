@@ -1,6 +1,29 @@
 import Papa from 'papaparse';
 
 export const matchLimit = 5_000_000;
+export const exportLimit = 256 * 1024 * 1024;
+export class ExportTooLarge extends Error {}
+
+// Overlapping captures can expand a small input into gigabytes. Bound the
+// raw batch before formatting, then account for quoting and UTF-8 exactly.
+class Output {
+  parts: Blob[] = [];
+  remaining: number;
+  constructor(limit: number) { this.remaining = limit; }
+
+  check(minimum: number) {
+    if (minimum > this.remaining) throw new ExportTooLarge();
+  }
+
+  append(text: string) {
+    this.check(text.length);
+    const part = new Blob([text]);
+    this.check(part.size);
+    this.remaining -= part.size;
+    this.parts.push(part);
+  }
+}
+
 export type Edit = [from: number, to: number, insert: string];
 
 // Edits use positions in the old text, in ascending order.
@@ -93,36 +116,46 @@ export class Search {
   }
 
   // Export parts of a bounded size. A single giant string could exceed the engine's limit.
-  *csv(delimiter: string, header: string[] | null) {
-    const parts: string[] = [];
-    let rows: string[][] = header ? [header] : [];
+  *csv(delimiter: string, header: string[] | null, limit = exportLimit) {
+    const output = new Output(limit);
+    let rows: string[][] = [];
+    let pending = 0;
+    const add = (row: string[]) => {
+      for (const value of row) pending += value.length + 1;
+      output.check(pending);
+      rows.push(row);
+    };
+    if (header) add(header);
     const flush = () => {
-      parts.push(Papa.unparse(rows, { delimiter, newline: '\n', quotes: this.groups < 2 }) + '\n');
+      output.append(Papa.unparse(rows, { delimiter, newline: '\n', quotes: this.groups < 2 }) + '\n');
       rows = [];
+      pending = 0;
     };
     for (let match = 0; match < this.count; match++) {
       const [whole, ...groups] = this.#at(this.#read, match);
-      rows.push(this.groups ? groups.map(value => value ?? '') : [whole]);
-      if (rows.length === 1000) flush();
+      add(this.groups ? groups.map(value => value ?? '') : [whole]);
+      if (rows.length === 1000 || pending >= 1024 * 1024) flush();
       yield;
     }
     if (rows.length) flush();
-    return parts;
+    return output.parts;
   }
 
-  *list(group: number, rows: Uint32Array | null) {
-    const parts: string[] = [];
+  *list(group: number, rows: Uint32Array | null, limit = exportLimit) {
+    const output = new Output(limit);
     let lines = '';
     for (let i = 0; i < (rows?.length ?? this.count); i++) {
-      lines += oneLine(this.#at(this.#read, rows?.[i] ?? i)[group] ?? '') + '\n';
+      const value = this.#at(this.#read, rows?.[i] ?? i)[group] ?? '';
+      output.check(lines.length + value.length + 1);
+      lines += oneLine(value) + '\n';
       if (lines.length > 65536) {
-        parts.push(lines);
+        output.append(lines);
         lines = '';
       }
       yield;
     }
-    parts.push(lines);
-    return parts;
+    if (lines) output.append(lines);
+    return output.parts;
   }
 }
 

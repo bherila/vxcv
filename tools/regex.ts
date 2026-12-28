@@ -3,7 +3,7 @@ import { EditorState, RangeSetBuilder, StateEffect, Transaction, type Text } fro
 import { Decoration, EditorView, lineNumbers, ViewPlugin, type DecorationSet, type ViewUpdate } from '@codemirror/view';
 import { editor } from './lib/editor.ts';
 import { regexClient } from './lib/regex-client.ts';
-import { matchLimit, oneLine } from './lib/regex-search.ts';
+import { exportLimit, matchLimit, oneLine } from './lib/regex-search.ts';
 import { columnNames, firstMatch, flagChoices, paint, parseLiteral, patternError, tokenize } from './lib/regex.ts';
 import { byId, status } from './lib/ui.ts';
 import { virtualRows } from './lib/virtual-rows.ts';
@@ -37,6 +37,8 @@ let listing = false;
 let timer = 0;
 let waiting = 0;
 let fileName = '';
+let fileVersion = 0;
+let exporting = false;
 
 function groupSpans(match: number) {
   if (!results?.columns.length) return;
@@ -161,6 +163,7 @@ const text = editor(byId('text'), 'Test text', 'Paste text, or open or drop a fi
   }),
   EditorView.updateListener.of(update => {
     if (!update.docChanged) return;
+    fileVersion++;
     client.edit(update.changes);
     fileName = '';
     schedule();
@@ -175,16 +178,18 @@ const text = editor(byId('text'), 'Test text', 'Paste text, or open or drop a fi
 ]);
 
 async function openFile(file: File) {
+  const version = ++fileVersion;
   if (file.size > maxBytes) return status('Choose a file up to 200 MB.', true);
   status('Opening ' + file.name + '…');
   try {
     const content = await file.text();
+    if (version !== fileVersion) return;
     load(content);
     fileName = file.name;
     measure();
     status();
   } catch {
-    status('Could not read this file.', true);
+    if (version === fileVersion) status('Could not read this file.', true);
   }
 }
 
@@ -263,6 +268,7 @@ function schedule(fresh = false) {
 }
 
 function search() {
+  timer = 0;
   const source = pattern.view.state.doc.toString();
   const error = source && patternError(source, flags);
   byId('pattern-field').classList.toggle('invalid', Boolean(error));
@@ -332,6 +338,13 @@ function showColumns() {
     names.length ? names.map((name, i) => header(name, i + 1)) : [header('match', 0)])]);
 }
 
+function updateExport() {
+  // Repaints from the previous scan can arrive during the edit debounce.
+  const filtering = listing && unique.checked && !results?.rows;
+  button('copy').disabled = button('download').disabled =
+    exporting || Boolean(timer || next) || !results?.done || !results.count || filtering;
+}
+
 function update() {
   const count = results?.count ?? 0;
   const listed = listing && results?.rows ? results.rows.length : count;
@@ -340,7 +353,7 @@ function update() {
   byId('position').textContent = (count ? show(current + 1) : '0') + ' of ' + show(count);
   byId('list-count').textContent = show(listed) + (listed === 1 ? ' line' : ' lines');
   button('previous').disabled = button('next').disabled = !count;
-  button('copy').disabled = button('download').disabled = !results?.done || !count || Boolean(next);
+  updateExport();
   text.view.dispatch({ effects: repaint.of(null) });
   rows.refresh();
 }
@@ -356,18 +369,17 @@ function go(match: number) {
 }
 
 async function findUnique() {
-  if (!results || next) return;
   const active = results;
-  const wanted = Number(group.value);
-  if (!listing || !unique.checked) {
-    active.rows = null;
-  } else if (active.done) {
+  if (active) active.rows = null;
+  showColumns();
+  update();
+  if (active?.done && !next && listing && unique.checked) {
+    const wanted = Number(group.value);
     const found = await client.unique(wanted);
     if (active !== results || !found || !listing || !unique.checked || wanted !== Number(group.value)) return;
     active.rows = found;
+    update();
   }
-  showColumns();
-  update();
 }
 
 function setView(list: boolean) {
@@ -377,8 +389,6 @@ function setView(list: boolean) {
   byId('table-options').hidden = list;
   byId('list-options').hidden = !list;
   button('copy').textContent = list ? 'Copy list' : 'Copy CSV';
-  showColumns();
-  update();
   void findUnique();
 }
 
@@ -387,41 +397,46 @@ const delimiter = () => {
   return value === 'tab' ? '\t' : value;
 };
 
-async function exported() {
+async function save(copy: boolean) {
   const active = results!;
-  const blob = await client.export(listing
+  const name = listing ? 'matches.txt' : delimiter() === '\t' ? 'matches.tsv' : 'matches.csv';
+  exporting = true;
+  updateExport();
+  status(copy ? 'Copying…' : 'Preparing the file…');
+  let problem = '';
+  const file = client.export(listing
     ? { format: 'list', group: Number(group.value), rows: active.rows }
     : { format: 'csv', delimiter: delimiter(), header: !byId<HTMLInputElement>('header').checked ? null :
-      active.columns.length ? active.columns : ['match'] });
-  if (!blob) throw new Error('The text or pattern changed. Try again.');
-  return blob;
+      active.columns.length ? active.columns : ['match'] }).then(blob => {
+    if (blob === null) problem = 'Export exceeds ' + exportLimit / 1024 / 1024 + ' MB. Narrow the pattern or use less text.';
+    else if (!blob || timer || next || results !== active) problem = 'The text or pattern changed. Try again.';
+    if (problem) throw new Error(problem);
+    return blob!;
+  });
+  try {
+    if (copy) {
+      // Safari needs the clipboard call to start during the click.
+      await navigator.clipboard.write([new ClipboardItem({ 'text/plain': file })]);
+      status('Copied.');
+    } else {
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(await file);
+      link.download = name;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+      status('Saved ' + name + '.');
+    }
+  } catch {
+    await file.catch(() => {});
+    status(problem || (copy ? 'Could not copy these results. Use Download.' : 'Could not save this file.'), true);
+  } finally {
+    exporting = false;
+    updateExport();
+  }
 }
 
-button('copy').addEventListener('click', async () => {
-  status('Copying…');
-  try {
-    // Safari needs the clipboard call to start during the click.
-    await navigator.clipboard.write([new ClipboardItem({ 'text/plain': exported() })]);
-    status('Copied.');
-  } catch {
-    status('Could not copy these results. Use Download.', true);
-  }
-});
-
-button('download').addEventListener('click', async () => {
-  status('Preparing the file…');
-  try {
-    const link = document.createElement('a');
-    const name = listing ? 'matches.txt' : delimiter() === '\t' ? 'matches.tsv' : 'matches.csv';
-    link.href = URL.createObjectURL(await exported());
-    link.download = name;
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
-    status('Saved ' + name + '.');
-  } catch (error) {
-    status(error instanceof Error ? error.message : 'Could not save this file.', true);
-  }
-});
+button('copy').addEventListener('click', () => void save(true));
+button('download').addEventListener('click', () => void save(false));
 
 // ---- Controls ----
 
@@ -451,6 +466,7 @@ file.addEventListener('change', () => {
   file.value = '';
 });
 button('clear').addEventListener('click', () => {
+  fileVersion++;
   load('');
   text.view.focus();
 });

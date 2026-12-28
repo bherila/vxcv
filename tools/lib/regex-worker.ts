@@ -1,4 +1,4 @@
-import { applyEdits, Search } from './regex-search.ts';
+import { applyEdits, ExportTooLarge, Search } from './regex-search.ts';
 import type { Reply, Request } from './regex-client.ts';
 
 let text = '';
@@ -61,6 +61,9 @@ self.addEventListener('message', async ({ data }: MessageEvent<Request>) => {
       if (parts) reply({ type: 'export', id: data.id, job: data.job, blob: new Blob(parts, { type: 'text/plain' }) });
     }
   } catch (error) {
+    if (data.type === 'export' && error instanceof ExportTooLarge) {
+      return reply({ type: 'export', id: data.id, job: data.job, blob: null });
+    }
     reply({ type: 'error', id: data.id, message: error instanceof Error ? error.message : 'Unknown error' });
   }
 });

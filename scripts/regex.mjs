@@ -45,9 +45,31 @@ export async function checkRegex(page) {
   await page.selectOption('#group', { label: 'key' });
   await text.fill('a=1 b=2 a=3');
   await summary('3 matches');
-  await page.check('#unique');
+  // No export of unfiltered rows while the worker is finding unique values.
+  assert.ok(await page.evaluate(() => {
+    document.querySelector('#unique').click();
+    return document.querySelector('#download').disabled && document.querySelector('#copy').disabled;
+  }));
   await page.waitForFunction(() => document.querySelector('#list-count').textContent === '2 lines');
   assert.deepEqual(await save(), ['matches.txt', 'a\nb\n']);
+
+  // Changing the selected group must invalidate the previous unique rows.
+  assert.ok(await page.evaluate(() => {
+    const group = document.querySelector('#group');
+    group.value = '2';
+    group.dispatchEvent(new Event('change'));
+    return document.querySelector('#download').disabled;
+  }));
+  assert.equal((await save())[1], '1\n2\n3\n');
+
+  // Switching views during the debounce must not re-enable stale results.
+  assert.ok(await page.evaluate(() => {
+    document.querySelector('[data-flag=s]').click();
+    document.querySelector('#show-table').click();
+    return document.querySelector('#download').disabled;
+  }));
+  await page.click('[data-flag=s]');
+  await page.click('#show-list');
 
   await pattern.fill('(a');
   await summary('Check the pattern: unterminated group.');
@@ -77,6 +99,22 @@ export async function checkRegex(page) {
   await summary('Searching…');
   await pattern.fill('a+');
   await summary('1 match');
+
+  // Clearing the editor must also discard a pending asynchronous file read.
+  await page.evaluate(() => {
+    const file = new File(['stale'], 'old.log');
+    let complete;
+    file.text = () => new Promise(resolve => { complete = resolve; });
+    const files = new DataTransfer();
+    files.items.add(file);
+    const input = document.querySelector('#file');
+    input.files = files.files;
+    input.dispatchEvent(new Event('change'));
+    document.querySelector('#clear').click();
+    complete('stale');
+  });
+  await summary('0 matches');
+  assert.match(await page.innerText('#size'), /^0 characters/);
 
   // A large file scrolls to its end with only the visible rows in the page.
   await page.click('#show-table');

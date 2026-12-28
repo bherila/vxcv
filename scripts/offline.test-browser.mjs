@@ -37,7 +37,7 @@ try {
   await page.click('#offline');
   await page.waitForFunction(async () => !!(await navigator.serviceWorker.getRegistration())?.installing);
   await page.reload();
-  await page.getByText('Saving the ten tools on this device…').waitFor();
+  await page.getByText('Saving the eleven tools on this device…').waitFor();
   pause.resolve();
   await page.getByText('Tools saved offline').waitFor();
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
@@ -68,6 +68,11 @@ try {
     if (path === '/tokens') {
       await page.fill('#source', 'Hello');
       await page.waitForFunction(() => document.querySelector('#count').textContent === '1');
+    }
+    if (path === '/regex') {
+      await page.locator('#pattern .cm-content').fill('a+');
+      await page.locator('#text .cm-content').fill('a aa');
+      await page.waitForFunction(() => document.querySelector('#summary').textContent === '2 matches');
     }
     if (path === '/json') {
       await page.fill('#source', '{ "works": true }');

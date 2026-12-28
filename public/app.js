@@ -394,7 +394,7 @@ if (filter) {
     }
     function saving() {
       offline.disabled = true;
-      status.textContent = 'Saving the ten tools on this device…';
+      status.textContent = 'Saving the eleven tools on this device…';
     }
     function failed() {
       offline.disabled = false;

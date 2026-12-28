@@ -8,6 +8,8 @@ await build({
   worker: { format: 'es' },
   build: {
     manifest: true,
+    // Keep light-dark() as written. The fallback for older browsers ignores the theme in styles.css.
+    cssTarget: ['chrome123', 'firefox120', 'safari17.5'],
     rolldownOptions: {
       input: Object.fromEntries(tools.map(({slug}) => [slug, resolve('tools/' + slug + '.ts')])),
     },

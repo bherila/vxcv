@@ -1,6 +1,6 @@
 # vxcv
 
-Browser tools and app picker for [vxcv.com](https://vxcv.com). Deployment fills a static HTML template. All directory links work with JavaScript disabled. Each tool loads its own bundle. The tokenizer runs in a worker and Markdown loads Mermaid only for diagrams.
+Browser tools and app picker for [vxcv.com](https://vxcv.com). Deployment fills a static HTML template. All directory links work with JavaScript disabled. Each tool loads its own bundle. The tokenizer and the regex search run in workers, and Markdown loads Mermaid only for diagrams.
 
 ```
 public/
@@ -16,7 +16,7 @@ public/
 
 Press `/` on the directory to focus search. Press ↓ to move into the filtered grid, use the arrow keys to explore tools and apps, and press Enter to open the focused link. Pressing Enter in search opens the first result.
 
-Use **Find all tools**, ⌘K or Ctrl+K on any page to search the ten browser tools and the public apps. Escape closes the finder and returns focus to your last control.
+Use **Find all tools**, ⌘K or Ctrl+K on any page to search the eleven browser tools and the public apps. Escape closes the finder and returns focus to your last control.
 
 ## Shortcuts and offline use
 
@@ -48,6 +48,12 @@ node scripts/offline.test-browser.mjs
 ```
 
 Serve `dist/` with Apache and allow the included rewrite and header directives. Tool paths, including `/markdown/s/{code}` and `/toon/s/{code}`, require the rewrites. The browser checks intercept requests and use fixtures for the two origins.
+
+## Regex tool
+
+Matching runs in a worker that stores two offsets per match and reads capture groups again on demand. The page restarts the worker when a pattern stops responding for ten seconds. The editors and the results table only draw their visible rows. Files can be up to 200 MB, and a search keeps the first 5,000,000 matches. CSV and list exports stop at 256 MB of UTF-8, including quoting and separators. Overlapping captures can produce much more output than the input file size.
+
+CodeMirror sits in a shadow root because the site's policy blocks the style tags it would otherwise add.
 
 ## Publishing documents
 

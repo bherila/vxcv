@@ -9,6 +9,9 @@
     "test": "node --test scripts/*.test.mjs tests/*.test.mjs"
   },
   "dependencies": {
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.5",
     "@date-fns/utc": "2.1.1",
     "@toon-format/toon": "4.4.0",
     "date-fns": "4.4.0",

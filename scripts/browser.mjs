@@ -1,4 +1,5 @@
 import { checkKeyboard } from './keyboard.mjs';
+import { checkRegex } from './regex.mjs';
 import { chromium } from 'playwright-core';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
@@ -70,6 +71,8 @@ try {
       await page.fill('#updated', 'id\tvalue\na\t2');
       await page.click('button.primary');
       await page.waitForSelector(slug === 'diff' ? '#result' : '#comparison');
+    } else if (slug === 'regex') {
+      await checkRegex(page);
     } else if (slug === 'uuid') {
       await page.click('#generate');
       assert.match(await page.inputValue('#result'), /-4[0-9a-f]{3}-/);

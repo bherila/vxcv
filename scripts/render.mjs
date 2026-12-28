@@ -63,12 +63,17 @@ export function render(list, switcher, site = 'vxcv.com') {
       </a>`;
   const template = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
   if (!template.includes('<!-- picker -->')) throw new Error('Missing app picker placeholder.');
-  const directory = tools.map(({slug, name, icon, description}) =>
+  return template.replace('<!-- directory -->', toolLinks)
+    .replace('<!-- finder-links -->', toolLinks)
+    .replace('<!-- picker -->', () => picker);
+}
+
+export function toolLinks() {
+  return tools.map(({slug, name, icon, description}) =>
     `<a class="app tool" href="/${slug}">
       <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${escape(icon)}"/></svg>
       <span><strong>${escape(name)}</strong><small>${escape(description)}</small></span>
     </a>`).join('\n');
-  return template.replace('<!-- directory -->', () => directory).replace('<!-- picker -->', () => picker);
 }
 
 if (import.meta.main) {

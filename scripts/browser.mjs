@@ -1,3 +1,4 @@
+import { checkKeyboard } from './keyboard.mjs';
 import { chromium } from 'playwright-core';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
@@ -36,12 +37,16 @@ try {
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
   page.on('pageerror', error => errors.push(error.message));
+  await checkKeyboard(page, site);
   await page.goto(site);
   await page.fill('#filter', 'spreadsheet');
   assert.equal(await page.locator('#tools a:visible').count(), 1);
   for (const {slug} of tools) {
     console.log('Checking ' + slug);
     await page.goto(site + '/' + slug);
+    await page.keyboard.press('Meta+k');
+    await page.waitForSelector('#finder-search:focus');
+    await page.keyboard.press('Escape');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), slug);
     if (slug === 'markdown') {
       await page.fill('#source', ['# Title', '<img src="https://bad.invalid/x">', '', '[test](javascript:alert(1))', '',
@@ -82,6 +87,9 @@ try {
 
   await page.goto(site + '/markdown/s/Ab12');
   await page.waitForSelector('#preview h1');
+  await page.keyboard.press('Control+k');
+  await page.waitForSelector('#finder-search:focus');
+  await page.keyboard.press('Escape');
   assert.deepEqual(reads, [['GET', undefined, undefined]]);
   const pop = page.waitForEvent('popup');
   await page.click('#update');

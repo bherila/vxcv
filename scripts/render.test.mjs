@@ -51,5 +51,8 @@ test('each tool has one directory link and an extensionless route', () => {
   const slugs = tools.map(tool => tool.slug);
   assert.equal(new Set(slugs).size, 10);
   assert.ok(rules.includes('^(' + slugs.join('|') + ')/?$'));
-  for (const slug of slugs) assert.equal(html.split('href="/' + slug + '"').length, 2);
+  const [finder, directory] = html.split('</dialog>');
+  for (const slug of slugs) {
+    for (const section of [finder, directory]) assert.equal(section.split('href="/' + slug + '"').length, 2);
+  }
 });

@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { build } from 'vite';
 import { tools } from './tools.mjs';
-import { render } from './render.mjs';
+import { render, toolLinks } from './render.mjs';
 
 await build({
   worker: { format: 'es' },
@@ -15,7 +15,7 @@ await build({
 });
 
 const template = readFileSync('public/index.html', 'utf8');
-const shell = template.slice(template.indexOf('<body>'), template.indexOf('<main'));
+const shell = template.slice(template.indexOf('<body>'), template.indexOf('<main')).replace('<!-- finder-links -->', toolLinks);
 const entries = JSON.parse(readFileSync('dist/.vite/manifest.json', 'utf8'));
 for (const {slug, name, description} of tools) {
   const entry = entries['tools/' + slug + '.ts'];
@@ -37,9 +37,9 @@ for (const {slug, name, description} of tools) {
   <meta name="referrer" content="no-referrer">
   <link rel="icon" href="/favicon.svg">
   <script src="/theme.js"></script>
-  <link rel="stylesheet" href="/styles.css?v=3">
+  <link rel="stylesheet" href="/styles.css?v=4">
   ${[...styles].map(file => '<link rel="stylesheet" href="/' + file + '">').join('\n  ')}
-  <script src="/app.js?v=3" defer></script>
+  <script src="/app.js?v=4" defer></script>
   <script type="module" src="/${entry.file}"></script>
 </head>
 ${shell}<main class="workspace stack" data-tool="${slug}">

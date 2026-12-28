@@ -321,7 +321,7 @@ body {
 .app:nth-child(4n + 3) { --tint: #c03875; }
 .app:nth-child(4n + 4) { --tint: #00826c; }
 
-.card svg {
+.card svg, #finder svg, #find-tools svg {
   fill: none;
   stroke: currentColor;
   stroke-linecap: round;
@@ -470,3 +470,78 @@ body {
   body > :not(main), [data-tool=markdown] > :not(.pair), [data-tool=markdown] .pair > :not(#preview) { display: none; }
   [data-tool=markdown] .pair { display: block; }
 }
+
+/* Tool finder */
+#find-tools, .finder-bar button {
+  border: 1px solid var(--tile-border);
+  border-radius: 10px;
+  color: var(--text);
+  background: var(--tile);
+  font: 600 14px var(--font-sans);
+  cursor: pointer;
+}
+#find-tools {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  height: 40px;
+}
+#find-tools svg { width: 18px; height: 18px; color: var(--accent); }
+#find-tools kbd, .finder-bar button {
+  font: 12px var(--font-mono);
+  background: var(--bg);
+  color: var(--text-muted);
+  border-radius: 6px;
+  padding: 4px 7px;
+}
+#find-tools:hover, .finder-bar button:hover { border-color: var(--accent); }
+#find-tools:focus-visible, #finder :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+#finder {
+  width: min(560px, 94vw);
+  max-height: min(680px, 85dvh);
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--tile);
+  color: var(--text);
+  border: 1px solid var(--tile-border);
+  box-shadow: var(--card-shadow);
+}
+#finder[open] { display: flex; flex-direction: column; gap: 14px; }
+#finder::backdrop { background: #080b19a6; backdrop-filter: blur(5px); }
+body:has(#finder[open]) { overflow: hidden; }
+.finder-bar { display: flex; align-items: center; justify-content: space-between; }
+.finder-bar h2 { margin: 0; font-size: 21px; letter-spacing: -.03em; }
+#finder input {
+  padding: 10px 12px;
+  border: 1px solid var(--text-muted);
+  border-radius: 10px;
+  font: inherit;
+  color: inherit;
+  background: var(--bg);
+}
+#finder nav { overflow-y: auto; overscroll-behavior: contain; padding: 6px; margin: -6px; }
+#finder nav:not(:has(a:not([hidden]))) { display: none; }
+#finder .app {
+  padding: 10px;
+  border-radius: 12px;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+  color: inherit;
+  text-decoration: none;
+  transform: none;
+  scroll-margin-block: 6px;
+}
+#finder .app:is(:focus, :hover) { background: var(--lit-fill); }
+#finder .app-icon { width: 36px; height: 36px; padding: 8px; }
+#finder strong { font-size: 16px; }
+#finder small { margin-top: 2px; font-size: 13px; }
+#finder p { margin: 0; color: var(--text-muted); font-size: 14px; }
+@media (max-width: 370px) { #find-tools kbd { display: none; } }
+@media print { #find-tools, #finder[open] { display: none; } }

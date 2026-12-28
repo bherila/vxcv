@@ -68,6 +68,15 @@ Matching runs in a worker that stores two offsets per match and reads capture gr
 
 CodeMirror sits in a shadow root because the site's policy blocks the style tags it would otherwise add.
 
+## Text tool
+
+The steps run in a worker, in order, on lines without their line breaks. The text and the result cross between the page and the worker in pieces, so long text does not hold up the page. A change while the worker is busy replaces the worker, and a step that stays silent for ten seconds is stopped. Copy, Download and Open in… wait for the result of the current text and steps.
+
+- Files can be up to 100 MB, in UTF-8 or in UTF-16 with a byte order mark. A result stops at 200 million characters.
+- A final newline stays as it was. A file or hand-off keeps the kind of line break it starts with. Pasted text uses `\n`.
+- Keep one column follows CSV quoting for commas, semicolons and tabs. When the quotes do not add up, it reads each line on its own.
+- Find and replace works on one line at a time. Plain replacements are literal. With a regular expression, `$1` inserts a group, and `\n` and `\t` insert a line break and a tab.
+
 ## PDF tool
 
 Compression recompresses the JPEG and plain RGB or gray images inside a PDF and leaves everything else in place. Pages are never turned into pictures. That includes lossless images stored with PNG or TIFF prediction. Images in other formats stay as they are. The page tools copy pages between files and drop the content of pages that were removed. Files can total 200 MB and 2,000 pages.

@@ -1,0 +1,50 @@
+[data-tool=text] .label { font-weight: 600; }
+[data-tool=text] .heading { min-height: 44px; }
+[data-tool=text] .heading button { margin-inline-start: auto; }
+[data-tool=text] .heading .notice { font-variant-numeric: tabular-nums; }
+[data-tool=text] button, #steps :is(select, input:not([type=checkbox])) { min-height: 44px; }
+[data-tool=text] #feedback { flex: 1 1 200px; }
+[data-tool=text] .pair { row-gap: 10px; }
+[data-tool=text] .pair > section { gap: 10px; }
+@media (min-width: 701px) {
+  /* Keeps both panes level when one heading needs two rows. */
+  [data-tool=text] .pair > section { grid-row: span 2; grid-template-rows: subgrid; }
+}
+
+.field {
+  height: clamp(220px, 38vh, 420px);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--text-muted) 55%, var(--tile));
+  border-radius: 10px;
+  background: var(--bg);
+}
+.field:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+#recipe { display: grid; gap: 12px; padding-top: 18px; border-top: 1px solid var(--tile-border); }
+#recipe h2 { margin: 0; font-size: 1.15rem; }
+#steps { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+#steps li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  padding: 8px 8px 8px 14px;
+  border: 1px solid color-mix(in srgb, var(--text-muted) 55%, var(--tile));
+  border-radius: 12px;
+  background: var(--bg);
+}
+#steps strong { flex: 1 1 190px; }
+#steps label { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; font-weight: 500; }
+#steps input[type=text] { width: 9rem; }
+#steps input[type=number] { width: 5rem; }
+#steps input[type=checkbox] { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+#steps .note { color: var(--text-muted); font-size: .92rem; }
+#steps .note.skipped { color: light-dark(#ad1c38, #ff9da9); }
+#steps .controls { display: flex; gap: 8px; align-items: center; margin-inline-start: auto; }
+@media (max-width: 700px) {
+  .field { height: clamp(180px, 30vh, 320px); }
+  [data-tool=text] #feedback:not(:empty), #steps strong { flex-basis: 100%; }
+  [data-tool=text] #feedback:empty { flex: none; margin-inline-end: -10px; }
+  #steps .controls { flex: 1 1 100%; }
+  #steps .note { flex: 1; }
+}

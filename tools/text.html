@@ -1,0 +1,31 @@
+<div class="pair">
+  <section class="stack" aria-label="Input">
+    <div class="actions heading">
+      <span class="label" id="source-label">Input</span>
+      <span id="source-size" class="notice"></span>
+      <button type="button" id="open">Open file…</button>
+      <input type="file" id="file" aria-label="Open a text file" hidden>
+    </div>
+    <div id="source" class="field"></div>
+  </section>
+  <section class="stack" aria-label="Result">
+    <div class="actions heading">
+      <span class="label" id="result-label">Result</span>
+      <span id="result-size" class="notice"></span>
+    </div>
+    <div id="result" class="field"></div>
+  </section>
+</div>
+<div class="actions">
+  <output id="feedback"></output>
+  <button type="button" id="clear">Clear</button>
+  <button type="button" id="copy" class="primary">Copy result</button>
+  <button type="button" id="download">Download</button>
+</div>
+<section id="recipe" aria-labelledby="steps-label">
+  <h2 id="steps-label">Steps, in order</h2>
+  <ol id="steps"></ol>
+  <p id="no-steps" class="notice" hidden>No steps yet. The result is the same as the input.</p>
+  <div id="add" class="actions" role="group" aria-label="Add a step"><span class="notice">Add a step</span></div>
+</section>
+<p class="notice">Every step works on the lines left by the step above it. Sorting puts item 2 before item 10. In a regular expression, <code>$1</code> inserts a group and <code>\n</code> starts a new line. Opened files keep their line endings. Files can be up to 100 MB.</p>

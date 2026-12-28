@@ -57,7 +57,7 @@ CodeMirror sits in a shadow root because the site's policy blocks the style tags
 
 ## PDF tool
 
-Compression recompresses the JPEG and plain RGB or gray images inside a PDF and leaves everything else in place. Pages are never turned into pictures. Images in other formats, including scans with PNG or TIFF prediction, stay as they are. The page tools copy pages between files and drop the content of pages that were removed. Files can total 200 MB and 2,000 pages.
+Compression recompresses the JPEG and plain RGB or gray images inside a PDF and leaves everything else in place. Pages are never turned into pictures. That includes lossless images stored with PNG or TIFF prediction. Images in other formats stay as they are. The page tools copy pages between files and drop the content of pages that were removed. Files can total 200 MB and 2,000 pages.
 
 - PDF.js draws the previews and pdf-lib (the maintained `@cantoo/pdf-lib` fork) edits the files. Both run in workers that start from the page's own bundle.
 - The page loads its fonts, character maps and image decoders in one file before it says it is ready. After that it makes no requests, which `scripts/pdf.mjs` checks.

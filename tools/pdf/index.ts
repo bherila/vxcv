@@ -505,7 +505,7 @@ function showResult(before: Document) {
   const lowest = level === 0 ? ', even at the smallest size' : '';
   outcome(bytes(data.length), over > 0 ? `${bytes(over)} over your limit${lowest}` : `Fits, with ${bytes(-over)} to spare`, over <= 0,
     `${Math.round((1 - data.length / before.size) * 100)}% smaller than ${bytes(before.size)}`,
-    `${count(images, 'image')} ${from > dpi ? `reduced from up to ${from} to ${dpi} dpi` : 'saved at a lower JPEG quality'}. Text, links and form fields stay.${kept}`);
+    `${count(images, 'image')} ${from > dpi ? `reduced from up to ${from} to ${dpi} dpi` : 'saved as smaller JPEGs'}. Text, links and form fields stay.${kept}`);
   offer(over > 0);
 }
 

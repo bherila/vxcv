@@ -6,6 +6,8 @@ import { assemble, describe, lock, open } from '../tools/pdf/engine/document.ts'
 import { fit, setting } from '../tools/pdf/engine/fit.ts';
 import { drawings, pictures } from '../tools/pdf/engine/images.ts';
 import { readPhoto } from '../tools/pdf/engine/photo.ts';
+import { undoPredictor } from '../tools/pdf/engine/predictor.ts';
+import { predict } from '../scripts/pdf.mjs';
 import { parsePages } from '../tools/pdf/pages.ts';
 
 const name = PDFName.of;
@@ -165,22 +167,31 @@ test('content streams give the drawn size through strings, inline images and nes
   assert.equal(left, 1);
 });
 
-test('predictor encoded scans stay intact instead of treating filtered rows as pixels', async () => {
+test('images stored as row differences come back pixel for pixel', () => {
+  for (const channels of [1, 3]) for (const [predictor, filters] of [[2], [10, [0]], [11, [1]], [12, [2]], [13, [3]], [14, [4]], [15, [4, 3, 2, 1, 0]]]) {
+    const pixels = crypto.getRandomValues(new Uint8Array(37 * 23 * channels));
+    const rows = predict(pixels, 37, channels, predictor, filters);
+    assert.deepEqual(undoPredictor(rows.slice(), predictor, 37, 23, channels), pixels, `${predictor} with ${channels} channels`);
+    assert.equal(undoPredictor(rows.slice(1), predictor, 37, 23, channels), null);
+  }
+  const wrong = predict(new Uint8Array(100), 10, 1, 15);
+  wrong[0] = 5;
+  assert.equal(undoPredictor(wrong, 15, 10, 10, 1), null);
+});
+
+test('row differences are used only when their settings match the image', async () => {
   const doc = await PDFDocument.create();
   const { context } = doc;
   doc.addPage();
-  const image = { Type: 'XObject', Subtype: 'Image', Width: 100, Height: 100, BitsPerComponent: 8, ColorSpace: 'DeviceGray' };
   const data = crypto.getRandomValues(new Uint8Array(10000));
-  const rows = new Uint8Array(10100);
-  for (let i = 0; i < 100; i++) rows.set(data.subarray(i * 100, i * 100 + 100), i * 101 + 1);
-  const png = context.flateStream(rows, { ...image, DecodeParms: { Predictor: 15, Columns: 100 } });
-  context.register(png);
-  context.register(context.flateStream(data, { ...image, DecodeParms: { Predictor: 2, Columns: 100 } }));
-  const plain = context.register(context.flateStream(data, image));
-  assert.equal(decodePDFRawStream(png).decode().length, 10100);
+  const add = DecodeParms => context.register(context.flateStream(data, {
+    Type: 'XObject', Subtype: 'Image', Width: 100, Height: 100, BitsPerComponent: 8, ColorSpace: 'DeviceGray', ...DecodeParms && { DecodeParms } }));
+  const good = [add(), add([null]), add({ Predictor: 1 }), add({ Predictor: 2, Columns: 100 }), add([{ Predictor: 15, Columns: 100 }])];
+  const bad = [{ Predictor: 15 }, { Predictor: 15, Columns: 99 }, { Predictor: 15, Columns: 100, Colors: 3 },
+    { Predictor: 2, Columns: 100, BitsPerComponent: 4 }, { Predictor: 7, Columns: 100 }, [{ Predictor: 15, Columns: 100 }, null]].map(add);
   const { found, left } = pictures(doc);
-  assert.deepEqual(found.map(picture => picture.ref), [plain]);
-  assert.equal(left, 2);
+  assert.deepEqual(found.map(picture => [picture.ref, picture.predictor]), good.map((ref, i) => [ref, [1, 1, 1, 2, 15][i]]));
+  assert.equal(left, bad.length);
 });
 
 test('fitting corrects bad estimates and stops at the lowest quality', async () => {

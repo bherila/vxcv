@@ -16,7 +16,7 @@ public/
 
 Press `/` on the directory to focus search. Press ↓ to move into the filtered grid, use the arrow keys to explore tools and apps, and press Enter to open the focused link. Pressing Enter in search opens the first result.
 
-Use **Find all tools**, ⌘K or Ctrl+K on any page to search the twelve browser tools and the public apps. Escape closes the finder and returns focus to your last control.
+Use **Find all tools**, ⌘K or Ctrl+K on any page to search the browser tools and the public apps. Escape closes the finder and returns focus to your last control.
 
 ## Shortcuts and offline use
 
@@ -49,6 +49,19 @@ node scripts/offline.test-browser.mjs
 
 Serve `dist/` with Apache and allow the included rewrite and header directives. Tool paths, including `/markdown/s/{code}` and `/toon/s/{code}`, require the rewrites. The browser checks intercept requests and use fixtures for the two origins.
 
+## Adding a tool
+
+Add a line to `scripts/tools.mjs`, then `tools/<slug>.html` for the markup and `tools/<slug>.ts` for the code. The build derives the page, its route, the directory links, the offline copy and the live check from that line. Export `check(page, requests)` from `scripts/<slug>.mjs` for the browser checks. An optional `checkOffline(page)` runs without a network.
+
+Tool pages and their workers can only contact this site. `public/.htaccess` makes one exception for the pages that open saved documents.
+
+## Moving results between tools
+
+**Open in…** opens another tool in a new tab and hands it the result. The new tab asks for the data and the first tab answers. Each checks the other window and the origin, so nothing goes through a URL, storage or a server. The new tab accepts one hand-off and then drops its link to the first.
+
+- `openIn(button, slugs, read)` from `tools/lib/transfer.ts` adds the menu after a button. `read` returns `{ text }` or `{ files }`, or a promise of one.
+- `receive(load)` accepts a hand-off. Give the tool a `takes` line in `scripts/tools.mjs` so menus can describe it.
+
 ## Regex tool
 
 Matching runs in a worker that stores two offsets per match and reads capture groups again on demand. The page restarts the worker when a pattern stops responding for ten seconds. The editors and the results table only draw their visible rows. Files can be up to 200 MB, and a search keeps the first 5,000,000 matches. CSV and list exports stop at 256 MB of UTF-8, including quoting and separators. Overlapping captures can produce much more output than the input file size.
@@ -61,7 +74,7 @@ Compression recompresses the JPEG and plain RGB or gray images inside a PDF and 
 
 - PDF.js draws the previews and pdf-lib (the maintained `@cantoo/pdf-lib` fork) edits the files. Both run in workers that start from the page's own bundle.
 - The page loads its fonts, character maps and image decoders in one file before it says it is ready. After that it makes no requests, which `scripts/pdf.mjs` checks.
-- The page has its own security policy in `public/.htaccess`. It allows no other origin, unlike the document tools.
+- The page has its own security policy in `public/.htaccess`. It allows no other origin.
 - Files, names and passwords stay in memory. Exports keep the restrictions of every contributing document and keep the password unless the visitor turns that off. Files with different passwords must be opened separately.
 
 `tools/pdf/` holds the whole tool and imports only its own files and npm packages, which a test enforces. To move it to its own site, take these with it:

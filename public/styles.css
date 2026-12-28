@@ -451,6 +451,25 @@ body {
 .workspace ins, .workspace del { text-decoration: none; }
 .workspace ins { background: light-dark(#c4f5d7, #16472e); }
 .workspace del { background: light-dark(#ffd5df, #5b1b30); }
+.arrival { margin: 0; border-color: var(--accent); }
+.open-in { position: relative; display: inline-block; }
+.open-in > span:not([hidden]) {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 290px;
+  max-width: calc(100vw - 24px);
+  padding: 8px;
+  display: grid;
+  gap: 2px;
+  border: 1px solid var(--tile-border);
+  border-radius: 12px;
+  background: var(--tile);
+  box-shadow: 0 16px 40px -8px rgb(15 23 42 / .35);
+}
+.workspace .open-in > span button { min-height: 44px; border-color: transparent; font-weight: 400; text-align: left; }
+.open-in small { padding: 6px 12px; color: var(--text-muted); }
 #preview { min-height: 16rem; max-height: 75vh; overflow: auto; }
 #preview > :first-child { margin-top: 0; }
 #preview :is(td, th) { border: 1px solid var(--text-muted); padding: .3rem; }

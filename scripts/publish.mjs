@@ -15,7 +15,7 @@ export function publish(list, switcher, site = 'vxcv.com') {
 
   // Only known static resources are eligible for offline storage. A changed
   // directory, shell, bundle or worker must get a fresh cache.
-  const assets = ['/app.js?v=5', '/styles.css?v=5', '/theme.js', '/favicon.svg',
+  const assets = ['/app.js?v=6', '/styles.css?v=6', '/theme.js', '/favicon.svg',
     '/manifest.webmanifest', '/icon-192.png', '/icon-512.png',
     ...readdirSync('dist/assets').filter(name => /\.(js|css|woff2|bin)$/.test(name)).sort().map(name => '/assets/' + name)];
   const worker = readFileSync('scripts/offline.js', 'utf8');

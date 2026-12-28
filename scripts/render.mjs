@@ -79,6 +79,12 @@ export function toolLinks() {
     </a>`).join('\n');
 }
 
+// Fills the tool names into the web server's routes and policies.
+export function rules(text) {
+  const names = list => list.map(tool => tool.slug).join('|');
+  return text.replaceAll('@tools@', names(tools)).replaceAll('@shared@', names(tools.filter(tool => tool.shares)));
+}
+
 if (import.meta.main) {
   process.stdout.write(render(process.env.PUBLIC_APPS_JSON, process.env.APP_SWITCHER_URL));
 }

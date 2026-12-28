@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { render } from './render.mjs';
+import { render, rules } from './render.mjs';
 
 const app = { name: 'Sketch', description: 'Draw together', url: 'https://sketch.example.test/' };
 const switcher = 'https://login.example.test/apps';
@@ -47,10 +47,12 @@ import { tools } from './tools.mjs';
 import { readFileSync } from 'node:fs';
 test('each tool has one directory link and an extensionless route', () => {
   const html = page([app]);
-  const rules = readFileSync('public/.htaccess', 'utf8');
+  const routes = rules(readFileSync('public/.htaccess', 'utf8'));
   const slugs = tools.map(tool => tool.slug);
-  assert.equal(new Set(slugs).size, 12);
-  assert.ok(rules.includes('^(' + slugs.join('|') + ')/?$'));
+  assert.equal(new Set(slugs).size, slugs.length);
+  assert.ok(routes.includes('^(' + slugs.join('|') + ')/?$'));
+  assert.ok(routes.includes('^(markdown|toon)/s/'));
+  assert.doesNotMatch(routes, /@\w+@/);
   const [finder, directory] = html.split('</dialog>');
   for (const slug of slugs) {
     for (const section of [finder, directory]) assert.equal(section.split('href="/' + slug + '"').length, 2);

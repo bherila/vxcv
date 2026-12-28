@@ -75,7 +75,7 @@ root.addEventListener('drop', event => {
 
 class Refusal extends Error {}
 
-async function add(files: File[]) {
+export async function add(files: File[]) {
   if (!files.length) return;
   if (opening) return say('Wait for the current file to finish opening.', true);
   opening = true;

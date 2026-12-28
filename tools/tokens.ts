@@ -1,3 +1,4 @@
+import { receive } from './lib/transfer.ts';
 import { byId, status } from './lib/ui.ts';
 
 const input = byId<HTMLTextAreaElement>('source');
@@ -57,3 +58,7 @@ byId('clear').addEventListener('click', () => {
   input.focus();
 });
 schedule();
+receive(({ text = '' }) => {
+  input.value = text;
+  schedule();
+});

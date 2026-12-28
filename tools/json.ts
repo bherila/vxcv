@@ -8,4 +8,4 @@ converter({
     JSON.parse(text);
     return text;
   },
-});
+}, ['toon', 'csv', 'diff', 'tokens', 'mask']);

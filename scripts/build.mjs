@@ -4,6 +4,7 @@ import { build } from 'vite';
 import { pdfData } from '../tools/pdf/build.mjs';
 import { tools } from './tools.mjs';
 import { publish } from './publish.mjs';
+import { rules } from './render.mjs';
 
 await build({
   plugins: [pdfData()],
@@ -21,10 +22,10 @@ await build({
 const template = readFileSync('public/index.html', 'utf8');
 const shell = template.slice(template.indexOf('<body>'), template.indexOf('<main'));
 const entries = JSON.parse(readFileSync('dist/.vite/manifest.json', 'utf8'));
-for (const {slug, name, description} of tools) {
+for (const {slug, name, description, shares} of tools) {
   const entry = entries['tools/' + slug + '.ts'];
   const content = readFileSync('tools/' + slug + '.html', 'utf8');
-  const sharing = ['markdown', 'toon'].includes(slug) ? readFileSync('tools/share.html', 'utf8') : '';
+  const sharing = shares ? readFileSync('tools/share.html', 'utf8') : '';
   const styles = new Set();
   function collect(chunk) {
     for (const key of chunk.imports ?? []) collect(entries[key]);
@@ -43,9 +44,9 @@ for (const {slug, name, description} of tools) {
   <link rel="apple-touch-icon" href="/icon-192.png">
   <link rel="icon" href="/favicon.svg">
   <script src="/theme.js"></script>
-  <link rel="stylesheet" href="/styles.css?v=5">
+  <link rel="stylesheet" href="/styles.css?v=6">
   ${[...styles].map(file => '<link rel="stylesheet" href="/' + file + '">').join('\n  ')}
-  <script src="/app.js?v=5" defer></script>
+  <script src="/app.js?v=6" defer></script>
   <script type="module" src="/${entry.file}"></script>
 </head>
 ${shell}<main class="workspace stack" data-tool="${slug}">
@@ -57,6 +58,7 @@ ${shell}<main class="workspace stack" data-tool="${slug}">
   writeFileSync('dist/' + slug + '.html', page);
 }
 rmSync('dist/.vite', {recursive: true});
+writeFileSync('dist/.htaccess', rules(readFileSync('public/.htaccess', 'utf8')));
 // The deploy job replaces these fixtures with the configured public apps.
 publish(JSON.stringify([{
   name: 'Sketch', description: 'Draw together', url: 'https://sketch.example.test/',

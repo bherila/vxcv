@@ -1,4 +1,5 @@
 import { byId, copyButton, status } from './lib/ui.ts';
+import { receive } from './lib/transfer.ts';
 import { compareLines } from './lib/compare.ts';
 
 const before = byId<HTMLTextAreaElement>('original');
@@ -43,4 +44,8 @@ byId('clear').addEventListener('click', () => {
   before.value = after.value = '';
   reset();
   before.focus();
+});
+receive(({ text = '' }) => {
+  before.value = text;
+  after.focus();
 });

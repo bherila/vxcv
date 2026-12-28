@@ -15,7 +15,7 @@ DirectoryIndex index.html
     RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
 
     RewriteRule ^(markdown|toon)/s/[A-Za-z0-9]{1,64}/?$ $1.html [END]
-    RewriteRule ^(markdown|toon|table-diff|json|csv|diff|base64|time|uuid|tokens)/?$ $1.html [END]
+    RewriteRule ^(markdown|toon|table-diff|json|csv|regex|diff|base64|time|uuid|tokens)/?$ $1.html [END]
 </IfModule>
 
 <IfModule mod_headers.c>

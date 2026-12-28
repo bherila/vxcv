@@ -1,0 +1,70 @@
+<section class="stack" aria-label="Pattern">
+  <span class="label" id="pattern-label">Pattern</span>
+  <div id="pattern-field" class="field">
+    <span aria-hidden="true">/</span>
+    <div id="pattern"></div>
+    <span aria-hidden="true">/<span id="flags"></span></span>
+  </div>
+  <div class="actions">
+    <button type="button" data-flag="i" aria-pressed="false"><code>i</code> Ignore case</button>
+    <button type="button" data-flag="m" aria-pressed="false"><code>m</code> Multiline</button>
+    <button type="button" data-flag="s" aria-pressed="false"><code>s</code> Dot matches newline</button>
+    <button type="button" data-flag="u" aria-pressed="false"><code>u</code> Unicode</button>
+    <output id="summary" class="end">Enter a pattern.</output>
+  </div>
+</section>
+<div class="pair">
+  <section class="stack" aria-label="Test text">
+    <div class="actions">
+      <span class="label" id="text-label">Test text</span>
+      <span class="actions end">
+        <button type="button" id="open">Open file…</button>
+        <button type="button" id="clear">Clear</button>
+      </span>
+      <input type="file" id="file" aria-label="Open a text file" hidden>
+    </div>
+    <div id="text" class="field view"></div>
+    <div class="actions">
+      <span id="size" class="notice">0 lines</span>
+      <span class="actions end">
+        <button type="button" id="previous" aria-label="Previous match" disabled>↑</button>
+        <span id="position" class="notice">0 of 0</span>
+        <button type="button" id="next" aria-label="Next match" disabled>↓</button>
+      </span>
+    </div>
+    <div id="scan" class="actions" hidden>
+      <progress id="progress" max="1" value="0" aria-label="Search progress"></progress>
+      <span id="progress-text" class="notice"></span>
+      <button type="button" id="stop">Stop</button>
+    </div>
+  </section>
+  <section class="stack" aria-label="Results">
+    <div class="actions">
+      <span class="actions" role="group" aria-label="Result format">
+        <button type="button" id="show-table" aria-pressed="true">Table</button>
+        <button type="button" id="show-list" aria-pressed="false">List</button>
+      </span>
+      <span class="actions end">
+        <button type="button" id="copy" class="primary" disabled>Copy CSV</button>
+        <button type="button" id="download" disabled>Download</button>
+      </span>
+    </div>
+    <div id="results" class="view rows" role="region" aria-label="Matches" tabindex="0">
+      <p id="empty" class="notice">Matches appear here.</p>
+      <div class="rows-size"><div class="rows-window">
+        <table hidden><thead><tr></tr></thead><tbody></tbody></table>
+      </div></div>
+    </div>
+    <div id="table-options" class="actions">
+      <label>Separator <select id="delimiter"><option value=",">Comma</option><option value=";">Semicolon</option><option value="tab">Tab</option></select></label>
+      <label><input type="checkbox" id="header" checked> Header row</label>
+    </div>
+    <div id="list-options" class="actions" hidden>
+      <label>Show <select id="group"><option value="0">Full match</option></select></label>
+      <label><input type="checkbox" id="unique"> Unique only</label>
+      <span id="list-count" class="notice end"></span>
+    </div>
+    <output id="feedback"></output>
+  </section>
+</div>
+<p class="notice">Uses this browser’s JavaScript regular expressions and always finds every match. Name a group, as in <code>(?&lt;id&gt;\d+)</code>, to name its CSV column. Line endings count as \n, and a line break inside a match appears as \n in the list. Review formulas before opening CSV in a spreadsheet.</p>

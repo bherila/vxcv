@@ -105,7 +105,7 @@ jobs:
           grep -oE 'class="(app|switcher)" href="[^"]+"' dist/index.html > "$RUNNER_TEMP/wanted"
           grep -oE 'class="(app|switcher)" href="[^"]+"' /tmp/index.html > "$RUNNER_TEMP/served"
           cmp -s "$RUNNER_TEMP/wanted" "$RUNNER_TEMP/served"
-          for slug in markdown toon table-diff json csv diff base64 time uuid tokens markdown/s/Probe toon/s/Probe; do
+          for slug in markdown toon table-diff json csv regex diff base64 time uuid tokens markdown/s/Probe toon/s/Probe; do
             curl -fsS --max-time 20 --retry 3 "https://vxcv.com/$slug" > "$RUNNER_TEMP/tool"
             grep -Fq "data-tool=\"${slug%%/*}\"" "$RUNNER_TEMP/tool"
           done

@@ -54,6 +54,10 @@ try {
     const response = await page.goto(origin + path);
     assert.equal(response.status(), 200);
     assert.ok(response.fromServiceWorker(), path);
+    if (path === '/markdown') {
+      await page.fill('#source', ['```mermaid', 'graph TD', ' A-->B', '```'].join('\n'));
+      await page.waitForSelector('#preview img[src^="data:image/svg+xml"]');
+    }
     if (path === '/tokens') {
       await page.fill('#source', 'Hello');
       await page.waitForFunction(() => document.querySelector('#count').textContent === '1');

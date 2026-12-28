@@ -172,7 +172,8 @@ function bindSearch(input, lists, empty) {
     const term = input.value.trim().toLowerCase();
     let count = 0;
     for (const {list, links} of groups) {
-      const matches = links.filter(link => link.textContent.toLowerCase().includes(term));
+      const matches = links.filter(link => link.textContent.toLowerCase().includes(term)
+        || (!link.classList.contains('tool') && itemId(link).slice(1).includes(term)));
       const exact = matches.find(link => link.querySelector('strong').textContent.toLowerCase() === term);
       for (const link of links) {
         link.hidden = !matches.includes(link);
@@ -242,7 +243,7 @@ function directory(filter) {
     star.className = 'pin';
     star.type = 'button';
     star.setAttribute('aria-label', 'Pin ' + link.querySelector('strong').textContent);
-    star.textContent = '★';
+    star.append(document.getElementById('pin-icon').content.cloneNode(true));
     star.onclick = () => {
       pins = pins.includes(id) ? pins.filter(other => other !== id) : [...pins, id];
       writeIds(pinsKey, pins);
@@ -260,7 +261,10 @@ function directory(filter) {
     recent = readIds(recentKey);
     showShortcuts();
   }
-  window.addEventListener('pageshow', () => { search(); sync(); });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) sync();
+    else search();
+  });
   window.addEventListener('storage', sync);
   filter.addEventListener('input', showShortcuts);
   clear.onclick = () => {
@@ -288,6 +292,8 @@ function openFinder() {
     query.select();
     return;
   }
+  pins = readIds(pinsKey);
+  recent = readIds(recentKey);
   query.value = '';
   refresh();
   finder.showModal();

@@ -8,9 +8,8 @@ const quietZone = 4;
 
 export function wifiText({ name, password, security, hidden }: Wifi) {
   const escape = (text: string) => text.replace(/[\\;,:"]/g, '\\$&');
-  // Quotes keep a name like CAFE from being read as hexadecimal bytes.
-  const ssid = /^[0-9a-f]+$/i.test(name) ? '"' + name + '"' : escape(name);
-  return 'WIFI:T:' + security + ';S:' + ssid + ';' +
+  // Some guides put quotes around a name like CAFE. Android's own codes don't, and phones may take them as part of it.
+  return 'WIFI:T:' + security + ';S:' + escape(name) + ';' +
     (security === 'nopass' ? '' : 'P:' + escape(password) + ';') + (hidden ? 'H:true;' : '') + ';';
 }
 

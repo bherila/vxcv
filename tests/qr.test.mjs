@@ -102,7 +102,7 @@ const wifi = (name, password = 'long password', security = 'WPA', hidden = false
 test('Wi-Fi details are escaped as readers expect', () => {
   assert.equal(wifi('Harbor Guest'), 'WIFI:T:WPA;S:Harbor Guest;P:long password;;');
   assert.equal(wifi('a\\b;c,d:e"f', '\\;,:"'), 'WIFI:T:WPA;S:a\\\\b\\;c\\,d\\:e\\"f;P:\\\\\\;\\,\\:\\";;');
-  assert.equal(wifi('CAFE', 'ABCDEF1234', 'WEP', true), 'WIFI:T:WEP;S:"CAFE";P:ABCDEF1234;H:true;;');
+  assert.equal(wifi('CAFE', 'ABCDEF1234', 'WEP', true), 'WIFI:T:WEP;S:CAFE;P:ABCDEF1234;H:true;;');
   assert.equal(wifi('"CAFE"'), 'WIFI:T:WPA;S:\\"CAFE\\";P:long password;;');
   assert.equal(wifi('Open', 'left over', 'nopass'), 'WIFI:T:nopass;S:Open;;');
 });

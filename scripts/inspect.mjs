@@ -72,7 +72,7 @@ export async function check(page, requests) {
 
   await card(page, 3).click();
   await text(page, '#type', 'Windows program');
-  assert.match(await page.innerText('#note'), /^The name says PDF document, but the contents are a Windows program\. Don’t open it/);
+  assert.match(await page.innerText('#note'), /^The name says PDF, but the contents are a Windows program\. Don’t open it/);
   assert.match(await card(page, 3).innerText(), /Not what it says$/);
   assert.equal(await page.locator('.open-in:visible').count(), 0);
 

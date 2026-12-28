@@ -47,8 +47,13 @@
 [data-tool=inspect] #more dt { font-size: .9rem; }
 [data-tool=inspect] .sum { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
 [data-tool=inspect] .sum strong { width: 76px; }
-[data-tool=inspect] .sum code { flex: 1 1 200px; min-width: 0; font-size: .875rem; }
+[data-tool=inspect] .sum code { flex: 1 1 200px; min-width: 0; font-size: .8125rem; }
+[data-tool=inspect] #wanted { font: .8125rem/1.6 var(--font-mono); }
 [data-tool=inspect] progress { flex: 1 1 8rem; accent-color: var(--accent); }
 [data-tool=inspect] #percent { min-width: 3em; font-variant-numeric: tabular-nums; }
 [data-tool=inspect] #calculate { justify-self: start; }
 [data-tool=inspect] #match { min-height: 1.5em; font-weight: 600; }
+@media (max-width: 700px) {
+  [data-tool=inspect] .sum strong { flex: 1; }
+  [data-tool=inspect] .sum code { order: 1; flex-basis: 100%; }
+}

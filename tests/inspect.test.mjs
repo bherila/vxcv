@@ -116,7 +116,7 @@ test('a program or script behind another name gets a clear warning', async () =>
     assert.match(note, pattern, name);
   };
   const stop = /Don’t open it unless you know why/;
-  await warned('invoice.pdf', program, /^The name says PDF document, but the contents are a Windows program\. Don’t open/);
+  await warned('invoice.pdf', program, /^The name says PDF, but the contents are a Windows program\. Don’t open/);
   await warned('invoice.pdf.exe', program, /^The name looks like a PDF document, but the contents are a Windows program\. Don’t open/);
   await warned('photo.jpg    .exe', program, stop);
   await warned('photo.jpg.scr', program, stop);
@@ -129,7 +129,7 @@ test('a program or script behind another name gets a clear warning', async () =>
   await warned('letter.pdf.lnk', samples['a.lnk'][1], stop);
   await warned('letter.pdf.js', strToU8('alert(1)'), stop);
   await warned('invoice\u202efdp.exe', program, /hidden characters.*really ends in \.exe.*Windows program/);
-  await warned('invoice.pdf', strToU8('<!doctype html><script>'), /^The name says PDF document, but the contents are an HTML page\.$/);
+  await warned('invoice.pdf', strToU8('<!doctype html><script>'), /^The name says PDF, but the contents are an HTML page\.$/);
   await warned('photo.jpg', pad([1, 2, 3]), /don’t start like one/);
   await warned('photo.png', samples['a.svg'][1], /an SVG image/);
   for (const [name, bytes] of [['setup.exe', program], ['tool', samples['a.so'][1]], ['a.sh', strToU8('echo')], ['notes.txt', strToU8('#!/bin/sh')]]) {
@@ -180,7 +180,7 @@ test('pictures reveal Exif, XMP and IPTC details', async () => {
   const none = await inspect(jpeg(), 'a.jpg');
   assert.deepEqual(none.found, []);
   assert.match(none.checked, /^No private details found in the places this tool checks\./);
-  for (const file of [jpeg(), png()]) assert.match((await inspect(file.slice(0, 20), 'a')).checked, /^Part of this file is damaged/);
+  for (const file of [jpeg(), png()]) assert.match((await inspect(file.slice(0, 14), 'a')).checked, /^Part of this file is damaged/);
   assert.match((await inspect(pad('GIF89a'), 'a.gif')).checked, /doesn’t look for private details/);
 });
 

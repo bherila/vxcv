@@ -6,8 +6,8 @@ const hashes = { 'SHA-256': sha256, 'SHA-1': sha1, 'MD5': md5 };
 export type Sum = keyof typeof hashes;
 export const sums = Object.keys(hashes) as Sum[];
 
-// Reads a file of any size 4 MB at a time.
-export async function checksum(file: Blob, sum: Sum, progress: (share: number) => void = () => {}, step = 4 * 2 ** 20) {
+// Reads a file of any size 1 MB at a time.
+export async function checksum(file: Blob, sum: Sum, progress: (share: number) => void = () => {}, step = 2 ** 20) {
   const hash = hashes[sum].create();
   for (let at = 0; at < file.size; at += step) {
     hash.update(new Uint8Array(await file.slice(at, at + step).arrayBuffer()));

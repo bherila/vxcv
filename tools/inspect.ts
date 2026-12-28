@@ -217,7 +217,10 @@ function add(files: File[]) {
     item.append(card);
     byId('list').append(item);
     const entry: Entry = { file, card, line, sums: {} };
-    card.addEventListener('click', () => pick(entry));
+    card.addEventListener('click', () => {
+      pick(entry);
+      byId('type').scrollIntoView({ block: 'nearest' }); // On a phone the details sit below the list.
+    });
     return entry;
   });
   entries.push(...added);

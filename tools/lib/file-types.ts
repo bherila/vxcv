@@ -227,6 +227,8 @@ const phrase = (label: string) => {
   return uncountable.test(label) ? middle : a(middle);
 };
 
+const claim = (kind: Kind) => 'The name says ' + kind.label.replace(/ (document|image|archive|file)$/, '').replace(/^Plain/, 'plain') + ', but the contents ';
+
 // Mismatches that many apps open anyway. Pictures under another picture's name are handled below.
 const harmless = new Set(['mp4 mov', 'mov mp4', 'webm mkv', 'mkv webm', 'doc docx', 'doc rtf', 'doc html', 'doc xml', 'docx doc', 'rtf doc',
   'xls xlsx', 'xls html', 'xls xml', 'xls text', 'xls json', 'xlsx xls', 'ppt pptx', 'pptx ppt', 'zip docx', 'zip xlsx', 'zip pptx', 'zip odt',
@@ -250,8 +252,8 @@ export function compareName(name: string, id: string): Verdict {
     const disguised = claimed && (claimed.group === 'picture' || claimed.group === 'document' ||
       kind.group === 'program' && !['program', 'script'].includes(claimed.group) && !(claimed.id === 'zip' && ['jar', 'apk'].includes(id)));
     if (disguised) {
-      return { tone: 'bad', note: 'The name ' + (honest ? 'looks like ' + phrase(claimed.label) : 'says ' + claimed.label) +
-        ', but the contents are ' + phrase(kind.label) + '. Don’t open it unless you know why.' };
+      return { tone: 'bad', note: (honest ? 'The name looks like ' + phrase(claimed.label) + ', but the contents ' : claim(claimed)) +
+        'are ' + phrase(kind.label) + '. Don’t open it unless you know why.' };
     }
     return { tone: 'plain', note: (honest ? 'The contents match the name.' : contents) + ' Opening it can run code, so be sure you trust where it came from.' };
   }
@@ -260,14 +262,14 @@ export function compareName(name: string, id: string): Verdict {
     // Text can be in an old encoding, and a few endings are shared with formats this tool doesn't know.
     const vague = !expected || ['script', 'text'].includes(expected.group) || ['ole', 'elf', 'iso', 'sqlite'].includes(expected.id);
     return vague ? { tone: 'plain', note: contents } :
-      { tone: 'bad', note: 'The name says ' + expected.label + ', but the contents don’t start like one. The file may be damaged, or something else.' };
+      { tone: 'bad', note: claim(expected) + 'don’t start like one. The file may be damaged, or something else.' };
   }
   if (kind.names.includes(ext)) return { tone: 'good', note: 'The contents match the name.' };
   if (!expected) {
     return { tone: 'plain', note: 'This tool doesn’t know .' + ext + ' files. ' + (id === 'zip' ? 'The contents are a ZIP archive, as in many other formats.' : contents) };
   }
   if (expected.id === 'json' && kind.group === 'text') return { tone: 'plain', note: 'The contents are text that doesn’t look like JSON.' };
-  const says = 'The name says ' + expected.label + ', but the contents are ' + phrase(kind.label) + '.';
+  const says = claim(expected) + 'are ' + phrase(kind.label) + '.';
   if (expected.group === 'program' && kind.group === 'text') return { tone: 'plain', note: says };
   const pictures = expected.group === 'picture' && kind.group === 'picture' && expected.id !== 'svg' && id !== 'svg';
   return pictures || harmless.has(expected.id + ' ' + id) || expected.group === 'text' && kind.group === 'text' ?

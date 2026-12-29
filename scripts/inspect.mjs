@@ -30,7 +30,7 @@ const rows = (page, id) => page.locator(id + ' > div').evaluateAll(nodes => Obje
 
 async function hand(page, name) {
   await page.locator('#next .open-in:visible > button').click();
-  const [tab] = await Promise.all([page.waitForEvent('popup'), page.locator('.open-in span button', { hasText: name }).click()]);
+  const [tab] = await Promise.all([page.waitForEvent('popup'), page.locator('.open-in span button strong', { hasText: name }).click()]);
   await tab.getByText('Received from').waitFor();
   return tab;
 }

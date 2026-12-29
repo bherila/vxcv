@@ -14,7 +14,8 @@ async function check(browser) {
     const errors = [];
     context.on('weberror', event => errors.push(event.error().message));
     context.setDefaultTimeout(15000);
-    const page = await context.newPage();
+    const page = context.pages()[0] ?? await context.newPage();
+    await page.bringToFront();
     await page.goto(origin);
     console.log(name, 'installing offline copy');
     await page.click('#offline');

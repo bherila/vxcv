@@ -162,6 +162,8 @@ const masked = output('masked', 'Masked text', 'The masked version appears here.
 openIn(button('copy'), ['tokens', 'diff', 'text', 'markdown'], () => button('copy').disabled ? {} : { text: masked.text });
 const openMenu = button('copy').nextElementSibling!.querySelector('button')!;
 
+openMenu.setAttribute('aria-describedby', 'pending reminder');
+
 const masking = lane(text.view, 'masked', () => [button('copy'), openMenu], text => ({
   type: 'mask', text, phrases, off: switches.filter(({ checked }) => !checked).map(({ dataset }) => dataset.kind!),
 }));
@@ -180,9 +182,11 @@ function showMasked(result: Extract<Reply, { type: 'mask' }>['result']) {
     (labels ? ' ' + (labels === 1 ? 'One part' : labels.toLocaleString() + ' parts') + ' of your text looked like a label already, so that is masked too.' : '');
   showPhrases(result.absent);
   const ideas = result.names.map(name => chip('+ ' + name, 'Mask ' + name, () => add(name)));
+  byId('pending').textContent = !ideas.length ? '' : ideas.length === 1
+    ? 'One suggested name is still visible.' : plural(ideas.length, 'suggested name') + ' are still visible.';
   const question = document.createElement('span');
   question.className = 'notice';
-  question.textContent = ideas.length === 1 ? 'Is this private too?' : 'Are these private too?';
+  question.textContent = 'Select to mask';
   byId('ideas').hidden = !ideas.length;
   fill('ideas', ideas.length ? [question, ...ideas] : []);
 }
@@ -203,7 +207,10 @@ function fill(id: string, children: HTMLElement[]) {
   byId(id).replaceChildren(...children);
   if (!inside) return;
   const buttons = [...byId(id).querySelectorAll('button')];
-  (buttons.find(each => each.textContent === active!.textContent) ?? buttons[0] ?? byId('phrase')).focus();
+  const next = buttons.find(each => each.textContent === active!.textContent) ?? buttons[0];
+  // Copy becomes enabled once this worker message is fully applied.
+  if (!next && id === 'ideas') queueMicrotask(() => button('copy').focus());
+  else (next ?? byId('phrase')).focus();
 }
 
 function showPhrases(absent: string[] = []) {

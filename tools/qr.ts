@@ -251,7 +251,7 @@ byId('clear').addEventListener('click', () => {
   draw();
   status('Session cleared.');
 });
-setMode(mode);
+setMode(location.hash === '#wifi' ? 'wifi' : mode);
 receive(({ text, files }) => {
   if (files?.length) return read(files);
   input('text').value = text ?? '';

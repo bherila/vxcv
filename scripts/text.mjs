@@ -21,6 +21,12 @@ export async function check(page) {
   const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
 
+  if (await page.isVisible('#jump-steps')) {
+    await page.locator('#jump-steps').press('Enter');
+    await page.waitForSelector('#steps-label:focus');
+    await page.locator('#jump-result').press('Enter');
+    await page.waitForSelector('#result:focus-within');
+  }
   await page.click('#copy');
   await says('The result is empty. Add text or change a step.');
   assert.deepEqual(await titles(), ['1. Trim spaces', '2. Remove empty lines']);

@@ -100,7 +100,7 @@
     layer.appendChild(tile);
   }
 
-  if (layer) setInterval(spawn, 900);
+  if (layer && !reduceMotion.matches) spawn();
 })();
 
 // Keep native link activation, Tab order and text editing. Read the actual
@@ -173,33 +173,49 @@ function remember(id) {
 const currentTool = document.querySelector('main[data-tool]')?.dataset.tool;
 if (currentTool && location.pathname === '/' + currentTool && !location.search) remember(currentTool);
 
-function bindSearch(input, lists, empty) {
-  const groups = lists.map(list => ({list, links: [...list.querySelectorAll('a')]}));
+// Match all words in any order, including common spellings such as Wi-Fi.
+function normalize(text) {
+  return text.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '')
+    .replace(/wi[\s‐‑-]*fi/g, 'wifi').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+
+function bindSearch(input, lists, empty, count, category) {
+  const groups = lists.map(list => ({
+    list,
+    items: [...list.querySelectorAll('a')].map(link => ({
+      link,
+      title: normalize(link.querySelector('strong').textContent),
+      keywords: normalize([link.textContent, link.dataset.aliases, itemId(link)].join(' ')),
+      categories: link.dataset.categories?.split(' ') ?? [],
+    })),
+  }));
   function search() {
-    const term = input.value.trim().toLowerCase();
-    let count = 0;
-    for (const {list, links} of groups) {
-      const matches = links.filter(link => link.textContent.toLowerCase().includes(term)
-        || (!link.classList.contains('tool') && itemId(link).slice(1).includes(term)));
-      const exact = matches.find(link => link.querySelector('strong').textContent.toLowerCase() === term);
-      for (const link of links) {
-        link.hidden = !matches.includes(link);
+    const term = normalize(input.value);
+    const words = term.split(' ');
+    let total = 0;
+    for (const {list, items} of groups) {
+      let found = 0;
+      for (const {link, keywords, categories} of items) {
+        link.hidden = Boolean(category?.value && !categories.includes(category.value))
+          || !words.every(word => keywords.includes(word));
         if (link.parentElement.classList.contains('entry')) link.parentElement.hidden = link.hidden;
+        if (!link.hidden) found++;
       }
-      // Use stable source order apart from exact matches and finder shortcuts.
-      const rank = link => {
-        if (link === exact) return -1;
-        if (input.id !== 'finder-search' || term) return 2;
+      // Stable source order breaks ties. A title match beats a description.
+      const rank = ({link, title}) => {
+        if (term) return title === term ? 0 : title.includes(term) ? 1 : 2;
+        if (input.id !== 'finder-search') return 2;
         const id = itemId(link);
         return pins.includes(id) ? 0 : recent.includes(id) ? 1 : 2;
       };
-      const sorted = [...links].sort((a, b) => rank(a) - rank(b));
-      list.append(...sorted.map(link => link.closest('.entry') ?? link));
-      list.hidden = matches.length === 0;
+      const sorted = [...items].sort((a, b) => rank(a) - rank(b));
+      list.append(...sorted.map(({link}) => link.closest('.entry') ?? link));
+      list.hidden = !found;
       if (list.id === 'public-apps') document.getElementById('apps').hidden = list.hidden;
-      count += matches.length;
+      total += found;
     }
-    empty.hidden = count > 0;
+    empty.hidden = total > 0;
+    count.textContent = total ? total + (total === 1 ? ' match' : ' matches') : empty.textContent;
   }
   input.addEventListener('input', search);
   input.addEventListener('keydown', event => {
@@ -213,6 +229,8 @@ function bindSearch(input, lists, empty) {
 }
 
 function directory(filter) {
+  const category = document.getElementById('category');
+  const tasks = document.getElementById('tasks');
   const tools = document.getElementById('tools');
   const apps = document.getElementById('public-apps');
   const shortcuts = document.getElementById('shortcuts');
@@ -238,7 +256,7 @@ function directory(filter) {
       button.title = pins.includes(id) ? 'Unpin' : 'Pin to favorites';
     }
     clear.hidden = !recent.length;
-    shortcuts.hidden = Boolean(filter.value.trim()) || !shortcuts.querySelector('a');
+    shortcuts.hidden = Boolean(filter.value.trim() || category.value) || !shortcuts.querySelector('a');
   }
 
   for (const link of document.querySelectorAll('.card a.app')) {
@@ -262,7 +280,27 @@ function directory(filter) {
     entry.append(link, star);
   }
 
-  const search = bindSearch(filter, [tools, apps], document.getElementById('empty'));
+  const search = bindSearch(filter, [tools, apps], document.getElementById('empty'),
+    document.getElementById('result-count'), category);
+  const toggle = document.getElementById('task-toggle');
+  category.parentElement.hidden = false;
+  function showTasks(open) {
+    toggle.setAttribute('aria-expanded', String(open));
+    tasks.hidden = !open;
+  }
+  toggle.onclick = () => showTasks(tasks.hidden);
+  tasks.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      showTasks(false);
+      toggle.focus();
+    }
+  });
+  category.addEventListener('change', () => {
+    showTasks(false);
+    search();
+    showShortcuts();
+  });
+  filter.addEventListener('input', () => { showTasks(false); });
   function sync() {
     pins = readIds(pinsKey);
     recent = readIds(recentKey);
@@ -281,7 +319,7 @@ function directory(filter) {
     filter.focus();
   };
   document.querySelector('a[href="#apps"]').addEventListener('click', () => {
-    filter.value = '';
+    category.value = filter.value = '';
     filter.dispatchEvent(new Event('input'));
   });
   filter.hidden = false;
@@ -296,7 +334,7 @@ const finder = document.getElementById('finder');
 const trigger = document.getElementById('find-tools');
 const query = finder.querySelector('input');
 const results = finder.querySelector('nav');
-const refresh = bindSearch(query, [results], finder.querySelector('[role=status]'));
+const refresh = bindSearch(query, [results], finder.querySelector('#finder-empty'), finder.querySelector('#finder-count'));
 
 function openFinder() {
   if (finder.open) {
@@ -340,7 +378,9 @@ document.addEventListener('keydown', event => {
     filter.focus();
   } else if (event.key.startsWith('Arrow')) {
     if (finder.open) navigateRows(event, results.children, query);
-    else if (event.target.matches('#shortcuts a')) {
+    else if (event.target.matches('#tasks a')) {
+      navigateRows(event, document.querySelectorAll('#tasks a'), document.getElementById('task-toggle'));
+    } else if (event.target.matches('#shortcuts a')) {
       navigateRows(event, document.querySelectorAll('#shortcuts a'), filter);
     } else if (event.target.matches('.card .app, .card .switcher')) {
       navigateRows(event, document.querySelectorAll('.card .app, .card .switcher'), filter);

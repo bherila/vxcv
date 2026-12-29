@@ -141,6 +141,7 @@ function number() {
     up.disabled = index === 0;
     down.disabled = index === items.length - 1;
   });
+  byId('jump-steps').textContent = 'Edit steps (' + items.length + ')';
   byId('no-steps').hidden = items.length > 0;
 }
 
@@ -205,7 +206,9 @@ const source = editor(byId('source'), 'Input', 'Paste text or drop a file…', [
     change();
   }),
 ]);
-const output = editor(byId('result'), 'Result', 'The result appears here.', EditorState.readOnly.of(true));
+const output = editor(byId('result'), 'Result', 'The result appears here.', [
+  EditorState.readOnly.of(true), EditorView.contentAttributes.of({ inputmode: 'none' }),
+]);
 
 function forget() {
   ending = '\n';
@@ -358,6 +361,16 @@ openIn(byId('download'), ['csv', 'mask', 'diff', 'tokens', 'regex'], () =>
   result instanceof Blob && !result.size ? {} : current().then(async blob => ({ text: await blob.text() })));
 
 // ---- Controls ----
+
+byId('jump-steps').addEventListener('click', () => {
+  const heading = byId('steps-label');
+  heading.focus();
+  heading.scrollIntoView({ block: 'start' });
+});
+byId('jump-result').addEventListener('click', () => {
+  output.view.focus();
+  byId('result').scrollIntoView({ block: 'center' });
+});
 
 const file = byId<HTMLInputElement>('file');
 byId('open').addEventListener('click', () => file.click());

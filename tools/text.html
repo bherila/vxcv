@@ -2,8 +2,9 @@
   <section class="stack" aria-label="Input">
     <div class="actions heading">
       <span class="label" id="source-label">Input</span>
-      <span id="source-size" class="notice"></span>
+      <button type="button" class="jump" id="jump-steps" aria-controls="recipe">Edit steps</button>
       <button type="button" id="open">Open file…</button>
+      <span id="source-size" class="notice"></span>
       <input type="file" id="file" aria-label="Open a text file" hidden>
     </div>
     <div id="source" class="field"></div>
@@ -23,7 +24,10 @@
   <button type="button" id="download">Download</button>
 </div>
 <section id="recipe" aria-labelledby="steps-label">
-  <h2 id="steps-label">Steps, in order</h2>
+  <div class="actions">
+    <h2 id="steps-label" tabindex="-1">Steps, in order</h2>
+    <button type="button" class="jump" id="jump-result" aria-controls="result">View result</button>
+  </div>
   <ol id="steps"></ol>
   <p id="no-steps" class="notice" hidden>No steps yet. The result is the same as the input.</p>
   <div id="add" class="actions" role="group" aria-label="Add a step"><span class="notice">Add a step</span></div>

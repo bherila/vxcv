@@ -178,6 +178,11 @@ const text = editor(byId('text'), 'Test text', 'Paste text, or open or drop a fi
   }),
 ]);
 
+// The numbered gutter scrolls with the editor. Allow keyboard panning of the whole region.
+text.view.scrollDOM.tabIndex = 0;
+text.view.scrollDOM.setAttribute('role', 'region');
+text.view.scrollDOM.setAttribute('aria-label', 'Test text and line numbers');
+
 async function openFile(file: File) {
   const version = ++fileVersion;
   if (file.size > maxBytes) return status('Choose a file up to 200 MB.', true);

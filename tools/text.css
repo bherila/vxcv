@@ -1,6 +1,7 @@
 [data-tool=text] .label { font-weight: 600; }
 [data-tool=text] .heading { min-height: 44px; }
-[data-tool=text] .heading button { margin-inline-start: auto; }
+[data-tool=text] .jump { display: none; }
+[data-tool=text] .heading #open { margin-inline-start: auto; }
 [data-tool=text] .heading .notice { font-variant-numeric: tabular-nums; }
 [data-tool=text] button, #steps :is(select, input:not([type=checkbox])) { min-height: 44px; }
 [data-tool=text] #feedback { flex: 1 1 200px; }
@@ -42,7 +43,14 @@
 #steps .note.skipped { color: light-dark(#ad1c38, #ff9da9); }
 #steps .controls { display: flex; gap: 8px; align-items: center; margin-inline-start: auto; }
 @media (max-width: 700px) {
-  .field { height: clamp(180px, 30vh, 320px); }
+  .field { height: clamp(124px, 20svh, 220px); resize: vertical; }
+  [data-tool=text] .jump { display: inline-block; margin-inline-start: auto; }
+  [data-tool=text] .heading #open { margin-inline-start: 0; }
+  [data-tool=text] .heading .notice:not(:empty) { flex-basis: 100%; }
+  [data-tool=text] .heading .notice:empty { display: none; }
+  #steps-label { scroll-margin-top: 76px; }
+  #steps label, #steps .controls { flex-wrap: wrap; max-width: 100%; }
+  #steps .controls button { min-width: 44px; }
   [data-tool=text] #feedback:not(:empty), #steps strong { flex-basis: 100%; }
   [data-tool=text] #feedback:empty { flex: none; margin-inline-end: -10px; }
   #steps .controls { flex: 1 1 100%; }

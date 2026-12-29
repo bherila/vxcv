@@ -14,9 +14,13 @@
       <div id="masked" class="field"></div>
     </section>
   </div>
-  <div class="actions">
-    <p class="grow"><strong id="summary" role="status">Nothing masked yet.</strong> Read it before you share it. This finds patterns, so it can miss addresses, order numbers and unusual names. Unique details can still identify someone.</p>
-    <button type="button" id="copy" class="primary" disabled>Copy masked text</button>
+  <div class="stack" id="review">
+    <p><strong id="summary" role="status">Nothing masked yet.</strong> <span id="pending" role="status"></span></p>
+    <div id="ideas" class="actions" role="group" aria-label="Suggested names to mask" hidden></div>
+    <div class="actions">
+      <p class="notice grow" id="reminder">Review before sharing. Patterns can miss names, addresses and order numbers. Other details may identify someone.</p>
+      <button type="button" id="copy" class="primary" aria-describedby="pending reminder" disabled>Copy masked text</button>
+    </div>
   </div>
   <div class="pair rule">
     <fieldset>
@@ -33,7 +37,6 @@
       <h2 id="names-title">Names and other words</h2>
       <p class="notice">Names are never masked until you add them.</p>
       <div id="phrases" class="actions" role="group" aria-label="Masked words"></div>
-      <div id="ideas" class="actions" role="group" aria-label="Suggestions" hidden></div>
       <form id="add" class="actions">
         <input id="phrase" class="grow" aria-label="Word or phrase to mask" placeholder="Add a word or phrase" spellcheck="false" autocomplete="off" autocapitalize="off">
         <button type="submit">Add</button>

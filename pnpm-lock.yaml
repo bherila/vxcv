@@ -227,6 +227,12 @@ importers:
       '@date-fns/utc':
         specifier: 2.1.1
         version: 2.1.1
+      '@fontsource-variable/space-grotesk':
+        specifier: 6.0.1
+        version: 6.0.1
+      '@fontsource/space-mono':
+        specifier: 6.0.1
+        version: 6.0.1
       '@jsquash/avif':
         specifier: 2.1.1
         version: 2.1.1
@@ -285,6 +291,9 @@ importers:
       '@types/papaparse':
         specifier: 5.5.3
         version: 5.5.3
+      axe-core:
+        specifier: 4.14.1
+        version: 4.14.1
       playwright-core:
         specifier: 1.66.0
         version: 1.66.0
@@ -319,6 +328,12 @@ packages:
 
   '@date-fns/utc@2.1.1':
     resolution: {integrity: sha512-SlJDfG6RPeEX8wEVv6ZB3kak4MmbtyiI2qX/5zuKdordbrhB/iaJ58GVMZgJ6P1sJaM1gMgENFYYeg1JWrCFrA==}
+
+  '@fontsource-variable/space-grotesk@6.0.1':
+    resolution: {integrity: sha512-Ao3YgLXRRPgzwOa57VNGdGcLIoc/bIf8AGRt70Tz3+YoWTKUZAY1540aO3QkX5L5Yj345ze+1vh4AkQS8LimxA==}
+
+  '@fontsource/space-mono@6.0.1':
+    resolution: {integrity: sha512-nGO8IzWRprRnL1EuolgRSycvjPeGSmli3AkEr88lF2L5/eAVcHDOKjAq4oIdQ4YTYDWGUebWUZZxynC+JK4+Gg==}
 
   '@jsquash/avif@2.1.1':
     resolution: {integrity: sha512-LMRxd0fMgfCLtobDh0/sFYJMMiRJTNYSEEWvRDKXlAeZ08t3gI5V+1thIT0XjXJ+SVG7Zug9B0XPyx0Ti5VRNA==}
@@ -920,6 +935,10 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  axe-core@4.14.1:
+    resolution: {integrity: sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==}
+    engines: {node: '>=4'}
+
   crelt@1.0.7:
     resolution: {integrity: sha512-aK6BbWfhf4U/wCcLHKPJl/xa6VkVstRaPywWtMKGwuOLc/wZTyQYuoxgvZnNsBvv7Kg3YTBQYYBCggcviQczuA==}
 
@@ -1212,6 +1231,10 @@ snapshots:
       w3c-keyname: 2.2.8
 
   '@date-fns/utc@2.1.1': {}
+
+  '@fontsource-variable/space-grotesk@6.0.1': {}
+
+  '@fontsource/space-mono@6.0.1': {}
 
   '@jsquash/avif@2.1.1':
     dependencies:
@@ -1598,6 +1621,8 @@ snapshots:
 
   '@typescript/typescript-win32-x64@7.1.2':
     optional: true
+
+  axe-core@4.14.1: {}
 
   crelt@1.0.7: {}
 

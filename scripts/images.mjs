@@ -359,7 +359,7 @@ export async function check(page, requests) {
   assert.deepEqual(Object.keys(zip), ['small.webp', 'small-3.webp', 'SMALL.png', 'small-2.webp']);
   for (const [name, data] of Object.entries(zip)) assert.equal(Buffer.from(data).toString('latin1', name.endsWith('png') ? 1 : 8, name.endsWith('png') ? 4 : 12), name.endsWith('png') ? 'PNG' : 'WEBP');
   await page.click('.open-in > button');
-  assert.equal(await page.locator('.open-in span button', { hasText: 'PDF' }).count(), 0);
+  assert.equal(await page.locator('.open-in span button strong', { hasText: /^PDF$/ }).count(), 0);
   await page.keyboard.press('Escape');
 
   // A picture too long for WebP says so instead of failing silently.
@@ -388,7 +388,7 @@ export async function check(page, requests) {
   await page.waitForSelector('#cards li:nth-child(2)');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.click('.open-in > button');
-  const [pdf] = await Promise.all([page.waitForEvent('popup'), page.locator('.open-in span button', { hasText: 'PDF' }).click()]);
+  const [pdf] = await Promise.all([page.waitForEvent('popup'), page.locator('.open-in span button strong', { hasText: /^PDF$/ }).click()]);
   await pdf.getByText('Received from Images.').waitFor();
   await pdf.waitForSelector('#cards li:nth-child(2)');
   assert.equal(await pdf.locator('#cards li').count(), 2);

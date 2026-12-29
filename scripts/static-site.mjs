@@ -18,7 +18,7 @@ export function staticServer(pause) {
   const allowed = new Set([...pages, ...assets, '/sw.js']);
   return createServer(async (req, res) => {
     if (!allowed.has(req.url)) return res.writeHead(404).end();
-    if (pause && req.url.startsWith('/assets/')) await pause;
+    if (pause && req.url.startsWith('/assets/') && req.url.endsWith('.js')) await pause;
     const file = fileFor(req.url);
     const data = readFileSync('dist' + file);
     res.writeHead(200, {'Content-Type': types[extname(file)], ...headers(file)});

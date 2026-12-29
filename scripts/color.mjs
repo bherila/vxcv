@@ -23,6 +23,7 @@ export async function checkOffline(page) {
   });
   await page.click('#extract summary');
   await page.setInputFiles('#photo',{name:'red.png',mimeType:'image/png',buffer:Buffer.from(red,'base64')});
+  await page.locator('#pixel').getByText(/#ff0000/i).waitFor();
   await page.locator('#pixels').press('Enter');
   assert.equal(await page.inputValue('#picker'),'#ff0000');
   await page.click('#clear');

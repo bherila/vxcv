@@ -53,7 +53,8 @@ test('each tool has one directory link and an extensionless route', () => {
   assert.ok(routes.includes('^(' + slugs.join('|') + ')/?$'));
   assert.ok(routes.includes('^(markdown|toon)/s/'));
   assert.doesNotMatch(routes, /@\w+@/);
-  const [finder, directory] = html.split('</dialog>');
+  const finder = html.split('</dialog>')[0];
+  const directory = html.split('id="tools">')[1].split('</nav>')[0];
   for (const slug of slugs) {
     for (const section of [finder, directory]) assert.equal(section.split('href="/' + slug + '"').length, 2);
   }

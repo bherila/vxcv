@@ -55,7 +55,8 @@
     <input id="finder-search" type="search" aria-label="Search all tools and apps" autocomplete="off"
            aria-describedby="finder-help" placeholder="Search tools and apps…" autofocus>
     <nav aria-label="Tool results"><!-- finder-links --><!-- end-finder --></nav>
-    <p role="status" hidden>No matching tools or apps. Try a different search.</p>
+    <p id="finder-empty" hidden>No matching tools or apps. Try a different search.</p>
+    <span id="finder-count" class="sr-only" role="status"></span>
     <p id="finder-help">↑ ↓ Move · Enter Open · Esc Close</p>
   </dialog>
 
@@ -76,6 +77,27 @@
     <p class="status">Browser tools <span class="sep">//</span> <a href="#apps">apps ↓</a><span class="cursor" aria-hidden="true"></span></p>
     <input type="search" aria-label="Search tools and apps" id="filter" aria-describedby="filter-help" placeholder="Search tools and apps  ( / )" autocomplete="off" hidden>
     <span id="filter-help" class="sr-only">Press Down to explore results with the arrow keys. Enter opens a tool.</span>
+    <div class="browse" hidden>
+      <select id="category" aria-label="Filter by category">
+        <option value="">All categories</option>
+        <option value="files">Files</option>
+        <option value="images">Images</option>
+        <option value="text">Text</option>
+        <option value="data">Data</option>
+        <option value="developer">Developer</option>
+        <option value="privacy">Privacy</option>
+      </select>
+      <button type="button" id="task-toggle" aria-expanded="false" aria-controls="tasks">Quick tasks</button>
+      <div id="tasks" role="group" aria-label="Quick tasks" hidden>
+        <a href="/pdf">Fit a PDF under 5 MB</a>
+        <a href="/images">Remove photo location</a>
+        <a href="/pdf">Turn photos into a PDF</a>
+        <a href="/mask">Mask private details</a>
+        <a href="/text">Clean up a list</a>
+        <a href="/table-diff">Compare two tables</a>
+        <a href="/qr#wifi">Make a Wi-Fi QR code</a>
+      </div>
+    </div>
     <template id="pin-icon">
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 6.6 7.2.9-5.3 5 1.4 7.1-6.3-3.5-6.3 3.5 1.4-7.1-5.3-5L9 8.6z"/></svg>
     </template>
@@ -84,7 +106,8 @@
       <div id="recent" hidden><strong>Recent</strong></div>
     </section>
     <nav aria-label="Tools" id="tools"><!-- directory --></nav>
-    <p id="empty" role="status" hidden>No matching tools or apps. Try searching for a format like JSON.</p>
+    <p id="empty" hidden>No matches. Try another search or choose All categories.</p>
+    <span id="result-count" class="sr-only" role="status"></span>
     <h2 id="apps">Apps</h2>
     <!-- picker -->
     <div id="device" hidden>

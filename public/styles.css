@@ -605,3 +605,31 @@ body:has(#finder[open]) { overflow: hidden; }
 #device button:disabled { color: var(--text-muted); cursor: default; }
 #device output:not(:empty) { flex-basis: 100%; }
 #finder .external { grid-template-columns: auto 1fr auto; }
+
+/* Directory filters and common tasks */
+.browse {
+  margin: 12px auto 0;
+  display: flex;
+  justify-content: center;
+  align-items: start;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#category, #task-toggle {
+  padding: 8px 6px;
+  font: 600 1rem/1.4 var(--font-sans);
+  color: var(--text);
+  background: var(--tile);
+  border: 1px solid color-mix(in srgb, var(--text-muted) 55%, var(--tile));
+  border-radius: 10px;
+  min-height: 42px;
+  cursor: pointer;
+}
+#category:has(option:checked:not([value=""])), #task-toggle[aria-expanded=true] { background: var(--lit-fill); border-color: var(--accent); }
+
+#task-toggle::after { content: ''; display: inline-block; width: 6px; height: 6px; margin: 0 2px 3px 12px; transform: rotate(45deg); border: solid currentColor; border-width: 0 2px 2px 0; }
+#task-toggle[aria-expanded=true]::after { transform: rotate(225deg); margin-bottom: 0; }
+.browse :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+#tasks { flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 8px; }
+#tasks a { display: grid; place-items: center; background: var(--tile); padding: 9px 12px; font-size: .94rem; border: 1px solid var(--tile-border); border-radius: 10px; }
+#tasks a:hover, .browse :is(select, button):hover { border-color: var(--accent); }

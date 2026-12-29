@@ -72,8 +72,8 @@ export function render(list, switcher, site = 'vxcv.com', toolPage = null) {
 }
 
 export function toolLinks() {
-  return tools.map(({slug, name, icon, description}) =>
-    `<a class="app tool" href="/${slug}">
+  return tools.map(({slug, name, icon, description, categories = '', aliases = ''}) =>
+    `<a class="app tool" href="/${slug}" data-categories="${escape(categories)}" data-aliases="${escape(aliases)}">
       <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${escape(icon)}"/></svg>
       <span><strong>${escape(name)}</strong><small>${escape(description)}</small></span>
     </a>`).join('\n');

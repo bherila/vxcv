@@ -47,7 +47,7 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   await checkKeyboard(page, site);
   await page.goto(site);
-  await page.fill('#filter', 'spreadsheet');
+  await page.fill('#filter', 'table diff');
   assert.equal(await page.locator('#tools a:visible').count(), 1);
   for (const {slug} of tools) {
     if (only.length && !only.includes(slug)) continue;

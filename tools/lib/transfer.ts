@@ -43,6 +43,8 @@ async function send(slug: string, read: () => Payload | Promise<Payload>) {
   }
 }
 
+let menuId = 0;
+
 // Adds an "Open in…" menu after a button. `read` returns the current result.
 // Tools that are not in the directory are left out.
 export function openIn(after: HTMLElement, slugs: string[], read: () => Payload | Promise<Payload>) {
@@ -53,6 +55,14 @@ export function openIn(after: HTMLElement, slugs: string[], read: () => Payload 
   toggle.type = 'button';
   toggle.textContent = 'Open in…';
   menu.hidden = true;
+  menu.id = 'destinations-' + ++menuId;
+  menu.setAttribute('role', 'group');
+  menu.ariaLabel = 'Open in a new tab';
+  toggle.setAttribute('aria-controls', menu.id);
+
+  function outside(event: Event) {
+    if (!event.composedPath().includes(root)) show(false);
+  }
 
   function show(open: boolean) {
     toggle.ariaExpanded = String(open);
@@ -60,7 +70,13 @@ export function openIn(after: HTMLElement, slugs: string[], read: () => Payload 
     // Items only exist while the menu is open, so arrow keys skip them otherwise.
     menu.replaceChildren(...open ? items() : []);
     menu.style.translate = '';
-    if (!open) return;
+    if (!open) {
+      document.removeEventListener('click', outside);
+      document.removeEventListener('focusin', outside);
+      return;
+    }
+    document.addEventListener('click', outside);
+    document.addEventListener('focusin', outside);
     const { left, right } = menu.getBoundingClientRect();
     const edge = document.documentElement.clientWidth - 12;
     if (right > edge) menu.style.translate = Math.max(edge - right, 12 - left) + 'px';
@@ -86,12 +102,24 @@ export function openIn(after: HTMLElement, slugs: string[], read: () => Payload 
 
   toggle.addEventListener('click', () => show(Boolean(menu.hidden)));
   root.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || menu.hidden) return;
-    show(false);
-    toggle.focus();
-  });
-  document.addEventListener('click', event => {
-    if (!menu.hidden && !event.composedPath().includes(root)) show(false);
+    if (menu.hidden || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      show(false);
+      toggle.focus();
+      return;
+    }
+    const buttons = [...menu.querySelectorAll('button')];
+    const index = buttons.indexOf(event.target as HTMLButtonElement);
+    const last = buttons.length - 1;
+    const next = {
+      Home: 0, End: last,
+      ArrowDown: index === last ? 0 : index + 1,
+      ArrowUp: index <= 0 ? last : index - 1,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    buttons[next]?.focus();
   });
   show(false);
   root.append(toggle, menu);

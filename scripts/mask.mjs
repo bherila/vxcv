@@ -34,12 +34,17 @@ export async function check(page, requests) {
 
   // Names are suggested and wait for approval. The keyboard focus stays in the list.
   assert.deepEqual(await page.locator('#ideas button').allInnerTexts(), ['+ Priya Raman', '+ Priya']);
+  assert.equal(await page.innerText('#pending'), '2 suggested names are still visible.');
+  assert.ok(await page.evaluate(() =>
+    document.querySelector('#ideas').getBoundingClientRect().bottom <= document.querySelector('#copy').getBoundingClientRect().top));
   await page.locator('#ideas button').first().focus();
   await page.keyboard.press('Enter');
   await ready(page, 'copy');
   assert.equal(await page.evaluate(() => document.activeElement.textContent), '+ Priya');
   await page.keyboard.press('Enter');
   await ready(page, 'copy');
+  assert.equal(await page.innerText('#pending'), '');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'copy');
   assert.match(await read(page, 'masked'), /^Dear \[NAME 2\],\n\[NAME 1\] <\[EMAIL 1\]>/);
   await add('ab $&');
   await add('priya');

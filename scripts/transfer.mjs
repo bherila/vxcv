@@ -20,6 +20,11 @@ export async function checkTransfer(page, site) {
   await page.locator('.open-in span button', { hasText: 'Tokens' }).click();
   await page.getByText('There is nothing to open yet.').waitFor();
   await page.click('.open-in > button');
+  await page.locator('.open-in > button').focus();
+  await page.keyboard.press('ArrowDown');
+  assert.ok(await page.locator('.open-in span button').first().evaluate(item => item === document.activeElement));
+  await page.keyboard.press('End');
+  assert.ok(await page.locator('.open-in span button').last().evaluate(item => item === document.activeElement));
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('.open-in span button').count(), 0);
   assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Open in…');

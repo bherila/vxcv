@@ -6,6 +6,7 @@ import { tools } from './tools.mjs';
 // Both CI and deploy run this pass. Only deploy has the public app settings.
 export function publish(list, switcher, site = 'vxcv.com') {
   writeFileSync('dist/index.html', render(list, switcher, site));
+  writeFileSync('dist/tool-slugs.json', JSON.stringify(tools.map(tool => tool.slug)));
   const pages = { '/': 'index.html' };
   for (const {slug} of [...tools, {slug: 'privacy'}, {slug: 'terms'}]) {
     const path = 'dist/' + slug + '.html';
@@ -15,7 +16,7 @@ export function publish(list, switcher, site = 'vxcv.com') {
 
   // Only known static resources are eligible for offline storage. A changed
   // directory, shell, bundle or worker must get a fresh cache.
-  const assets = ['/app.js?v=7', '/styles.css?v=7', '/theme.js', '/favicon.svg',
+  const assets = ['/app.js?v=8', '/styles.css?v=8', '/theme.js', '/favicon.svg',
     '/manifest.webmanifest', '/icon-192.png', '/icon-512.png',
     ...readdirSync('dist/assets').filter(name => name === 'eng.traineddata.gz' || /\.(js|css|woff2|bin|wasm)$/.test(name)).sort().map(name => '/assets/' + name)];
   const worker = readFileSync('scripts/offline.js', 'utf8');

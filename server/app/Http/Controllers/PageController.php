@@ -24,7 +24,8 @@ final class PageController
         $path = $dist.'/'.$slug.'.html';
         abort_unless(is_file($path), 404);
         $response = response()->view('page', ['html' => file_get_contents($path)]);
-        $response->headers->set('Cache-Control', 'no-cache, must-revalidate');
+        $response->headers->set('Cache-Control', 'no-store, private');
+        $response->headers->set('X-VXCV-Page', 'online');
 
         if ($tool && $this->isNavigation($request)) {
             $day = now('UTC')->toDateString();

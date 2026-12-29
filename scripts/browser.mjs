@@ -1,3 +1,4 @@
+import { checkConsent } from './consent.mjs';
 import { checkKeyboard } from './keyboard.mjs';
 import { checkPdf } from './pdf.mjs';
 import { checkRegex } from './regex.mjs';
@@ -46,6 +47,7 @@ try {
   page.setDefaultTimeout(10000);
   page.on('pageerror', error => errors.push(error.message));
   await checkKeyboard(page, site);
+  await checkConsent(page, site);
   await page.goto(site);
   await page.fill('#filter', 'table diff');
   assert.equal(await page.locator('#tools a:visible').count(), 1);

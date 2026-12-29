@@ -1,5 +1,10 @@
 Options -Indexes -MultiViews
 DirectoryIndex index.html
+<IfModule mime_module>
+    <FilesMatch "^vx-[a-z0-9-]+\.php$">
+        AddHandler application/x-httpd-ea-php85 .php
+    </FilesMatch>
+</IfModule>
 AddType application/manifest+json .webmanifest
 AddType application/wasm .wasm
 
@@ -17,6 +22,11 @@ AddType application/wasm .wasm
     RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
 
     RewriteRule ^(@shared@)/s/[A-Za-z0-9]{1,64}/?$ $1.html [END]
+    # A static deployment has no front controllers and serves the same Vite HTML.
+    RewriteCond %{DOCUMENT_ROOT}/vx-index.php -f
+    RewriteRule ^(?:index\.html)?$ vx-index.php [END]
+    RewriteCond %{DOCUMENT_ROOT}/vx-index.php -f
+    RewriteRule ^(privacy|terms|@tools@)/?$ vx-$1.php [END]
     RewriteRule ^(privacy|terms)/?$ $1.html [END]
     RewriteRule ^(@tools@)/?$ $1.html [END]
 </IfModule>
@@ -24,7 +34,7 @@ AddType application/wasm .wasm
 <IfModule mod_headers.c>
     Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; object-src 'none'; worker-src 'self'; connect-src 'self' https://cloudflareinsights.com; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
     # Tool pages, and the workers they start, can only contact this site.
-    <FilesMatch "^(?!index\.html$).*\.html$">
+    <FilesMatch "^(?:(?!index\.html$).*\.html|vx-(?!index\.php$)[a-z0-9-]+\.php)$">
         Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; object-src 'none'; worker-src 'self'; connect-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
     </FilesMatch>
     <FilesMatch "\.js$">
@@ -35,13 +45,13 @@ AddType application/wasm .wasm
         Header always set Content-Security-Policy "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'"
     </FilesMatch>
     # Links to saved documents read their text from bherila.net.
-    <FilesMatch "^(@shared@)\.html$">
+    <FilesMatch "^(?:(@shared@)\.html|vx-(@shared@)\.php)$">
         Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; object-src 'none'; worker-src 'self'; connect-src 'self' https://bherila.net/tools/shared/; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
     </FilesMatch>
     # The PDF page cannot reach any other site. Its workers inherit this policy.
-    <Files "pdf.html">
+    <FilesMatch "^(?:pdf\.html|vx-pdf\.php)$">
         Header always set Content-Security-Policy "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
-    </Files>
+    </FilesMatch>
     Header always set X-Content-Type-Options "nosniff"
     Header always set Referrer-Policy "no-referrer"
     Header always set X-Robots-Tag "noindex, nofollow" "expr=%{THE_REQUEST} =~ m#/(@shared@)/s/#"

@@ -1,6 +1,6 @@
 # vxcv
 
-Browser tools and app picker for [vxcv.com](https://vxcv.com). Deployment fills a static HTML template. All directory links work with JavaScript disabled. Each tool loads its own bundle. The tokenizer, the regex search and PDF processing run in workers, and Markdown loads Mermaid only for diagrams.
+Browser tools and app picker for [vxcv.com](https://vxcv.com). Laravel and Blade serve the same Vite HTML that the browser saves for offline use. [Server setup and private usage reports](server/README.md) cover MariaDB, consent and counting limits. All directory links work with JavaScript disabled. Each tool loads its own bundle. The tokenizer, the regex search and PDF processing run in workers, and Markdown loads Mermaid only for diagrams.
 
 ```
 public/
@@ -147,7 +147,7 @@ Inputs stay in the current tab unless the visitor chooses to share a Markdown or
 
 ## Deploy
 
-Every push to `main` runs `.github/workflows/deploy.yml`. It copies `dist/` to the web host's document root with rsync over SSH, then checks the live page. The workflow reads these secrets from the `prod` environment:
+Every push to `main` runs `.github/workflows/deploy.yml`. It tests and stages a private Laravel release, runs database migrations, copies public assets and entry points to the document root with rsync over SSH, then checks the live pages. See [deployment and recovery](server/README.md#deployment) before configuring a new host. The workflow reads these secrets from the `prod` environment:
 
 | Secret | Value |
 |---|---|

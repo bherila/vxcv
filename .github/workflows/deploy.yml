@@ -15,6 +15,29 @@ permissions:
   contents: read
 
 jobs:
+  server:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: '8.5'
+          extensions: pdo_sqlite, pdo_mysql, mbstring, xml
+          coverage: none
+          tools: composer
+      - run: composer install --working-dir=server --no-interaction --prefer-dist --no-progress
+      - run: php server/vendor/bin/phpunit -c server/phpunit.xml
+      - run: php -l scripts/provision.php && bash -n scripts/activate-site.sh
+      - name: Package production code separately from the public site
+        run: |
+          composer install --working-dir=server --no-interaction --prefer-dist --no-progress --no-dev --optimize-autoloader
+          rm -f server/bootstrap/cache/*.php server/storage/framework/views/*.php
+          tar -C server -czf laravel.tar.gz app artisan bootstrap config database public resources routes storage vendor composer.json composer.lock .env.example
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: server
+          path: laravel.tar.gz
+
   check:
     runs-on: ubuntu-24.04-arm
     steps:
@@ -30,6 +53,7 @@ jobs:
       - run: pnpm run check
       - run: pnpm test
       - run: pnpm run build
+      - run: node scripts/online.mjs
       - name: Report offline bundle sizes
         run: node scripts/size.mjs
       - run: pnpm exec playwright-core install --with-deps --only-shell chromium firefox webkit
@@ -54,7 +78,7 @@ jobs:
 
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: check
+    needs: [check, server]
     runs-on: ubuntu-24.04-arm
     environment: prod
     timeout-minutes: 10
@@ -70,6 +94,9 @@ jobs:
         with:
           name: static-site
           path: dist/
+      - uses: actions/download-artifact@v8
+        with:
+          name: server
       - name: Render the public app picker
         env:
           PUBLIC_APPS_JSON: ${{ secrets.PUBLIC_APPS_JSON }}
@@ -87,6 +114,19 @@ jobs:
           printf '%s\n' "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
           chmod 644 ~/.ssh/known_hosts
 
+      - name: Prepare the private Laravel release and database
+        env:
+          REMOTE: ${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}
+        run: |
+          release="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          target="vxcv-site/releases/$release"
+          ssh -o StrictHostKeyChecking=yes "$REMOTE" "umask 077; mkdir -p '$target/dist' && tar -xzf - -C '$target'" < laravel.tar.gz
+          rsync -r -e "ssh -o StrictHostKeyChecking=yes" dist/*.html dist/tool-slugs.json "$REMOTE:$target/dist/"
+          rsync -r -e "ssh -o StrictHostKeyChecking=yes" scripts/provision.php "$REMOTE:$target/"
+          # Make new fingerprinted assets available before switching the HTML.
+          rsync -r --chmod=D755,F644 -e "ssh -o StrictHostKeyChecking=yes" dist/assets/ "$REMOTE:public_html/assets/"
+          ssh -o StrictHostKeyChecking=yes "$REMOTE" "bash -s -- '$release'" < scripts/activate-site.sh
+
       # The docroot holds files the host manages (ACME challenges, the PHP error log);
       # --delete must leave those alone. The protect rule also shields every top-level
       # directory on the host from --delete (sibling or subdomain docroots, .well-known),
@@ -94,7 +134,7 @@ jobs:
       # top-level directory removed from dist/ is not pruned from the host.
       - name: Deploy with rsync
         run: |
-          rsync -rlptv --delete --chmod=D755,F644 \
+          rsync -rlptv --delay-updates --delete-delay --chmod=D755,F644 \
             --filter='protect /*/' \
             --exclude='.well-known' \
             --exclude='error_log' \
@@ -103,6 +143,7 @@ jobs:
             "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}:public_html/"
 
       - name: Verify production response
+        id: verify
         run: |
           curl --fail --silent --show-error --location \
             --retry 10 --retry-delay 5 --retry-connrefused \
@@ -126,18 +167,10 @@ jobs:
           for page in privacy terms; do
             curl -fsS --max-time 20 --retry 3 "https://vxcv.com/$page" | grep -F "data-page=\"$page\"" >/dev/null
           done
-
-      - name: Check availability of the PHP runtime for the site upgrade
+          curl -fsS --max-time 20 -D "$RUNNER_TEMP/headers" https://vxcv.com/privacy -o /dev/null
+          grep -iq '^x-vxcv-page: online' "$RUNNER_TEMP/headers"
+      - name: Return to static HTML if runtime verification fails
+        if: failure() && steps.verify.outcome == 'failure'
         run: |
-          ssh -o StrictHostKeyChecking=yes -o ConnectTimeout=15 "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" 'bash -s' <<'SH'
-          if test -x /opt/cpanel/ea-php85/root/usr/bin/php && /opt/cpanel/ea-php85/root/usr/bin/php -r 'exit(extension_loaded("pdo_mysql") ? 0 : 1);'; then
-            echo "PHP runtime ready"
-          else
-            echo "PHP runtime requires setup"
-          fi
-          if command -v uapi >/dev/null || test -x /usr/local/cpanel/bin/uapi; then
-            echo "Account API available"
-          else
-            echo "Database needs control panel setup"
-          fi
-          SH
+          ssh -o StrictHostKeyChecking=yes "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" 'mv public_html/vx-index.php vxcv-site/disabled-index.php'
+          curl -fsS https://vxcv.com/pdf | grep -F 'data-tool="pdf"' >/dev/null

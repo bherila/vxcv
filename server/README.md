@@ -6,6 +6,10 @@ Route GET and HEAD requests for `/`, `/index.html`, `/privacy`, `/terms` and the
 
 ## Deployment
 
+The cPanel deployment stages each build in `~/vxcv-site/releases/<run>-<attempt>`. A symlink at `~/vxcv-site/current` selects the active release. Only the small `vx-*.php` entry points and static files belong in `public_html`. The workflow checks the live routes and the online response header. If verification fails, it moves `public_html/vx-index.php` to `~/vxcv-site/disabled-index.php` to restore static routing. A successful redeploy re-enables online pages.
+
+On first install the workflow looks for a private `~/vxcv-site/.env`. If absent, the host-side setup uses the account's cPanel API to create a dedicated database and user with the suffix `_vxstats`. It generates credentials on the host. If the API is unavailable, create the database and user in cPanel, grant SELECT, INSERT, UPDATE, DELETE, CREATE, INDEX and ALTER on that database, populate the file with mode 600, and rerun the deployment. Keep all credentials out of Git and workflow logs. The workflow attempts to install an hourly pruning job. If the host disables crontab, use the cPanel cron interface instead.
+
 Keep the whole application outside the public document root. A front controller may require the PHP entry point by absolute path. Install production dependencies with `composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader` from this directory. Populate a private `.env` from `.env.example`, including a stable random `APP_KEY` generated with `php artisan key:generate`. The PHP user needs write access to `bootstrap/cache`, `storage/framework/views` and `storage/logs`. Run `php artisan migrate --force` before switching traffic. Keep the environment file and database outside the release directory between deployments.
 
 Run `php artisan usage:prune` from this directory daily just after midnight UTC. It removes completed days’ estimator registers and deletes totals older than a year. New rows also trigger cleanup as a fallback.

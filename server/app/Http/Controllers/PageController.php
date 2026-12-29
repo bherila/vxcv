@@ -27,7 +27,9 @@ final class PageController
         $response->headers->set('Cache-Control', 'no-store, private');
         $response->headers->set('X-VXCV-Page', 'online');
 
-        if ($tool && $this->isNavigation($request)) {
+        $usage = config('tools.usage');
+        $response->headers->set('X-VXCV-Usage', $usage ? 'enabled' : 'disabled');
+        if ($usage && $tool && $this->isNavigation($request)) {
             $day = now('UTC')->toDateString();
             $browser = $this->consentId($request);
             // No request object (or its headers) needs to enter the counter.

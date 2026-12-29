@@ -3,6 +3,15 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { render } from './render.mjs';
 import { tools } from './tools.mjs';
 
+export function withoutCounts(html) {
+  html = html.replace(/<h2 id="usage">[\s\S]*?(?=<h2>Site delivery)/,
+    '<h2 id="usage">Tool usage</h2>\n<p id="usage-disabled">Tool usage counting is off. No usage cookie is set.</p>\n');
+  if (!html.includes('id="usage-disabled"') || html.includes('id="count-browsers"')) {
+    throw new Error('Privacy page does not match the usage setting.');
+  }
+  return html;
+}
+
 // Both CI and deploy run this pass. Only deploy has the public app settings.
 export function publish(list, switcher, site = 'vxcv.com') {
   writeFileSync('dist/index.html', render(list, switcher, site));
@@ -10,7 +19,11 @@ export function publish(list, switcher, site = 'vxcv.com') {
   const pages = { '/': 'index.html' };
   for (const {slug} of [...tools, {slug: 'privacy'}, {slug: 'terms'}]) {
     const path = 'dist/' + slug + '.html';
-    writeFileSync(path, render(list, switcher, site, readFileSync(path, 'utf8')));
+    let html = readFileSync(path, 'utf8');
+    if (slug === 'privacy' && process.env.VXCV_USAGE === 'disabled') {
+      html = withoutCounts(html);
+    }
+    writeFileSync(path, render(list, switcher, site, html));
     pages['/' + slug] = slug + '.html';
   }
 

@@ -61,6 +61,15 @@ class UsageTest extends TestCase
         $this->assertNull($usage->registers);
     }
 
+    public function test_pages_work_before_database_setup_without_touching_counters(): void
+    {
+        config(['tools.usage' => false]);
+        $this->withUnencryptedCookie('__Host-vxcv-count', self::ID);
+        $this->get('/pdf', self::NAV)->assertOk()->assertHeader('X-VXCV-Usage', 'disabled')
+            ->assertHeaderMissing('Set-Cookie')->assertSee('pdf');
+        $this->assertSame(0, ToolUsage::count());
+    }
+
     public function test_signal_or_invalid_consent_counts_opens_only(): void
     {
         $this->withUnencryptedCookie('__Host-vxcv-count', self::ID);

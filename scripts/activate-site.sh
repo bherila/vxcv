@@ -12,15 +12,30 @@ test -s dist/tool-slugs.json
 test -s dist/index.html
 test -s vendor/autoload.php
 mkdir -p bootstrap/cache storage/logs storage/framework/{cache,sessions,views}
-if ! test -s "$root/.env"; then
-  "$php" provision.php "$root"
-fi
-ln -sf "$root/.env" .env
+mode="$2"
+case "$mode" in
+  enabled)
+    test -s "$root/.env"
+    grep -q 'id="count-browsers"' dist/privacy.html
+    ln -s "$root/.env" .env
+    ;;
+  disabled)
+    # A fresh host can serve pages before the dedicated database exists.
+    # Never downgrade an existing installation on a missing private file.
+    test ! -e "$root/.env"
+    test ! -L "$root/current/.env"
+    grep -q 'id="usage-disabled"' dist/privacy.html
+    "$php" -r 'echo "APP_ENV=production\nAPP_DEBUG=false\nAPP_URL=https://vxcv.com\nCACHE_STORE=array\nSESSION_DRIVER=array\nUSAGE_ENABLED=false\nAPP_KEY=base64:", base64_encode(random_bytes(32)), "\n";' >.env
+    ;;
+  *) exit 1 ;;
+esac
 # Keep connection details out of logs, including in the event of an exception.
 prepare_release() {
-  "$php" artisan migrate --force --no-interaction &&
-  "$php" artisan usage:prune &&
-  "$php" artisan usage:daily >/dev/null &&
+  if [[ "$mode" == enabled ]]; then
+    "$php" artisan migrate --force --no-interaction || return 1
+    "$php" artisan usage:prune || return 1
+    "$php" artisan usage:daily >/dev/null || return 1
+  fi
   "$php" artisan view:cache
 }
 if ! prepare_release >"$root/migration.log" 2>&1; then
@@ -28,7 +43,7 @@ if ! prepare_release >"$root/migration.log" 2>&1; then
   exit 1
 fi
 # A day with no visits still needs to discard the previous day's sketches.
-if command -v crontab >/dev/null; then
+if [[ "$mode" == enabled ]] && command -v crontab >/dev/null; then
   job='15 * * * * cd "$HOME/vxcv-site/current" && /opt/cpanel/ea-php85/root/usr/bin/php artisan usage:prune >/dev/null 2>&1 # JOB:vxcv-usage-prune'
   trap 'rm -f cron.previous cron.error' EXIT
   if crontab -l >cron.previous 2>cron.error || grep -qi 'no crontab' cron.error; then

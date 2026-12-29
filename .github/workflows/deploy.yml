@@ -98,6 +98,26 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: server
+      - name: Configure SSH
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Select the usage policy for this release
+        env:
+          REMOTE: ${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}
+        run: |
+          mode=$(ssh -o StrictHostKeyChecking=yes "$REMOTE" 'if test -s vxcv-site/.env; then echo enabled; else echo disabled; fi')
+          case "$mode" in
+            enabled) echo "Private database configuration present" ;;
+            disabled) echo "::warning::Serving pages without counts until the dedicated database is configured." ;;
+            *) exit 1 ;;
+          esac
+          echo "VXCV_USAGE=$mode" >> "$GITHUB_ENV"
+
       - name: Render the public app picker
         env:
           PUBLIC_APPS_JSON: ${{ secrets.PUBLIC_APPS_JSON }}
@@ -106,14 +126,6 @@ jobs:
           test -f dist/.htaccess
           node scripts/publish.mjs
           grep -q 'Sign in to switch apps' dist/index.html
-
-      - name: Configure SSH
-        run: |
-          install -m 700 -d ~/.ssh
-          printf '%s\n' "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          printf '%s\n' "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
-          chmod 644 ~/.ssh/known_hosts
 
       - name: Prepare the private Laravel release and database
         env:
@@ -126,7 +138,7 @@ jobs:
           rsync -r -e "ssh -o StrictHostKeyChecking=yes" scripts/provision.php "$REMOTE:$target/"
           # Make new fingerprinted assets available before switching the HTML.
           rsync -rt --chmod=D755,F644 -e "ssh -o StrictHostKeyChecking=yes" dist/assets/ "$REMOTE:public_html/assets/"
-          ssh -o StrictHostKeyChecking=yes "$REMOTE" "bash -s -- '$release'" < scripts/activate-site.sh
+          ssh -o StrictHostKeyChecking=yes "$REMOTE" "bash -s -- '$release' '$VXCV_USAGE'" < scripts/activate-site.sh
 
       # The docroot holds files the host manages (ACME challenges, the PHP error log);
       # --delete must leave those alone. The protect rule also shields every top-level
@@ -168,8 +180,14 @@ jobs:
           for page in privacy terms; do
             curl -fsS --max-time 20 --retry 3 "https://vxcv.com/$page" | grep -F "data-page=\"$page\"" >/dev/null
           done
-          curl -fsS --max-time 20 -D "$RUNNER_TEMP/headers" https://vxcv.com/privacy -o /dev/null
+          curl -fsS --max-time 20 -D "$RUNNER_TEMP/headers" https://vxcv.com/privacy -o "$RUNNER_TEMP/privacy"
           grep -iq '^x-vxcv-page: online' "$RUNNER_TEMP/headers"
+          grep -iq "^x-vxcv-usage: $VXCV_USAGE" "$RUNNER_TEMP/headers"
+          if [[ "$VXCV_USAGE" == enabled ]]; then
+            grep -q 'id="count-browsers"' "$RUNNER_TEMP/privacy"
+          else
+            grep -q 'id="usage-disabled"' "$RUNNER_TEMP/privacy"
+          fi
       - name: Return to static HTML if runtime verification fails
         if: failure() && steps.verify.outcome == 'failure'
         run: |

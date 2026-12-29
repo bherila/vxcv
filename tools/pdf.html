@@ -17,7 +17,7 @@
 </form>
 <div id="bar" class="actions" hidden>
   <button type="button" id="show-compress" aria-pressed="true">Compress</button>
-  <button type="button" id="show-pages" aria-pressed="false">Pages</button>
+  <button type="button" id="show-pages" aria-pressed="false">Pages &amp; extract</button>
   <span id="name"></span>
   <label id="keep-lock" hidden><input type="checkbox" id="keep-password" checked> Keep the password</label>
   <button type="button" id="clear">Clear session</button>
@@ -42,14 +42,14 @@
   </section>
   <section class="stack" aria-label="Preview">
     <div id="view">
-      <canvas id="canvas" tabindex="0" role="img"></canvas>
+      <canvas id="canvas" aria-label="Page preview" tabindex="0" role="img"></canvas>
       <span id="before-label">Original</span>
       <span id="after-label"></span>
     </div>
     <label id="compare">Compare <input type="range" id="split" min="0" max="100" value="50"></label>
     <div class="actions">
       <button type="button" id="previous" aria-label="Previous page">←</button>
-      <span id="position"></span>
+      <span id="position" role="status"></span>
       <button type="button" id="next" aria-label="Next page">→</button>
       <span class="actions end" role="group" aria-label="Zoom">
         <button type="button" data-zoom="0" aria-pressed="false">Whole page</button>
@@ -71,6 +71,31 @@
     <label>Select pages <input type="text" id="range" placeholder="1, 4-6" autocomplete="off"></label>
     <output id="selection"></output>
   </div>
+  <section class="panel stack" aria-label="Extract from PDF">
+    <div class="actions">
+      <label>Extract
+        <select id="extract-format" aria-describedby="extract-note">
+          <option value="text">Text</option>
+          <option value="images">Embedded images (PNG)</option>
+          <option value="pages">Whole pages (PNG)</option>
+        </select>
+      </label>
+      <button type="button" id="start-extract" aria-describedby="extract-note">Extract from all pages</button>
+      <button type="button" id="stop-extract" hidden>Cancel</button>
+    </div>
+    <p class="notice" id="extract-note">Select pages above or use the thumbnails below. Extracted files have no password. Text and embedded images can include hidden or cropped content.</p>
+    <output id="extract-status"></output>
+    <div id="extracted-text" class="stack" hidden>
+      <textarea id="extract-preview" aria-label="Extracted text" rows="6" readonly></textarea>
+      <div class="actions">
+        <button type="button" id="copy-text">Copy text</button>
+        <button type="button" id="save-text">Download TXT</button>
+      </div>
+    </div>
+    <div id="extracted-images" class="actions" hidden>
+      <button type="button" id="save-images">Download PNG</button>
+    </div>
+  </section>
   <ol id="cards"></ol>
   <div class="actions">
     <button type="button" id="add">Add files…</button>

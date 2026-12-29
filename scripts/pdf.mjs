@@ -130,6 +130,16 @@ export async function checkOfflinePdf(page) {
   const small = readFileSync(await download.path());
   assert.ok(small.length < scan.length);
   assert.deepEqual(await read(small), await read(scan));
+  await page.click('#show-pages');
+  await page.click('#start-extract');
+  await page.locator('#extract-preview').waitFor();
+  assert.equal(await page.inputValue('#extract-preview'), 'Hidden text 1');
+  await page.selectOption('#extract-format', 'images');
+  await page.click('#start-extract');
+  const [picture] = await Promise.all([page.waitForEvent('download'), page.click('#save-images')]);
+  const png = readFileSync(await picture.path());
+  assert.equal(picture.suggestedFilename(), 'sample-page-1-image-1.png');
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1275, 1650]);
   await page.click('#clear');
 }
 
@@ -237,6 +247,7 @@ export async function checkPdf(page, requests) {
   await page.press('#password', 'Enter');
   await page.locator('#show-pages').waitFor();
   await page.click('#show-pages');
+  assert.ok(await page.isDisabled('#start-extract'));
   const [, kept] = await save('#combine');
   await assert.rejects(read(kept));
   assert.equal((await read(kept, 'open-me'))[1].text, 'Secret 2');
@@ -264,6 +275,8 @@ export async function checkPdf(page, requests) {
   assert.ok(flags.has(PermissionFlag.PRINT));
   for (const key of ['COPY', 'MODIFY_ANNOTATIONS', 'PRINT_HIGH_QUALITY']) assert.ok(!flags.has(PermissionFlag[key]), key);
   await restricted.loadingTask.destroy();
+  assert.ok(await page.isDisabled('#start-extract'));
+  assert.match(await page.innerText('#extract-status'), /allow copying/);
   await page.click('#clear');
 
   // Combine, reorder with the keyboard, rotate, remove, undo and export.
@@ -279,6 +292,7 @@ export async function checkPdf(page, requests) {
   await page.press('#range', 'Enter');
   assert.ok(await page.isDisabled('#remove'));
   assert.ok(await page.isDisabled('#extract'));
+  assert.ok(await page.isDisabled('#start-extract'));
   await page.fill('#range', '1, 4');
   await page.press('#range', 'Enter');
   await page.click('#remove');
@@ -287,6 +301,7 @@ export async function checkPdf(page, requests) {
   await page.fill('#range', '1');
   await page.press('#range', 'Enter');
   await page.click('#remove');
+  await page.locator('#cards').scrollIntoViewIfNeeded();
   await page.waitForFunction(() => [...document.querySelectorAll('#cards canvas')].every(canvas => canvas.width > 1));
   const [combinedName, combined] = await save('#combine');
   assert.equal(combinedName, 'one-combined.pdf');
@@ -294,6 +309,18 @@ export async function checkPdf(page, requests) {
   await page.fill('#range', '2-3');
   await page.press('#range', 'Enter');
   assert.deepEqual((await read((await save('#extract'))[1])).map(item => item.text), ['Two 2', 'One 3']);
+  // Both extraction formats honor selected pages, edits and rotations.
+  await page.click('#start-extract');
+  assert.equal((await save('#save-text'))[1].toString(), 'Two 2\n\nOne 3');
+  await page.selectOption('#extract-format', 'pages');
+  assert.equal(await page.inputValue('#extract-preview'), '');
+  await page.click('#start-extract');
+  const exported = unzipSync((await save('#save-images'))[1]);
+  assert.deepEqual(Object.keys(exported), ['page-2.png', 'page-3.png']);
+  const dimensions = bytes => [Buffer.from(bytes).readUInt32BE(16), Buffer.from(bytes).readUInt32BE(20)];
+  assert.deepEqual(dimensions(exported['page-2.png']), [1000, 800]);
+  assert.deepEqual(dimensions(exported['page-3.png']), [800, 1000]);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.fill('#every', '2');
   const [zipName, zip] = await save('#divide');
   assert.equal(zipName, 'one-split.zip');

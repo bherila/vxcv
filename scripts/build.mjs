@@ -50,9 +50,9 @@ for (const {slug, name, description, shares} of [...tools, ...policies]) {
   <link rel="apple-touch-icon" href="/icon-192.png">
   <link rel="icon" href="/favicon.svg">
   <script src="/theme.js"></script>
-  <link rel="stylesheet" href="/styles.css?v=7">
+  <link rel="stylesheet" href="/styles.css?v=8">
   ${[...styles].map(file => '<link rel="stylesheet" href="/' + file + '">').join('\n  ')}
-  <script src="/app.js?v=7" defer></script>
+  <script src="/app.js?v=8" defer></script>
   ${entry ? '<script type="module" src="/' + entry.file + '"></script>' : ''}
 </head>
 ${shell}<main id="main" tabindex="-1" class="workspace stack${entry ? '' : ' policy'}" data-${entry ? 'tool' : 'page'}="${slug}">

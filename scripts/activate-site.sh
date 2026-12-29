@@ -17,13 +17,16 @@ if ! test -s "$root/.env"; then
 fi
 ln -sf "$root/.env" .env
 # Keep connection details out of logs, including in the event of an exception.
-if ! "$php" artisan migrate --force --no-interaction >"$root/migration.log" 2>&1; then
-  echo 'Site database migration failed. Check the private migration.log on the host.' >&2
+prepare_release() {
+  "$php" artisan migrate --force --no-interaction &&
+  "$php" artisan usage:prune &&
+  "$php" artisan usage:daily >/dev/null &&
+  "$php" artisan view:cache
+}
+if ! prepare_release >"$root/migration.log" 2>&1; then
+  echo 'Site preparation failed. Check the private migration.log on the host.' >&2
   exit 1
 fi
-"$php" artisan usage:prune
-"$php" artisan usage:daily >/dev/null
-"$php" artisan view:cache
 # A day with no visits still needs to discard the previous day's sketches.
 if command -v crontab >/dev/null; then
   job='15 * * * * cd "$HOME/vxcv-site/current" && /opt/cpanel/ea-php85/root/usr/bin/php artisan usage:prune >/dev/null 2>&1 # JOB:vxcv-usage-prune'

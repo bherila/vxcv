@@ -124,7 +124,7 @@ jobs:
           rsync -r -e "ssh -o StrictHostKeyChecking=yes" dist/*.html dist/tool-slugs.json "$REMOTE:$target/dist/"
           rsync -r -e "ssh -o StrictHostKeyChecking=yes" scripts/provision.php "$REMOTE:$target/"
           # Make new fingerprinted assets available before switching the HTML.
-          rsync -r --chmod=D755,F644 -e "ssh -o StrictHostKeyChecking=yes" dist/assets/ "$REMOTE:public_html/assets/"
+          rsync -rt --chmod=D755,F644 -e "ssh -o StrictHostKeyChecking=yes" dist/assets/ "$REMOTE:public_html/assets/"
           ssh -o StrictHostKeyChecking=yes "$REMOTE" "bash -s -- '$release'" < scripts/activate-site.sh
 
       # The docroot holds files the host manages (ACME challenges, the PHP error log);

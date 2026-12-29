@@ -1,0 +1,51 @@
+<div class="actions">
+  <button type="button" id="camera" class="primary">Take photo</button>
+  <button type="button" id="choose">Choose images…</button>
+  <button type="button" id="clear" hidden>Clear session</button>
+  <input type="file" accept="image/*" capture="environment" id="capture" aria-label="Take a document photo" hidden>
+  <input type="file" accept="image/*" multiple id="files" aria-label="Choose document photos" hidden>
+</div>
+<p class="notice" id="hint">Photograph one page at a time on a dark surface with all four corners visible. You can also drop photos here. On a computer, Take photo may open your file picker.</p>
+<output id="feedback"></output>
+<section class="stack" id="editor" aria-labelledby="current" hidden>
+  <div class="actions">
+    <h2 id="current" tabindex="-1">Adjust page</h2>
+    <button id="auto" type="button">Detect edges</button>
+    <button id="full" type="button">Full image</button>
+  </div>
+  <p class="notice" id="help">Drag each numbered corner or select one and tap its new position. Use arrow keys for fine adjustments and Shift for larger steps.</p>
+  <div class="pair">
+    <div id="stage">
+      <canvas id="photo" role="img" aria-label="Original photo with four adjustable corners"></canvas>
+      <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon id="outline"></polygon></svg>
+      <div id="corners" role="group" aria-label="Page corners"></div>
+    </div>
+    <div class="stack">
+      <canvas id="proof" role="img" aria-label="Straightened page preview"></canvas>
+      <div class="actions">
+        <label>Look <select id="mode">
+          <option value="color">Color</option>
+          <option value="gray">Grayscale</option>
+          <option value="contrast">High contrast</option>
+        </select></label>
+        <button type="button" id="rotate">Rotate 90°</button>
+      </div>
+      <div class="actions">
+        <button type="button" id="keep" class="primary">Add page</button>
+        <button type="button" id="skip">Discard photo</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="stack" id="saved" aria-labelledby="count" hidden>
+  <div class="actions">
+    <h2 id="count" tabindex="-1"></h2>
+    <button id="undo" type="button">Remove last page</button>
+  </div>
+  <ol id="pages" aria-label="Saved pages in PDF order"></ol>
+  <div class="actions" id="export">
+    <button id="download" class="primary" type="button">Download PDF</button>
+  </div>
+  <p class="notice">Only added pages go into the PDF. Open it in PDF to reorder or split pages.</p>
+</section>
+<p class="notice">Up to 30 photos at 25 MB each. Scans become JPEG images up to 2,400 px on the longest side. Review the edges and small print before saving. The PDF contains images without a text layer.</p>

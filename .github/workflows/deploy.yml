@@ -33,12 +33,18 @@ jobs:
       - name: Report offline bundle sizes
         run: node scripts/size.mjs
       - run: pnpm exec playwright-core install --with-deps --only-shell chromium firefox webkit
-      - name: Check accessibility in Chromium
-        run: node scripts/accessibility.mjs
-      - name: Check mobile layout, offline use and transfers in Firefox and WebKit
-        run: node scripts/compatibility.mjs
-      - run: node scripts/browser.mjs
-      - run: node scripts/offline.test-browser.mjs
+      - name: Check browsers, mobile layouts, accessibility and offline transfers
+        run: |
+          # All four checks read the same immutable build and own their browser contexts.
+          node scripts/accessibility.mjs & accessibility=$!
+          node scripts/compatibility.mjs & compatibility=$!
+          node scripts/offline.test-browser.mjs & offline=$!
+          node scripts/browser.mjs & tools=$!
+          failed=0
+          for job in "$accessibility" "$compatibility" "$offline" "$tools"; do
+            wait "$job" || failed=1
+          done
+          exit "$failed"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: static-site

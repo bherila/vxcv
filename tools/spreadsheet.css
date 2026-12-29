@@ -1,0 +1,19 @@
+[data-tool=spreadsheet] h2 { margin: 0; font-size: 1.15rem; }
+[data-tool=spreadsheet] p { margin: 0; }
+[data-tool=spreadsheet] #feedback:empty { margin-top: -16px; }
+[data-tool=spreadsheet] #welcome { padding: 30px 20px; text-align: center; border-style: dashed; }
+[data-tool=spreadsheet] #sheets { min-width: 0; margin: 0; border: 1px solid var(--tile-border); border-radius: 12px; padding: 12px; }
+[data-tool=spreadsheet] #choices { max-height: 12rem; overflow: auto; padding: 4px; gap: 6px; }
+[data-tool=spreadsheet] label { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+[data-tool=spreadsheet] :is(input, select) { min-width: 0; max-width: 18rem; }
+[data-tool=spreadsheet] input[type=checkbox] { flex: none; }
+[data-tool=spreadsheet] #grid { overflow: auto; max-height: 56vh; border: 1px solid var(--tile-border); border-radius: 12px; }
+[data-tool=spreadsheet] table { width: 100%; border-spacing: 0; font-variant-numeric: tabular-nums; }
+[data-tool=spreadsheet] :is(th, td) { min-width: 110px; max-width: 28rem; padding: 8px 12px; text-align: left; white-space: pre-wrap; }
+[data-tool=spreadsheet] th { position: sticky; top: 0; background: var(--tile); border-bottom: 1px solid var(--tile-border); }
+[data-tool=spreadsheet] th button { width: 100%; text-align: left; font-weight: 600; }
+[data-tool=spreadsheet] tbody tr:nth-child(odd) { background: var(--bg); }
+[data-tool=spreadsheet] #pages { justify-content: center; }
+[data-tool=spreadsheet] #format { max-width: 100%; }
+[data-tool=spreadsheet] #summary { color: var(--text); font-weight: 600; }
+[data-tool=spreadsheet] #formula { padding: 8px 12px; border-inline-start: 4px solid var(--accent); }

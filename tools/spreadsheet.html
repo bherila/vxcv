@@ -1,0 +1,53 @@
+<div class="actions">
+  <button type="button" id="open" class="primary">Choose files…</button>
+  <input id="files" type="file" multiple accept=".xlsx,.csv,.tsv" aria-label="Select spreadsheets" hidden>
+  <button type="button" id="clear" hidden>Clear session</button>
+</div>
+<div id="welcome" class="panel stack">
+  <h2>Drop XLSX, CSV or TSV files here</h2>
+  <p>Open up to 10 MB at a time. Pick one or more sheets, then filter, sort or remove duplicate rows.</p>
+  <p class="notice">CSV and TSV files must use UTF-8. A session holds up to 250,000 cells and 200 columns per table.</p>
+  <a href="/assets/spreadsheet-licenses.txt">Spreadsheet licenses</a>
+</div>
+<output id="feedback" aria-live="polite"></output>
+<section id="work" class="stack" aria-label="Spreadsheet" hidden>
+  <fieldset id="sheets">
+    <legend>Include sheets</legend>
+    <div class="stack" id="choices"></div>
+  </fieldset>
+  <label><input id="header" type="checkbox" checked> First row contains column names</label>
+  <p id="alignment" class="notice"></p>
+  <p class="notice" id="formula" hidden>This sheet selection contains formulas. Only saved results appear. They may be blank or out of date.</p>
+  <div class="actions">
+    <label>Filter rows <input id="filter-rows" type="search" autocomplete="off" placeholder="Contains…" spellcheck="false"></label>
+    <label>In <select id="column"><option value="">All columns</option></select></label>
+    <label><input type="checkbox" id="unique"> Remove duplicate rows</label>
+    <button type="button" id="reset">Reset filters and sort</button>
+  </div>
+  <output id="summary"></output>
+  <div id="grid" tabindex="0" role="region" aria-label="Results table, scroll for more columns">
+    <table>
+      <caption class="sr-only">Filtered rows. Choose a column heading to sort ascending, descending or in the original order.</caption>
+      <thead><tr id="heading"></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <div id="pages" class="actions">
+    <button type="button" id="previous">Previous</button>
+    <span id="position"></span>
+    <button type="button" id="next">Next</button>
+  </div>
+  <div class="panel stack">
+    <h2>Export all matching rows</h2>
+    <p class="notice">Copies contain one table of text values with column names. They omit formatting, formulas, charts and other workbook features. Hidden rows can appear here. Review the table before sharing.</p>
+    <div class="actions">
+      <label>File type <select id="format">
+        <option value="xlsx">Excel (.xlsx)</option>
+        <option value="csv">CSV</option>
+        <option value="json">JSON records</option>
+      </select></label>
+      <button type="button" id="download" class="primary">Download</button>
+    </div>
+    <p class="notice">Open in… sends CSV. CSV prefixes formula-like values with an apostrophe.</p>
+  </div>
+</section>

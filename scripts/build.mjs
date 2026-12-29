@@ -74,6 +74,10 @@ for (const [dir, file] of [[grotesk, 'space-grotesk-latin-wght-normal'], [mono, 
 }
 licenses('fonts', [grotesk + 'LICENSE', mono + 'LICENSE']);
 licenses('qr', ['node_modules/qr/LICENSE-MIT', 'node_modules/jsqr/LICENSE']);
+licenses('spreadsheet', [
+  'node_modules/read-excel-file/LICENSE', 'node_modules/write-excel-file/LICENSE',
+  'node_modules/read-excel-file/../saxen/LICENSE', 'node_modules/papaparse/LICENSE', 'node_modules/fflate/LICENSE',
+]);
 licenses('image', [
   'node_modules/@jsquash/jpeg/LICENSE', 'node_modules/@jsquash/jpeg/codec/LICENSE.codec.md', 'node_modules/@jsquash/webp/codec/LICENSE.codec.md',
   'node_modules/@jsquash/oxipng/codec/LICENSE.codec.md', 'tools/images/avif-licenses.txt',

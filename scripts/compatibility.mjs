@@ -6,7 +6,12 @@ async function check(browser) {
   const name = browser.name();
   const server = staticServer();
   // A fresh disk-backed profile lets the engines persist a service worker.
-  const context = await browser.launchPersistentContext('', { viewport: { width: 390, height: 844 } });
+  // On Linux ARM, headless WebKit can stop producing animation frames
+  // while Playwright waits for a stable click target. CI supplies Xvfb.
+  const context = await browser.launchPersistentContext('', {
+    viewport: { width: 390, height: 844 },
+    headless: !(name === 'webkit' && process.env.DISPLAY),
+  });
   try {
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     const origin = 'http://127.0.0.1:' + server.address().port;

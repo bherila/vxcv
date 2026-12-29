@@ -6,4 +6,4 @@ const delimiter = () => choice.value === 'tab' ? '\t' : choice.value;
 converter({
   toJson: text => csvToJson(text, delimiter()),
   toCsv: text => jsonToCsv(text, delimiter()),
-}, ['json', 'toon', 'diff', 'tokens', 'text', 'mask']);
+}, ['json', 'toon', 'diff', 'tokens', 'text', 'mask', 'spreadsheet']);

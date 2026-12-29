@@ -149,3 +149,7 @@ Every push to `main` runs `.github/workflows/deploy.yml`. It copies `dist/` to t
 | `SSH_USERNAME` | account user name |
 | `SSH_PRIVATE_KEY` | dedicated deploy key (Ed25519) |
 | `SSH_KNOWN_HOSTS` | pinned host keys (`ssh-keyscan` output) |
+
+## Color presets
+
+The color tool previews the eight UI accents in both modes. Refresh the 11 accent values per mode from a checkout of the UI project by running `node scripts/import-accents.mjs ../ui/css/accents.css`. Review the generated values and run `node --test tests/color.test.mjs`. The samples use the card and text foreground colors of the shared UI. The contrast check uses relative sRGB luminance and unrounded WCAG AA thresholds.

@@ -1,0 +1,23 @@
+[data-tool=color] .actions { gap: .6rem; }
+[data-tool=color] button[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--accent); font-weight: bold; }
+[data-tool=color] button { display: inline-flex; align-items: center; gap: .48rem; min-height: 42px; }
+[data-tool=color] .chip { display: inline-block; width: 1.35rem; height: 1.35rem; border: 1px solid #82828a; border-radius: 50%; }
+#previews { grid-template-columns: repeat(auto-fit,minmax(min(100%,380px),1fr)); }
+#previews figure { margin: 0; min-width: 0; }
+#previews figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; padding: 4px 0 10px; gap: .3rem; font-size: .95rem; }
+#previews .mock { overflow: hidden; border-radius: 12px; border: 1px solid var(--bar-line); background: var(--card); color: var(--ink); }
+.mock .bar { padding: 16px; font-weight: bold; color: var(--title); background: var(--bar); border-bottom: 1px solid var(--bar-line); }
+.mock .columns { display: grid; grid-template-columns: 36% 1fr; min-height: 146px; }
+.mock .rail { border-right: 1px solid var(--side-line); background: var(--side); padding: .6rem; }
+.mock .rail div { padding: 6px; border-radius: 6px; font-size: .88rem; }
+.mock .rail div:first-child { background: var(--selected); }
+.mock .rail b { color: var(--count-fg); background: var(--count); padding: 1px 6px; border-radius: 25px; }
+.mock .body { padding: 1rem; font-size: .94rem; }
+.mock .body strong { display: block; font-size: 1.1rem; color: var(--heading); }
+.mock .body span { display: inline-block; margin: 12px 0; background: var(--tint); color: var(--tint-fg); border-radius: 6px; padding: 5px 10px; }
+[data-tool=color] #picker { width: 52px; height: 44px; padding: 3px; }
+[data-tool=color] :is(input,select,label) { min-width: 0; max-width: 100%; }
+[data-tool=color] summary { cursor: pointer; font-weight: bold; }
+#sample { border-radius: 7px; padding: 8px 16px; font-size: 1.6rem; font-weight: bold; }
+#pixels { max-width:100%; max-height:55vh; cursor:crosshair; }
+#palette:not(:empty) { margin: 12px 0; }

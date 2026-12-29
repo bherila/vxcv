@@ -441,7 +441,7 @@ async function save(copy: boolean) {
   }
 }
 
-openIn(button('download'), ['csv', 'diff', 'text', 'mask'], () =>
+openIn(button('download'), ['csv', 'spreadsheet', 'diff', 'text', 'mask'], () =>
   button('download').disabled ? {} : exported().then(async blob => ({ text: await blob.text() })));
 button('copy').addEventListener('click', () => void save(true));
 button('download').addEventListener('click', () => void save(false));

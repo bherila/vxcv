@@ -28,6 +28,7 @@ jobs:
       - run: composer install --working-dir=server --no-interaction --prefer-dist --no-progress
       - run: php server/vendor/bin/phpunit -c server/phpunit.xml
       - run: php -l scripts/provision.php && bash -n scripts/activate-site.sh
+      - run: bash scripts/provision.test.sh
       - name: Package production code separately from the public site
         run: |
           composer install --working-dir=server --no-interaction --prefer-dist --no-progress --no-dev --optimize-autoloader

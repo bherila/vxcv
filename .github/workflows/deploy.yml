@@ -30,7 +30,13 @@ jobs:
       - run: pnpm run check
       - run: pnpm test
       - run: pnpm run build
-      - run: pnpm exec playwright-core install --only-shell chromium
+      - name: Report offline bundle sizes
+        run: node scripts/size.mjs
+      - run: pnpm exec playwright-core install --with-deps --only-shell chromium firefox webkit
+      - name: Check accessibility in Chromium
+        run: node scripts/accessibility.mjs
+      - name: Check mobile layout, offline use and transfers in Firefox and WebKit
+        run: node scripts/compatibility.mjs
       - run: node scripts/browser.mjs
       - run: node scripts/offline.test-browser.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

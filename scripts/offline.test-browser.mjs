@@ -1,33 +1,15 @@
-import { headers } from './headers.mjs';
+import { staticServer } from './static-site.mjs';
 import { checkTransfer } from './transfer.mjs';
 import { chromium } from 'playwright-core';
-import { existsSync, readFileSync } from 'node:fs';
-import { createServer } from 'node:http';
-import { extname } from 'node:path';
+import { existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { checkOfflinePdf } from './pdf.mjs';
 import { tools } from './tools.mjs';
 
-const types = {
-  '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml',
-  '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.bin': 'application/octet-stream',
-  '.wasm': 'application/wasm',
-};
 const pages = new Set(tools.map(tool => '/' + tool.slug));
 // Hold the first bundle so a reload exercises an in-progress installation.
 const pause = Promise.withResolvers();
-const server = createServer(async (req, res) => {
-  const path = new URL(req.url, 'http://localhost').pathname;
-  if (path.startsWith('/assets/')) await pause.promise;
-  const file = path === '/' ? '/index.html' : pages.has(path) ? path + '.html' : path;
-  try {
-    const data = readFileSync('dist' + file);
-    res.writeHead(200, {'Content-Type': types[extname(file)], ...headers(file)});
-    res.end(data);
-  } catch {
-    res.writeHead(404).end();
-  }
-});
+const server = staticServer(pause.promise);
 const browser = await chromium.launch();
 try {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));

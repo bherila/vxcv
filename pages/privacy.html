@@ -13,6 +13,16 @@
 <h2>What the browser remembers</h2>
 <p>Local storage remembers your theme, pinned shortcuts and up to four recent tool or app identifiers. Clear recent removes the recent list. Save tools offline stores site pages and supporting files in the browser cache. It does not add your documents or shared links to that cache. Clear site data in your browser to remove these preferences and offline files.</p>
 
+<h2 id="usage">Tool usage</h2>
+<p>We count online tool page opens by tool and UTC day to decide which tools to improve. The counter uses the page request itself. It does not store your IP address, browser details, referrer, search terms, files, or text. Offline opens do not reach the counter.</p>
+<p>With your permission, we also estimate how many different browsers open each tool each day. This is off by default. Turning it on creates a random first-party cookie for 30 days. The server uses it to update a statistical estimate specific to that tool and day. It does not save the cookie value or a list of visits. We clear the estimation data after the day ends and keep daily totals for one year.</p>
+<p>Turn this off here to delete the cookie. Previously counted totals stay unchanged. We ignore the identifier when your browser sends Do Not Track or Global Privacy Control. The page-open count still applies.</p>
+<div id="usage-choice" class="stack panel" hidden>
+  <label><input type="checkbox" id="count-browsers" aria-describedby="usage-status" autocomplete="off"> Include this browser in daily estimates</label>
+  <output for="count-browsers" id="usage-status"></output>
+</div>
+<noscript>JavaScript is required to opt in. You can always remove the cookie by clearing site data.</noscript>
+
 <h2>Site delivery</h2>
 <p>Visiting vxcv.com sends ordinary web requests to our hosting and network providers, including Cloudflare. These requests can include an IP address, browser information, time, requested address and response status. A shared link contains a document identifier. Providers may process request logs to deliver the site, monitor reliability and prevent abuse. Their retention periods can vary. The site directory may use Cloudflare performance measurements. We do not sell your tool inputs or use them to target ads.</p>
 

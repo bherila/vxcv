@@ -461,3 +461,39 @@ if (filter) {
     };
   }
 }
+
+// This preference lives only in a host-only cookie. All visitors receive
+// exactly the same HTML, including the offline copy of the privacy page.
+const usageToggle = document.getElementById('count-browsers');
+if (usageToggle) {
+  const note = document.getElementById('usage-status');
+  const prefix = '__Host-vxcv-count=';
+  const blocked = () => navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1';
+  function refreshUsage(change = false) {
+    usageToggle.disabled = true;
+    const enable = usageToggle.checked;
+    usageToggle.checked = false;
+    if (blocked()) {
+      note.textContent = 'Off because of your browser privacy signal. Clear site data to remove any earlier cookie.';
+      return;
+    }
+    try {
+      if (change) {
+        const value = enable ? crypto.randomUUID() : '';
+        document.cookie = prefix + value + '; Path=/; Secure; SameSite=Lax; Max-Age=' + (enable ? 2592000 : 0);
+      }
+      const active = document.cookie.split(';').some(cookie => cookie.trim().startsWith(prefix));
+      usageToggle.checked = active;
+      usageToggle.disabled = false;
+      note.textContent = change && active !== enable ? 'Your browser could not save that choice. Check your cookie settings.' :
+        active ? 'On for this browser. Uncheck to delete the cookie.' : 'Off. No usage cookie is set.';
+    } catch {
+      note.textContent = 'Your browser cannot change this cookie. Use your browser settings to clear site data.';
+    }
+  }
+  usageToggle.addEventListener('change', () => refreshUsage(true));
+  window.addEventListener('pageshow', () => refreshUsage());
+  window.addEventListener('focus', () => refreshUsage());
+  refreshUsage();
+  document.getElementById('usage-choice').hidden = false;
+}

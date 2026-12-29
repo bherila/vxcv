@@ -21,6 +21,7 @@
     "@jsquash/oxipng": "2.3.0",
     "@jsquash/webp": "1.5.0",
     "@noble/hashes": "2.5.1",
+    "@tesseract.js-data/eng": "1.0.0",
     "@toon-format/toon": "4.4.0",
     "date-fns": "4.4.0",
     "diff": "10.0.1",
@@ -35,7 +36,9 @@
     "pdfjs-dist": "6.5.438",
     "qr": "0.7.2",
     "read-excel-file": "9.3.32",
-    "write-excel-file": "4.1.23"
+    "write-excel-file": "4.1.23",
+    "tesseract.js": "7.0.0",
+    "tesseract.js-core": "7.0.0"
   },
   "devDependencies": {
     "@types/papaparse": "5.5.3",

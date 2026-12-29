@@ -1,0 +1,24 @@
+<input type="file" id="files" accept="image/png,image/jpeg,image/webp" aria-label="Choose images" multiple hidden>
+<section id="start" class="stack panel" aria-label="Read text from images">
+  <h2>Drop images here or paste a screenshot</h2>
+  <button type="button" class="primary" id="choose">Choose images…</button>
+  <p class="notice">English print · JPEG, PNG or WebP · Up to 50 images and 100 MB in total</p>
+  <p class="notice">For a scan saved as a PDF, <a href="/pdf">open PDF</a>, choose Pages &amp; extract, then extract whole pages as PNG and open them in OCR.</p>
+</section>
+<div class="actions" id="session" hidden>
+  <span id="batch"></span>
+  <button type="button" id="cancel">Cancel</button>
+  <button type="button" id="clear">Clear session</button>
+</div>
+<progress id="progress" max="1" aria-label="Reading images" hidden></progress>
+<output id="feedback"></output>
+<section class="stack" id="finished" aria-label="Review the result" hidden>
+  <label for="result">Recognized text</label>
+  <p id="review" class="notice">Edit any mistakes before using this text. Check numbers, names and the order of columns especially.</p>
+  <textarea id="result" rows="12" aria-describedby="review" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+  <div class="actions">
+    <button type="button" class="primary" id="copy">Copy text</button>
+    <button type="button" id="download">Download TXT</button>
+  </div>
+</section>
+<p class="notice">The English reader downloads from this site on first use (about 4.5 MB compressed). Save tools offline to include it for later. <a href="/assets/ocr-licenses.txt">Licenses</a></p>

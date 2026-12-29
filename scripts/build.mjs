@@ -1,13 +1,14 @@
 import { copyFileSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { build } from 'vite';
+import { ocrAssets } from '../tools/ocr/build.mjs';
 import { pdfData } from '../tools/pdf/build.mjs';
 import { tools } from './tools.mjs';
 import { publish } from './publish.mjs';
 import { rules } from './render.mjs';
 
 await build({
-  plugins: [pdfData()],
+  plugins: [pdfData(), ocrAssets()],
   worker: { format: 'es' },
   build: {
     manifest: true,
@@ -77,6 +78,10 @@ licenses('qr', ['node_modules/qr/LICENSE-MIT', 'node_modules/jsqr/LICENSE']);
 licenses('spreadsheet', [
   'node_modules/read-excel-file/LICENSE', 'node_modules/write-excel-file/LICENSE',
   'node_modules/read-excel-file/../saxen/LICENSE', 'node_modules/papaparse/LICENSE', 'node_modules/fflate/LICENSE',
+]);
+licenses('ocr', [
+  'node_modules/tesseract.js/LICENSE.md', 'node_modules/tesseract.js/dist/worker.min.js.LICENSE.txt',
+  'node_modules/tesseract.js-core/LICENSE', 'tools/ocr/data-license.txt',
 ]);
 licenses('image', [
   'node_modules/@jsquash/jpeg/LICENSE', 'node_modules/@jsquash/jpeg/codec/LICENSE.codec.md', 'node_modules/@jsquash/webp/codec/LICENSE.codec.md',

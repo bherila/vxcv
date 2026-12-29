@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 async function open(page, name, after) {
   const menu = after ? page.locator(after + ' + .open-in') : page.locator('.open-in');
   await menu.locator('button').first().click();
-  const [tab] = await Promise.all([page.waitForEvent('popup'), menu.locator('span button', { hasText: name }).click()]);
+  const [tab] = await Promise.all([page.waitForEvent('popup'), menu.locator('span button strong', { hasText: name }).click()]);
   tab.setDefaultTimeout(10000);
   await tab.getByText('Received from').waitFor();
   assert.equal(new URL(tab.url()).hash, '');

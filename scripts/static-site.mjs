@@ -9,7 +9,7 @@ export const { pages, assets } = JSON.parse(worker.match(/^const settings = (.+)
 export const fileFor = route => route === '/' ? '/index.html' : pages.includes(route) ? route + '.html' : route.split('?')[0];
 
 const types = {
-  '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2', '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml',
   '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.bin': 'application/octet-stream',
   '.wasm': 'application/wasm',
 };

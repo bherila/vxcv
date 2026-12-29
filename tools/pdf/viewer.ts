@@ -1,4 +1,4 @@
-import { getDocument, PasswordException, PDFWorker, PermissionFlag, VerbosityLevel, type PDFDocumentProxy } from 'pdfjs-dist';
+import { getDocument, PasswordException, PDFWorker, PermissionFlag, VerbosityLevel, type PDFDocumentProxy, type PDFPageProxy } from 'pdfjs-dist';
 import dataUrl from 'virtual:pdf-data';
 import ViewerWorker from './viewer-worker.ts?worker&inline';
 import type { Limits } from './engine/document.ts';
@@ -64,15 +64,30 @@ export async function limits(view: View): Promise<Limits | undefined> {
   };
 }
 
+// A thumbnail and an extraction can share a PDF.js page. Keep its decoded
+// images alive until the last reader has finished with them.
+const readers = new WeakMap<PDFPageProxy, number>();
+export async function withPage<T>(view: View, index: number, run: (page: PDFPageProxy) => Promise<T>) {
+  const page = await view.getPage(index + 1);
+  readers.set(page, (readers.get(page) ?? 0) + 1);
+  try {
+    return await run(page);
+  } finally {
+    const remaining = readers.get(page)! - 1;
+    readers.set(page, remaining);
+    if (!remaining) page.cleanup();
+  }
+}
+
 // Draw a page at most this many pixels large, whatever its paper size.
 export async function draw(view: View, index: number, pixels: number, canvas = document.createElement('canvas'), turn = 0) {
-  const page = await view.getPage(index + 1);
-  const rotation = page.rotate + turn;
-  const natural = page.getViewport({ scale: 1, rotation });
-  const viewport = page.getViewport({ scale: Math.sqrt(pixels / (natural.width * natural.height)), rotation });
-  canvas.width = Math.max(1, Math.round(viewport.width));
-  canvas.height = Math.max(1, Math.round(viewport.height));
-  await page.render({ canvas, viewport }).promise;
-  page.cleanup();
-  return { canvas, width: natural.width, height: natural.height };
+  return withPage(view, index, async page => {
+    const rotation = page.rotate + turn;
+    const natural = page.getViewport({ scale: 1, rotation });
+    const viewport = page.getViewport({ scale: Math.sqrt(pixels / (natural.width * natural.height)), rotation });
+    canvas.width = Math.max(1, Math.round(viewport.width));
+    canvas.height = Math.max(1, Math.round(viewport.height));
+    await page.render({ canvas, viewport }).promise;
+    return { canvas, width: natural.width, height: natural.height };
+  });
 }

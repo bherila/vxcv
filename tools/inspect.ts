@@ -285,6 +285,6 @@ wanted.addEventListener('input', compare);
 for (const sum of sums) copyButton('copy-' + sum.toLowerCase(), byId(sum.toLowerCase()));
 
 const current = () => ({ files: selected ? [selected.file] : [] });
-openIn(byId('to-images').firstElementChild as HTMLElement, ['images'], current);
+openIn(byId('to-images').firstElementChild as HTMLElement, ['images', 'scanner', 'ocr', 'color'], current);
 openIn(byId('to-pdf').firstElementChild as HTMLElement, ['pdf'], current);
 receive(({ files = [], text }) => add(text ? [...files, new File([text], 'Received text.txt')] : files));

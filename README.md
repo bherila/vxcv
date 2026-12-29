@@ -87,6 +87,12 @@ The steps run in a worker, in order, on lines without their line breaks. The tex
 - Keep one column follows CSV quoting for commas, semicolons and tabs. When the quotes do not add up, it reads each line on its own.
 - Find and replace works on one line at a time. Plain replacements are literal. With a regular expression, `$1` inserts a group, and `\n` and `\t` insert a line break and a tab.
 
+## OCR tool
+
+The OCR page reads printed English from images locally. PDF users can choose **Pages & extract**, extract whole pages as PNG and send them to OCR. The text stays editable for proofreading, and Open in… passes the edited result to Text, Mask, Regex or Tokens. Clear session removes it. The recognizer handles one image at a time and scales large images to at most 12 megapixels and 5,000 pixels per side. A batch accepts up to 50 images and 100 MB.
+
+The initial read downloads about 4.5 MB with gzip, including the 2.95 MB English model. The opt-in offline copy includes these assets. Tesseract.js runs in a same-origin worker, loads a portable WebAssembly core from the static build and reads the model from `/assets/eng.traineddata.gz`. Its own IndexedDB cache is disabled. The engine ships with prebuilt browser assets, so pnpm skips its optional fundraising postinstall.
+
 ## PDF tool
 
 Compression recompresses the JPEG and plain RGB or gray images inside a PDF and leaves everything else in place. Pages are never turned into pictures. That includes lossless images stored with PNG or TIFF prediction. Images in other formats stay as they are. The page tools copy pages between files and drop the content of pages that were removed. Files can total 200 MB and 2,000 pages.
@@ -149,3 +155,7 @@ Every push to `main` runs `.github/workflows/deploy.yml`. It copies `dist/` to t
 | `SSH_USERNAME` | account user name |
 | `SSH_PRIVATE_KEY` | dedicated deploy key (Ed25519) |
 | `SSH_KNOWN_HOSTS` | pinned host keys (`ssh-keyscan` output) |
+
+## Color presets
+
+The color tool previews the eight UI accents in both modes. Refresh the 11 accent values per mode from a checkout of the UI project by running `node scripts/import-accents.mjs ../ui/css/accents.css`. Review the generated values and run `node --test tests/color.test.mjs`. The samples use the card and text foreground colors of the shared UI. The contrast check uses relative sRGB luminance and unrounded WCAG AA thresholds.

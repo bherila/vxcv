@@ -30,8 +30,8 @@ AddType application/wasm .wasm
     <FilesMatch "\.js$">
         Header always set Content-Security-Policy "default-src 'none'; script-src 'self'; worker-src 'self'; connect-src 'self'"
     </FilesMatch>
-    # A worker follows the policy sent with its own script. Only this one runs WebAssembly.
-    <FilesMatch "^image-worker-[\w-]+\.js$">
+    # A worker follows the policy sent with its own script. The image and OCR workers run WebAssembly.
+    <FilesMatch "^(image|ocr)-worker-[\w-]+\.js$">
         Header always set Content-Security-Policy "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'"
     </FilesMatch>
     # Links to saved documents read their text from bherila.net.

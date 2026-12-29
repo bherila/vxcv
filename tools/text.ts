@@ -357,7 +357,7 @@ byId('download').addEventListener('click', async () => {
   }
 });
 
-openIn(byId('download'), ['csv', 'mask', 'diff', 'tokens', 'regex'], () =>
+openIn(byId('download'), ['csv', 'spreadsheet', 'mask', 'diff', 'tokens', 'regex'], () =>
   result instanceof Blob && !result.size ? {} : current().then(async blob => ({ text: await blob.text() })));
 
 // ---- Controls ----

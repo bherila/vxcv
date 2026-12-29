@@ -229,7 +229,8 @@ function show() {
     for (const image of images) showCard(image);
   }
   // PDF opens only these two kinds.
-  targets.splice(0, targets.length, ...images.some(image => !['jpg', 'png'].includes(settings(image).format)) ? [] : ['pdf'], 'inspect');
+  targets.splice(0, targets.length, ...images.some(image => !['jpg', 'png'].includes(settings(image).format)) ? [] : ['pdf'],
+    'inspect', 'scanner', ...images.length === 1 ? ['ocr', 'color'] : []);
   if (!open || ready()) {
     for (const done of whenDone) done();
     whenDone = [];

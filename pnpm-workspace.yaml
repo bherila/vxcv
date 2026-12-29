@@ -1,0 +1,3 @@
+# The OCR package postinstall only advertises its funding page.
+allowBuilds:
+  tesseract.js: false

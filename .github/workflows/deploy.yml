@@ -126,3 +126,18 @@ jobs:
           for page in privacy terms; do
             curl -fsS --max-time 20 --retry 3 "https://vxcv.com/$page" | grep -F "data-page=\"$page\"" >/dev/null
           done
+
+      - name: Check availability of the PHP runtime for the site upgrade
+        run: |
+          ssh -o StrictHostKeyChecking=yes -o ConnectTimeout=15 "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" 'bash -s' <<'SH'
+          if test -x /opt/cpanel/ea-php85/root/usr/bin/php && /opt/cpanel/ea-php85/root/usr/bin/php -r 'exit(extension_loaded("pdo_mysql") ? 0 : 1);'; then
+            echo "PHP runtime ready"
+          else
+            echo "PHP runtime requires setup"
+          fi
+          if command -v uapi >/dev/null || test -x /usr/local/cpanel/bin/uapi; then
+            echo "Account API available"
+          else
+            echo "Database needs control panel setup"
+          fi
+          SH

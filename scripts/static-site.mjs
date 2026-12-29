@@ -11,6 +11,7 @@ export const fileFor = route => route === '/' ? '/index.html' : pages.includes(r
 const types = {
   '.woff2': 'font/woff2', '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml',
   '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.bin': 'application/octet-stream',
+  '.gz': 'application/gzip',
   '.wasm': 'application/wasm',
 };
 

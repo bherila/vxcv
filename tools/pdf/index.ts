@@ -2,6 +2,7 @@ import './style.css';
 import { zipSync } from 'fflate';
 import { cards } from './cards.ts';
 import { engine } from './client.ts';
+import { extract, ExtractionError, type Format } from './extract.ts';
 import { comparison } from './compare.ts';
 import type { Limits, Lock, Page, Source } from './engine/document.ts';
 import type { Choice, Compressed, Input, Requests } from './engine/worker.ts';
@@ -248,6 +249,7 @@ function show() {
 
 button('show-compress').addEventListener('click', () => {
   if (!items.length) return say('Add or restore a page first.', true);
+  clearExtraction();
   tab = 'compress';
   say();
   show();
@@ -265,6 +267,8 @@ function openPages() {
 }
 
 function clear() {
+  clearExtraction();
+  format.value = 'text';
   session++;
   runs++;
   opening = running = exporting = false;
@@ -301,6 +305,7 @@ button('clear').addEventListener('click', () => {
 input('keep-password').addEventListener('change', () => {
   changed();
   if (tab === 'compress') again();
+  else updateExtraction();
 });
 
 // Any edit makes the assembled document and its compressed copy out of date.
@@ -576,6 +581,7 @@ const grid = cards(id('cards'), (chosen, extend) => {
 });
 
 function showPages() {
+  updateExtraction();
   const blocked = entries.some(fixed);
   const none = !selected.size || blocked;
   grid.show(items.map(item => {
@@ -682,4 +688,96 @@ button('divide').addEventListener('click', () => void exporter(async turn => {
   }
   save(new Blob([zipSync(files, { level: 0 }) as Uint8Array<ArrayBuffer>], { type: 'application/zip' }), stem() + '-split.zip');
   if (notes.size) say(id('feedback').textContent + ' ' + [...notes].join(' '));
+}));
+
+// ---- Extract ----
+
+const format = id<HTMLSelectElement>('extract-format');
+const preview = id<HTMLTextAreaElement>('extract-preview');
+const extraction = id('extract-status');
+let task: AbortController | undefined;
+let images: File[] = [];
+
+export function extractedImages() {
+  return images.slice();
+}
+
+function clearExtraction() {
+  task?.abort();
+  task = undefined;
+  preview.value = '';
+  images = [];
+  extraction.textContent = '';
+  id('stop-extract').hidden = id('extracted-text').hidden = id('extracted-images').hidden = true;
+}
+
+function updateExtraction() {
+  clearExtraction();
+  const chosen = selected.size ? items.filter(item => selected.has(item.id)) : items;
+  let issue = '';
+  if (input('range').value.trim() && !selected.size) issue = 'Check the page range first.';
+  else if (chosen.some(item => entries[item.source].limits?.copying === false)) issue = 'The author doesn’t allow copying from these pages.';
+  else if (chosen.some(item => entries[item.source].password) && input('keep-password').checked) {
+    issue = 'Extraction cannot keep the password. Only continue if you intend to save an unprotected copy.';
+  }
+  const action = button('start-extract');
+  action.textContent = 'Extract from ' + (selected.size ? 'selected pages' : 'all pages');
+  action.disabled = !chosen.length || !!issue;
+  extraction.textContent = issue;
+}
+
+format.addEventListener('change', updateExtraction);
+button('stop-extract').addEventListener('click', () => {
+  updateExtraction();
+  extraction.textContent = 'Extraction cancelled.';
+  button('start-extract').focus();
+});
+
+button('start-extract').addEventListener('click', () => {
+  updateExtraction();
+  if (button('start-extract').disabled) return;
+  const controller = task = new AbortController();
+  const { signal } = controller;
+  const mode = format.value as Format;
+  const pages = items.flatMap((item, i) => !selected.size || selected.has(item.id) ? [i] : []);
+  button('start-extract').disabled = true;
+  id('stop-extract').hidden = false;
+  extraction.textContent = 'Preparing pages…';
+  void (async () => {
+    try {
+      const { view } = await original();
+      const result = await extract(view, pages, mode, signal, done => {
+        extraction.textContent = 'Reading page ' + done + ' of ' + pages.length + '…';
+      });
+      if (signal.aborted) return;
+      preview.value = result.text;
+      images = result.files;
+      id('extracted-text').hidden = !result.text;
+      id('extracted-images').hidden = !images.length;
+      button('save-images').textContent = images.length > 1 ? 'Download ZIP' : 'Download PNG';
+      extraction.textContent = images.length
+        ? count(images.length, 'image') + ' ready · ' + bytes(images.reduce((sum, image) => sum + image.size, 0))
+        : count(result.text.length, 'character') + ' ready. Check the reading order, especially in columns and tables.';
+    } catch (error) {
+      if (!signal.aborted) extraction.textContent = error instanceof ExtractionError ? error.message : 'Extraction stopped. Try a smaller selection.';
+    } finally {
+      if (!signal.aborted) {
+        task = undefined;
+        button('start-extract').disabled = false;
+        id('stop-extract').hidden = true;
+      }
+    }
+  })();
+});
+
+button('save-text').addEventListener('click', () => save(new Blob([preview.value], { type: 'text/plain;charset=utf-8' }), stem() + '.txt'));
+button('save-images').addEventListener('click', () => void exporter(async turn => {
+  const batch = images;
+  if (batch.length === 1) return save(batch[0], stem() + '-' + batch[0].name);
+  const files: Record<string, Uint8Array> = {};
+  for (const file of batch) {
+    files[file.name] = new Uint8Array(await file.arrayBuffer());
+    if (turn !== session || images !== batch) return;
+  }
+  save(new Blob([zipSync(files, { level: 0 }) as Uint8Array<ArrayBuffer>], { type: 'application/zip' }), stem() + '-' + format.value + '.zip');
 }));

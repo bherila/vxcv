@@ -1,0 +1,33 @@
+<div class="actions">
+  <strong>UI presets</strong>
+  <div id="presets" class="actions" role="group" aria-label="UI presets"></div>
+</div>
+<div id="previews" class="pair"></div>
+<section class="panel stack" aria-label="Edit and compare colors">
+  <div class="actions">
+    <label>Appearance <select id="mode"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+    <label>Color role <select id="role"></select></label>
+    <label>Against <select id="other"></select></label>
+    <button type="button" id="reset">Reset preset</button>
+    <button type="button" id="css">Copy CSS</button>
+  </div>
+  <div id="swatches" class="actions" role="group" aria-label="Edit a color role"></div>
+  <div class="actions">
+    <input type="color" id="picker" aria-label="Pick color">
+    <label>CSS color <input type="text" id="value" size="19" autocomplete="off" spellcheck="false" aria-describedby="color-help"></label>
+    <button type="button" id="apply" class="primary">Apply</button>
+    <div class="actions" id="formats" role="group" aria-label="Copy a color value"></div>
+  </div>
+  <p class="notice" id="color-help">Enter an opaque HEX, RGB or HSL color. Choose any formatted value to copy it.</p>
+  <div class="actions"><span id="sample" aria-hidden="true">Aa</span> <output id="ratio"></output></div>
+  <p class="notice">WCAG AA requires 4.5 to 1 for regular text and 3 to 1 for large text. Changes stay in this tab.</p>
+</section>
+<details id="extract" class="panel">
+  <summary>Pick colors from an image</summary>
+  <p>Choose an image, then pick a swatch or tap a pixel to update the selected role. Use the arrow keys and Enter for keyboard sampling.</p>
+  <div class="actions"><input type="file" id="photo" accept="image/*" aria-label="Choose image"><button id="clear" type="button">Clear image</button></div>
+  <div id="palette" class="actions" role="group" aria-label="Frequent image colors"></div>
+  <canvas id="pixels" hidden tabindex="0" aria-label="Sample image pixels with the arrow keys and Enter"></canvas>
+  <output id="pixel"></output>
+</details>
+<output id="feedback"></output>

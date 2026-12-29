@@ -17,7 +17,7 @@ export function publish(list, switcher, site = 'vxcv.com') {
   // directory, shell, bundle or worker must get a fresh cache.
   const assets = ['/app.js?v=7', '/styles.css?v=7', '/theme.js', '/favicon.svg',
     '/manifest.webmanifest', '/icon-192.png', '/icon-512.png',
-    ...readdirSync('dist/assets').filter(name => /\.(js|css|woff2|bin|wasm)$/.test(name)).sort().map(name => '/assets/' + name)];
+    ...readdirSync('dist/assets').filter(name => name === 'eng.traineddata.gz' || /\.(js|css|woff2|bin|wasm)$/.test(name)).sort().map(name => '/assets/' + name)];
   const worker = readFileSync('scripts/offline.js', 'utf8');
   const version = createHash('sha256').update(worker);
   for (const [route, file] of Object.entries(pages)) version.update(route).update(readFileSync('dist/' + file));

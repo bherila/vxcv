@@ -61,7 +61,7 @@ jobs:
         run: |
           # All four checks read the same immutable build and own their browser contexts.
           node scripts/accessibility.mjs & accessibility=$!
-          node scripts/compatibility.mjs & compatibility=$!
+          xvfb-run -a node scripts/compatibility.mjs & compatibility=$!
           node scripts/offline.test-browser.mjs & offline=$!
           node scripts/browser.mjs & tools=$!
           failed=0

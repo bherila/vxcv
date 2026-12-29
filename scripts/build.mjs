@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { copyFileSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { build } from 'vite';
 import { pdfData } from '../tools/pdf/build.mjs';
@@ -22,16 +22,21 @@ await build({
 const template = readFileSync('public/index.html', 'utf8');
 const shell = template.slice(template.indexOf('<body>'), template.indexOf('<main'));
 const entries = JSON.parse(readFileSync('dist/.vite/manifest.json', 'utf8'));
-for (const {slug, name, description, shares} of tools) {
+const policies = [
+  {slug: 'privacy', name: 'Privacy policy', description: 'How vxcv handles files, text, sharing and site data.'},
+  {slug: 'terms', name: 'Terms of service', description: 'Terms of use, warranties and limits of liability for vxcv.'},
+];
+const links = template.match(/<footer class="policy-links">.*?<\/footer>/)[0];
+for (const {slug, name, description, shares} of [...tools, ...policies]) {
   const entry = entries['tools/' + slug + '.ts'];
-  const content = readFileSync('tools/' + slug + '.html', 'utf8');
+  const content = readFileSync((entry ? 'tools/' : 'pages/') + slug + '.html', 'utf8');
   const sharing = shares ? readFileSync('tools/share.html', 'utf8') : '';
   const styles = new Set();
   function collect(chunk) {
     for (const key of chunk.imports ?? []) collect(entries[key]);
     for (const file of chunk.css ?? []) styles.add(file);
   }
-  collect(entry);
+  if (entry) collect(entry);
   const page = `<!doctype html>
 <html lang="en">
 <head>
@@ -44,16 +49,17 @@ for (const {slug, name, description, shares} of tools) {
   <link rel="apple-touch-icon" href="/icon-192.png">
   <link rel="icon" href="/favicon.svg">
   <script src="/theme.js"></script>
-  <link rel="stylesheet" href="/styles.css?v=6">
+  <link rel="stylesheet" href="/styles.css?v=7">
   ${[...styles].map(file => '<link rel="stylesheet" href="/' + file + '">').join('\n  ')}
-  <script src="/app.js?v=6" defer></script>
-  <script type="module" src="/${entry.file}"></script>
+  <script src="/app.js?v=7" defer></script>
+  ${entry ? '<script type="module" src="/' + entry.file + '"></script>' : ''}
 </head>
-${shell}<main class="workspace stack" data-tool="${slug}">
-  <header><a href="/">← vxcv / All tools</a><h1>${name}</h1><p>${description}</p></header>
+${shell}<main id="main" tabindex="-1" class="workspace stack${entry ? '' : ' policy'}" data-${entry ? 'tool' : 'page'}="${slug}">
+  <header><a href="/">← vxcv / All tools</a><h1>${name}</h1>${entry ? '<p>' + description + '</p>' : ''}</header>
   ${content}
-  ${sharing || '<footer>Runs in your browser. Your input stays on this device.</footer>'}
-  <noscript>Enable JavaScript to use this tool.</noscript>
+  ${entry ? sharing || '<footer>Runs in your browser. Your input stays on this device.</footer>' : ''}
+  ${links}
+  ${entry ? '<noscript>Enable JavaScript to use this tool.</noscript>' : ''}
 </main></body></html>`;
   writeFileSync('dist/' + slug + '.html', page);
 }
@@ -61,6 +67,12 @@ rmSync('dist/.vite', {recursive: true});
 // Some packages ask for their terms to be passed on.
 const licenses = (name, paths) => writeFileSync('dist/assets/' + name + '-licenses.txt',
   paths.map(path => readFileSync(path, 'utf8')).join('\n\n' + '-'.repeat(72) + '\n\n'));
+const grotesk = 'node_modules/@fontsource-variable/space-grotesk/';
+const mono = 'node_modules/@fontsource/space-mono/';
+for (const [dir, file] of [[grotesk, 'space-grotesk-latin-wght-normal'], [mono, 'space-mono-latin-400-normal']]) {
+  copyFileSync(dir + 'files/' + file + '.woff2', 'dist/assets/' + file + '.woff2');
+}
+licenses('fonts', [grotesk + 'LICENSE', mono + 'LICENSE']);
 licenses('qr', ['node_modules/qr/LICENSE-MIT', 'node_modules/jsqr/LICENSE']);
 licenses('image', [
   'node_modules/@jsquash/jpeg/LICENSE', 'node_modules/@jsquash/jpeg/codec/LICENSE.codec.md', 'node_modules/@jsquash/webp/codec/LICENSE.codec.md',

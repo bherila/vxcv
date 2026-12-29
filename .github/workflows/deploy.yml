@@ -117,3 +117,6 @@ jobs:
             curl -fsS --max-time 20 --retry 3 "https://vxcv.com/$slug" > "$RUNNER_TEMP/tool"
             grep -Fq "data-tool=\"${slug%%/*}\"" "$RUNNER_TEMP/tool"
           done
+          for page in privacy terms; do
+            curl -fsS --max-time 20 --retry 3 "https://vxcv.com/$page" | grep -F "data-page=\"$page\"" >/dev/null
+          done

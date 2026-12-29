@@ -4,25 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>vxcv · Browser tools and apps</title>
-  <meta name="description" content="vxcv.com — Browser tools and apps.">
+  <meta name="description" content="Work on files and text in your browser. No upload required. Save tools for offline use.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#F4F5F7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0B0D12" media="(prefers-color-scheme: dark)">
   <meta property="og:title" content="vxcv">
-  <meta property="og:description" content="Browser tools and apps.">
+  <meta property="og:description" content="Private browser tools for documents, images, text and data.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://vxcv.com/">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/icon-192.png">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <script src="/theme.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Space+Mono&display=swap">
-  <link rel="stylesheet" href="/styles.css?v=6">
-  <script src="/app.js?v=6" defer></script>
+  <link rel="stylesheet" href="/styles.css?v=7">
+  <script src="/app.js?v=7" defer></script>
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
   <!-- Tile field: v x c repeating, each row shifted one letter, so letters run on diagonals and no two v's touch. -->
   <svg class="tiles" aria-hidden="true" focusable="false">
     <defs>
@@ -72,9 +70,10 @@
     </button>
   </div>
 
-  <main class="card">
+  <main class="card" id="main" tabindex="-1">
     <h1 class="welcome"><span class="sr-only">vxcv</span><span class="welcome-glyphs" aria-hidden="true">vxcv</span></h1>
     <p class="status">Browser tools <span class="sep">//</span> <a href="#apps">apps ↓</a><span class="cursor" aria-hidden="true"></span></p>
+    <p class="promise">Files stay on your device. <a href="/privacy">How privacy works</a> · <a href="#device">Use offline</a></p>
     <input type="search" aria-label="Search tools and apps" id="filter" aria-describedby="filter-help" placeholder="Search tools and apps  ( / )" autocomplete="off" hidden>
     <span id="filter-help" class="sr-only">Press Down to explore results with the arrow keys. Enter opens a tool.</span>
     <div class="browse" hidden>
@@ -116,6 +115,7 @@
       <button type="button" id="clear-recent" hidden>Clear recent</button>
       <output id="device-status"></output>
     </div>
+    <footer class="policy-links"><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a></footer>
   </main>
 </body>
 </html>

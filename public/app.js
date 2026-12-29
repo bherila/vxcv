@@ -100,7 +100,7 @@
     layer.appendChild(tile);
   }
 
-  if (layer) setInterval(spawn, 900);
+  if (layer && !reduceMotion.matches) spawn();
 })();
 
 // Keep native link activation, Tab order and text editing. Read the actual

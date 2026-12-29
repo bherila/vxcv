@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { checkOfflinePdf } from './pdf.mjs';
 import { tools } from './tools.mjs';
 
-const pages = new Set(tools.map(tool => '/' + tool.slug));
+const pages = new Set(['/privacy', '/terms', ...tools.map(tool => '/' + tool.slug)]);
 // Hold the first bundle so a reload exercises an in-progress installation.
 const pause = Promise.withResolvers();
 const server = staticServer(pause.promise);

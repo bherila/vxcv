@@ -20,21 +20,47 @@ if (!preg_match('/^[a-z0-9]{1,16}$/D', $account)) {
     exit(1);
 }
 $name = $account.'_vxstats';
-$call = function (string $method, array $args) use ($uapi): void {
-    $command = [$uapi, '--output=json', 'Mysql', $method];
+$call = function (string $method, array $args) use ($uapi, $account, $root): void {
+    $command = [$uapi, '--user='.$account, '--output=json', 'Mysql', $method];
     foreach ($args as $key => $value) {
         $command[] = $key.'='.$value;
     }
-    $process = proc_open($command, [0=>['file','/dev/null','r'], 1=>['pipe','w'], 2=>['file','/dev/null','w']], $pipes);
+    $log = $root.'/provision.log';
+    $process = proc_open($command, [
+        0 => ['file', '/dev/null', 'r'],
+        1 => ['pipe', 'w'],
+        2 => ['file', $log, 'w'],
+    ], $pipes);
     if (!$process) {
         exit(1);
     }
-    $data = json_decode(stream_get_contents($pipes[1]), true);
+    $output = stream_get_contents($pipes[1]);
     fclose($pipes[1]);
-    if (proc_close($process) !== 0 || (int) ($data['result']['status'] ?? 0) !== 1) {
-        fwrite(STDERR, "cPanel declined $method. Finish setup using the private installation files.\n");
+    $exit = proc_close($process);
+    $data = json_decode($output, true);
+    $result = $data['result'] ?? $data;
+    if ($exit !== 0 || (int) ($result['status'] ?? 0) !== 1) {
+        // The response can contain account details. Expose only a fixed
+        // category in Actions. The private file is readable by the owner.
+        $errors = file_get_contents($log)."\n".(!empty($result['errors'])
+            ? json_encode($result['errors']) : $output);
+        if (isset($args['password'])) {
+            $errors = str_replace($args['password'], '[redacted]', $errors);
+        }
+        file_put_contents($log, $errors, LOCK_EX);
+        $reason = match (true) {
+            (bool) preg_match('/already exists|already in use/i', $errors) => 'name unavailable',
+            (bool) preg_match('/quota|maximum number|exceeded/i', $errors) => 'account limit',
+            (bool) preg_match('/permission|denied|authori[sz]|not allowed|disabled/i', $errors) => 'access restricted',
+            (bool) preg_match('/prefix|invalid name/i', $errors) => 'naming rules',
+            (bool) preg_match('/password/i', $errors) => 'password requirements',
+            ! is_array($result) => 'unexpected CLI output',
+            default => 'API error',
+        };
+        fwrite(STDERR, "cPanel declined $method ($reason). Check private vxcv-site/provision.log.\n");
         exit(1);
     }
+    unlink($log);
 };
 // Keep staged state to resume a partially completed first installation.
 $pending = $root.'/.pending';

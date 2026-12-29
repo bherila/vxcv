@@ -33,12 +33,18 @@ jobs:
       - name: Report offline bundle sizes
         run: node scripts/size.mjs
       - run: pnpm exec playwright-core install --with-deps --only-shell chromium firefox webkit
-      - name: Check accessibility in Chromium
-        run: node scripts/accessibility.mjs
-      - name: Check mobile layout, offline use and transfers in Firefox and WebKit
-        run: node scripts/compatibility.mjs
-      - run: node scripts/browser.mjs
-      - run: node scripts/offline.test-browser.mjs
+      - name: Check browsers, mobile layouts, accessibility and offline transfers
+        run: |
+          # All four checks read the same immutable build and own their browser contexts.
+          node scripts/accessibility.mjs & accessibility=$!
+          node scripts/compatibility.mjs & compatibility=$!
+          node scripts/offline.test-browser.mjs & offline=$!
+          node scripts/browser.mjs & tools=$!
+          failed=0
+          for job in "$accessibility" "$compatibility" "$offline" "$tools"; do
+            wait "$job" || failed=1
+          done
+          exit "$failed"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: static-site
@@ -120,3 +126,18 @@ jobs:
           for page in privacy terms; do
             curl -fsS --max-time 20 --retry 3 "https://vxcv.com/$page" | grep -F "data-page=\"$page\"" >/dev/null
           done
+
+      - name: Check availability of the PHP runtime for the site upgrade
+        run: |
+          ssh -o StrictHostKeyChecking=yes -o ConnectTimeout=15 "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" 'bash -s' <<'SH'
+          if test -x /opt/cpanel/ea-php85/root/usr/bin/php && /opt/cpanel/ea-php85/root/usr/bin/php -r 'exit(extension_loaded("pdo_mysql") ? 0 : 1);'; then
+            echo "PHP runtime ready"
+          else
+            echo "PHP runtime requires setup"
+          fi
+          if command -v uapi >/dev/null || test -x /usr/local/cpanel/bin/uapi; then
+            echo "Account API available"
+          else
+            echo "Database needs control panel setup"
+          fi
+          SH

@@ -16,10 +16,11 @@ const types = {
 };
 
 export function staticServer(pause) {
+  const held = assets.find(path => path.startsWith('/assets/') && path.endsWith('.js'));
   const allowed = new Set([...pages, ...assets, '/sw.js']);
   return createServer(async (req, res) => {
     if (!allowed.has(req.url)) return res.writeHead(404).end();
-    if (pause && req.url.startsWith('/assets/')) await pause;
+    if (pause && req.url === held) await pause;
     const file = fileFor(req.url);
     const data = readFileSync('dist' + file);
     res.writeHead(200, {'Content-Type': types[extname(file)], ...headers(file)});

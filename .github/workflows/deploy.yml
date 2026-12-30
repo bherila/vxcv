@@ -136,9 +136,11 @@ jobs:
         run: |
           target="vxcv-site/releases/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           node -e '
-            const id = process.env.VXCV_ADMIN_CLIENT_ID.trim();
-            const secret = process.env.VXCV_ADMIN_CLIENT_SECRET.trim();
-            process.stdout.write(JSON.stringify(id && secret ? { id, secret } : {}));
+            const id = (process.env.VXCV_ADMIN_CLIENT_ID || "").trim();
+            const secret = (process.env.VXCV_ADMIN_CLIENT_SECRET || "").trim();
+            const enabled = id && secret && process.env.VXCV_USAGE === "enabled";
+            require("node:fs").appendFileSync(process.env.GITHUB_ENV, "ADMIN_GUEST_STATUS=" + (enabled ? 302 : 404) + "\n");
+            process.stdout.write(JSON.stringify(enabled ? { id, secret } : {}));
           ' | ssh -o StrictHostKeyChecking=yes "$REMOTE" "umask 077; mkdir -p '$target' && cat > '$target/admin-client.next'"
 
       - name: Prepare the private Laravel release and database
@@ -207,3 +209,21 @@ jobs:
         run: |
           ssh -o StrictHostKeyChecking=yes "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" 'mv public_html/vx-index.php vxcv-site/disabled-index.php'
           curl -fsS https://vxcv.com/pdf | grep -F 'data-tool="pdf"' >/dev/null
+
+      - name: Verify anonymous visitors cannot read reports
+        run: |
+          # Allow the origin's PHP workers time to observe the release symlink.
+          for attempt in {1..20}; do
+            status=$(curl -sS --max-time 15 -D "$RUNNER_TEMP/admin-headers" -o /dev/null -w '%{http_code}' https://vxcv.com/admin/analytics)
+            if [[ "$status" == "$ADMIN_GUEST_STATUS" ]] && grep -iq '^cache-control: .*no-store' "$RUNNER_TEMP/admin-headers"; then
+              if [[ "$status" == 404 ]]; then
+                if grep -iq '^set-cookie: __Secure-vxcv-admin=' "$RUNNER_TEMP/admin-headers"; then exit 1; fi
+              else
+                grep -Eiq '^location: (https://vxcv\.com)?/admin/login[[:space:]]*$' "$RUNNER_TEMP/admin-headers"
+              fi
+              exit 0
+            fi
+            sleep 5
+          done
+          echo '::error::The dashboard did not return the expected private guest response.'
+          exit 1

@@ -1,5 +1,6 @@
 body.analytics {
   display: block;
+  place-items: normal;
   max-width: 70rem;
   margin: auto;
   padding: 0 clamp(1rem, 4vw, 3rem) 3rem;

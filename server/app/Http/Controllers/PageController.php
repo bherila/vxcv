@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ToolUsage;
+use App\UsageLocation;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Throwable;
@@ -32,10 +33,10 @@ final class PageController
         if ($usage && $tool && $this->isNavigation($request)) {
             $day = now('UTC')->toDateString();
             $browser = $this->consentId($request);
-            // No request object (or its headers) needs to enter the counter.
-            defer(static function () use ($day, $slug, $browser) {
+            $location = UsageLocation::fromRequest($request);
+            defer(static function () use ($day, $slug, $browser, $location) {
                 try {
-                    ToolUsage::record($day, $slug, $browser);
+                    ToolUsage::record($day, $slug, $browser, $location);
                 } catch (Throwable) {
                     // Analytics cannot block tools or put SQL parameters into logs.
                     error_log('vxcv usage counters unavailable.');

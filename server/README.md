@@ -27,6 +27,21 @@ Run `php artisan usage:daily` for today, or `php artisan usage:daily 2026-12-29`
 
 The admin routes use a secure session cookie scoped to `/admin` and encrypted file sessions under the release’s private storage directory. Admin responses are marked private and excluded from offline storage. The public page routes remain sessionless.
 
+### Country and city counts
+
+Enable [Cloudflare IP geolocation](https://developers.cloudflare.com/network/ip-geolocation/) for `CF-IPCountry`.
+On the tool host, use a [request header transform](https://developers.cloudflare.com/rules/transform/request-header-modification/reference/fields-functions/)
+to **set** `X-VXCV-City` from `ip.src.city`, replacing any inbound value. Keep the origin behind
+the proxy. These approximate labels are for reporting only. Requests that bypass the proxy
+can supply unreliable headers. No database of IP addresses or client-side location request is needed.
+
+Each qualifying open atomically increments one `location_usages` count per UTC day, tool,
+country and city alongside the existing totals. Blank fields mean unavailable. A city requires a
+country. These rows have no visit timestamps, identifiers or browser estimates. The same one-year
+pruning policy applies. The dashboard ranks the top ten countries and cities across the selected
+tools and dates. Shares use all opens, including those before collection started. Same-named
+cities in the same country count together. VPNs and network routing can affect the estimate.
+
 ### Reading the numbers
 
 * Opens count successful tool page navigations that reach PHP. Browsers omitting fetch metadata, automated checks, offline hits, shared document links, service worker installation requests, prefetching and non-tool pages are excluded. This is a directional count. A reload can count again.

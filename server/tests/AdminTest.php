@@ -3,6 +3,7 @@
 use App\Models\ToolUsage;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\TestWith;
 
@@ -122,6 +123,47 @@ class AdminTest extends TestCase
         $this->assertEquals(229, ToolUsage::sum('opens'));
         $this->post('/admin/logout')->assertRedirect('/');
         $this->get('/admin/analytics')->assertRedirect('/admin/login');
+    }
+
+    public function test_location_rankings_respect_tool_period_and_historical_opens(): void
+    {
+        $this->travelTo(now('UTC')->setDate(2026, 12, 30)->startOfDay());
+        foreach ([
+            ['2026-12-30', 'pdf', 'US', 'Portland', 5],
+            ['2026-12-29', 'pdf', 'US', 'Portland', 2],
+            ['2026-12-30', 'pdf', 'GB', 'Portland', 1],
+            ['2026-12-30', 'text', 'US', '', 3],
+            ['2026-12-23', 'pdf', 'FR', 'Paris', 8],
+            ['2026-12-30', 'retired', 'DE', 'Berlin', 100],
+        ] as [$day, $tool, $country, $city, $opens]) {
+            DB::table('location_usages')->insert(compact('day', 'tool', 'country', 'city', 'opens'));
+            ToolUsage::query()->upsert([compact('day', 'tool', 'opens')], ['day', 'tool'], ['opens' => DB::raw('opens + '.$opens)]);
+        }
+        ToolUsage::insert(['day' => '2026-12-26', 'tool' => 'pdf', 'opens' => 2]);
+        $this->get('/admin/analytics')->assertRedirect('/admin/login')->assertDontSee('Portland');
+        $this->login(self::ACTIVE, self::ACTIVE, self::ACTIVE);
+        $this->get('/admin/analytics?days=7')->assertOk()
+            ->assertSee('11 of 13')->assertSee('8 of 13')->assertDontSee('Berlin')->assertDontSee('Paris')
+            ->assertSee('76.9%')->assertSee('53.8%');
+        $this->get('/admin/analytics/pdf?days=7')->assertOk()
+            ->assertSee('8 of 10')->assertSee('70.0%')->assertDontSee('Paris')
+            ->assertSeeInOrder(['Portland, US', 'Portland, GB']);
+        $this->get('/admin/analytics/pdf?days=30')->assertOk()
+            ->assertSeeInOrder(['Paris, FR', 'Portland, US'])->assertDontSee('Berlin');
+    }
+
+    public function test_location_coverage_includes_cities_outside_the_top_ten(): void
+    {
+        $day = now('UTC')->toDateString();
+        ToolUsage::insert(['day' => $day, 'tool' => 'pdf', 'opens' => 11]);
+        foreach (range('A', 'K') as $letter) {
+            DB::table('location_usages')->insert([
+                'day' => $day, 'tool' => 'pdf', 'country' => 'US', 'city' => 'City '.$letter, 'opens' => 1,
+            ]);
+        }
+        $this->login(self::ACTIVE);
+        $this->get('/admin/analytics?days=90')->assertOk()
+            ->assertSee('11 of 11 opens with a city estimate')->assertSee('City J, US')->assertDontSee('City K, US');
     }
 
     public function test_recheck_grants_and_fail_closed_when_status_is_unavailable(): void

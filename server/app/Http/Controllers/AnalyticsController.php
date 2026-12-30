@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\ToolUsage;
+use App\UsageLocation;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 final class AnalyticsController
@@ -30,10 +32,14 @@ final class AnalyticsController
             $daily[$date->toDateString()] = $empty + ['browsers' => null];
         }
 
-        $rows = ToolUsage::query()
-            ->whereIn('tool', $tool === null ? array_keys($names) : [$tool])
-            ->whereBetween('day', [$first->subDays($days)->toDateString(), $end])
-            ->get(['day', 'tool', 'opens', 'opted_in_opens', 'estimated_browsers']);
+        $tools = $tool === null ? array_keys($names) : [$tool];
+        // Read totals and their breakdown from one snapshot, even while new opens arrive.
+        [$rows, $locations] = DB::transaction(static fn () => [
+            ToolUsage::query()->whereIn('tool', $tools)
+                ->whereBetween('day', [$first->subDays($days)->toDateString(), $end])
+                ->get(['day', 'tool', 'opens', 'opted_in_opens', 'estimated_browsers']),
+            UsageLocation::report($tools, $start, $end),
+        ]);
 
         $previous = 0;
         foreach ($rows as $row) {
@@ -61,7 +67,7 @@ final class AnalyticsController
         $peakDay = array_search($peak, $opens, true);
 
         return view('analytics', compact(
-            'names', 'tool', 'days', 'start', 'end', 'previous', 'daily', 'ranking', 'total', 'opted', 'peak', 'peakDay'
+            'names', 'tool', 'days', 'start', 'end', 'previous', 'daily', 'ranking', 'total', 'opted', 'peak', 'peakDay', 'locations'
         ));
     }
 }

@@ -84,6 +84,18 @@ body.analytics {
 .analytics tr > :first-child { text-align: left; padding-left: 0; }
 .analytics thead { color: var(--text-muted); font-size: .875rem; }
 .analytics tbody tr:hover { background: var(--lit-fill); }
+.locations tbody th { overflow-wrap: anywhere; }
+.locations td { white-space: nowrap; }
+.locations svg {
+  width: clamp(2rem, 5vw, 5rem);
+  height: .375rem;
+  vertical-align: middle;
+  margin-right: .5rem;
+  border-radius: 1rem;
+  background: var(--tile-border);
+  fill: var(--accent);
+}
+.analytics .location-note { margin: .65rem 0 1.5rem; }
 .analytics footer { margin-top: 1.5rem; }
 @media (max-width: 46rem) {
   .analytics dl, .reports { grid-auto-flow: row; }
@@ -93,4 +105,7 @@ body.analytics {
   .analytics :is(table, thead) { font-size: .8125rem; }
   .analytics nav a { padding-inline: .7rem; }
   .analytics header { gap: .65rem; }
+}
+@media (max-width: 26rem) {
+  .locations svg { display: none; }
 }

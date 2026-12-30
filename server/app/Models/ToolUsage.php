@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\DailyEstimate;
+use App\UsageLocation;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
@@ -10,14 +11,16 @@ final class ToolUsage extends Model
 {
     public $timestamps = false;
 
-    public static function record(string $day, string $tool, ?string $browser): void
+    public static function record(string $day, string $tool, ?string $browser, UsageLocation $location): void
     {
-        $touched = DB::transaction(static function () use ($day, $tool, $browser) {
+        $touched = DB::transaction(static function () use ($day, $tool, $browser, $location) {
             $key = compact('day', 'tool');
             // The unique key and row lock serialize simultaneous first opens.
             $touched = self::query()->upsert([array_merge($key, ['opens' => 1])], ['day', 'tool'], [
                 'opens' => DB::raw('opens + 1'),
             ]);
+
+            $location->increment($day, $tool);
 
             if ($browser === null) {
                 return $touched;
@@ -43,6 +46,8 @@ final class ToolUsage extends Model
     {
         $today = now('UTC')->startOfDay();
         self::query()->where('day', '<', $today->toDateString())->whereNotNull('registers')->update(['registers' => null]);
-        self::query()->where('day', '<', $today->subYearNoOverflow()->toDateString())->delete();
+        $cutoff = $today->subYearNoOverflow()->toDateString();
+        self::query()->where('day', '<', $cutoff)->delete();
+        DB::table('location_usages')->where('day', '<', $cutoff)->delete();
     }
 }

@@ -7,7 +7,7 @@
     <link rel="icon" href="/favicon.svg">
     <script src="/theme.js"></script>
     <link rel="stylesheet" href="/styles.css?v=8">
-    <link rel="stylesheet" href="/admin.css?v=1">
+    <link rel="stylesheet" href="/admin.css?v=2">
 </head>
 <body class="analytics">
 <header>
@@ -64,6 +64,36 @@
             <p>No opens recorded for this period.</p>
         @endif
     </section>
+    <div class="reports locations">
+        @foreach (['countries' => ['Countries', 'Country', 'countryOpens'], 'cities' => ['Cities', 'City', 'cityOpens']] as $key => [$title, $label, $coverage])
+            <section>
+                <h2 id="{{ $key }}">{{ $title }}</h2>
+                <p>{{ number_format($locations[$coverage]) }} of {{ number_format($total) }} opens with a {{ strtolower($label) }} estimate</p>
+                @if ($locations[$key]->isNotEmpty() && $total)
+                    <table aria-labelledby="{{ $key }}">
+                        <thead><tr><th scope="col">{{ $label }}</th><th scope="col">Opens</th><th scope="col">Share</th></tr></thead>
+                        <tbody>
+                        @foreach ($locations[$key] as $place => $count)
+                            <tr>
+                                <th scope="row">{{ $place }}</th>
+                                <td>{{ number_format($count) }}</td>
+                                <td>
+                                    <svg aria-hidden="true" viewBox="0 0 100 6" preserveAspectRatio="none">
+                                        <rect width="{{ 100 * $count / $total }}" height="6" rx="3"/>
+                                    </svg>
+                                    {{ number_format(100 * $count / $total, 1) }}%
+                                </td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+                @else
+                    <p>No {{ strtolower($label) }} estimates for this period.</p>
+                @endif
+            </section>
+        @endforeach
+    </div>
+    <p class="location-note">Top 10 by share of all opens. Cloudflare estimates locations from network addresses. VPNs can shift the results. Older opens may have no location.</p>
     <div class="reports">
         @if ($tool === null)
             <section>

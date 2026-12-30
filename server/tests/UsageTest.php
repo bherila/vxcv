@@ -4,6 +4,7 @@ use App\DailyEstimate;
 use App\Models\ToolUsage;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 class UsageTest extends TestCase
@@ -109,6 +110,50 @@ class UsageTest extends TestCase
         $this->travel(2)->years();
         Artisan::call('usage:prune');
         $this->assertSame(0, ToolUsage::count());
+    }
+
+    public function test_location_counts_share_one_daily_row_across_consent_and_keep_no_visit_fields(): void
+    {
+        $this->travelTo(now('UTC')->setDate(2026, 12, 30)->startOfDay());
+        $headers = self::NAV + ['CF-IPCountry' => 'CA', 'X-VXCV-City' => 'Montréal'];
+        $this->get('/pdf', $headers)->assertOk()->assertHeaderMissing('Set-Cookie');
+        $this->withUnencryptedCookie('__Host-vxcv-count', self::ID);
+        $this->get('/pdf', $headers)->assertOk();
+        $this->get('/pdf', $headers + ['Sec-GPC' => '1'])->assertOk();
+        $this->get('/pdf', $headers + ['Purpose' => 'prefetch'])->assertOk();
+        $this->get('/privacy', $headers)->assertOk();
+
+        $this->assertEqualsCanonicalizing(['day', 'tool', 'country', 'city', 'opens'], Schema::getColumnListing('location_usages'));
+        $this->assertEquals(['day' => '2026-12-30', 'tool' => 'pdf', 'country' => 'CA',
+            'city' => 'Montréal', 'opens' => 3], (array) DB::table('location_usages')->sole());
+        $this->assertSame(1, ToolUsage::sole()->opted_in_opens);
+
+        $this->get('/text', $headers);
+        $this->get('/pdf', self::NAV + ['CF-IPCountry' => 'CA', 'X-VXCV-City' => 'Québec']);
+        $this->get('/pdf', self::NAV + ['CF-IPCountry' => 'FR', 'X-VXCV-City' => 'Montréal']);
+        $this->travel(1)->day();
+        $this->get('/pdf', $headers);
+        $this->assertSame(1, ToolUsage::where('day', '2026-12-30')->where('tool', 'pdf')->sole()->estimated_browsers);
+        $this->assertSame(5, DB::table('location_usages')->count());
+        $this->assertEquals(7, DB::table('location_usages')->sum('opens'));
+        $this->travel(1)->year();
+        Artisan::call('usage:prune');
+        $this->assertSame('2026-12-31', DB::table('location_usages')->sole()->day);
+    }
+
+    public function test_missing_and_malformed_locations_never_persist_raw_input_or_lose_opens(): void
+    {
+        foreach (['XX', 'T1', 'ZZ', 'USA', ''] as $country) {
+            $this->get('/pdf', self::NAV + ['CF-IPCountry' => $country, 'X-VXCV-City' => 'Ignored'])->assertOk();
+        }
+        $this->get('/pdf', self::NAV);
+        foreach (['', '192.0.2.3', '<script>', str_repeat('x', 97), 'foo@example.test', 'a,b'] as $city) {
+            $this->get('/pdf', self::NAV + ['CF-IPCountry' => 'GB', 'X-VXCV-City' => $city])->assertOk();
+        }
+        $this->assertEquals(12, ToolUsage::sole()->opens);
+        $this->assertEquals(6, DB::table('location_usages')->where('country', 'GB')->where('city', '')->sole()->opens);
+        $this->assertEquals(6, DB::table('location_usages')->where('country', '')->where('city', '')->sole()->opens);
+        $this->assertSame(2, DB::table('location_usages')->count());
     }
 
     public function test_rank_estimator_stays_near_known_population_without_storing_ids(): void

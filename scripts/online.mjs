@@ -17,3 +17,11 @@ const {headers} = await import('./headers.mjs');
 for (const slug of paths) {
   assert.deepEqual(headers('vx-'+slug+'.php')['Content-Security-Policy'], headers(slug+'.html')['Content-Security-Policy'],slug);
 }
+
+// The report itself is rendered privately, outside the offline page list.
+assert(!paths.includes('admin'));
+writeFileSync('dist/vx-admin.php', front);
+writeFileSync('dist/tool-names.json', JSON.stringify(Object.fromEntries(tools.map(({slug, name}) => [slug, name]))));
+const admin = headers('vx-admin.php');
+assert.match(admin['Content-Security-Policy'], /form-action 'self'/);
+assert.equal(admin['Cache-Control'], 'private, no-store');

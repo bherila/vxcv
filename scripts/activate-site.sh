@@ -9,6 +9,8 @@ release="$1"
 cd "$root/releases/$release"
 test -x "$php"
 test -s dist/tool-slugs.json
+test -s dist/tool-names.json
+test -s admin-client.next
 test -s dist/index.html
 test -s vendor/autoload.php
 mkdir -p bootstrap/cache storage/logs storage/framework/{cache,sessions,views}
@@ -56,5 +58,8 @@ if [[ "$mode" == enabled ]] && command -v crontab >/dev/null; then
   rm -f cron.previous cron.error
   trap - EXIT
 fi
+# Private releases share one client file, so old releases never retain rotated secrets.
+mv -f admin-client.next "$root/admin-client.json"
+ln -s "$root/admin-client.json" admin-client.json
 ln -s "$root/releases/$release" "$root/next-$release"
 mv -Tf "$root/next-$release" "$root/current"

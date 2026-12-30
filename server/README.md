@@ -16,11 +16,22 @@ Run `php artisan usage:prune` from this directory daily just after midnight UTC.
 
 ## Reports
 
-Run `php artisan usage:daily` for today, or `php artisan usage:daily 2026-12-29` for a specific UTC day. There is no web report or analytics endpoint.
+Run `php artisan usage:daily` for today, or `php artisan usage:daily 2026-12-29` for a specific UTC day. The private Blade dashboard at `/admin/analytics` compares 7, 30 or 90 UTC days (including today) with the previous period. Choose a tool for its daily estimates. The dashboard only reads existing aggregate rows.
+
+### Enable admin access
+
+1. Create a dedicated confidential **vxcv Admin** client in Auth Manager at `https://id.bherila.net`. Use authorization code with PKCE, scope `identity:read` and the exact callback `https://vxcv.com/admin/callback`. Require explicit assignment and grant this client only to intended administrators.
+2. Set `VXCV_ADMIN_CLIENT_ID` and `VXCV_ADMIN_CLIENT_SECRET` as GitHub Actions secrets in the repository’s `prod` environment. Run Deploy on main. The workflow streams them to a private file on the host, outside the public site and build artifacts.
+3. Visit `https://vxcv.com/admin/analytics`. Auth Manager verifies the grant on every report view. Revoking a grant ends access on the next view. An unavailable status check withholds the report. Sign out ends the local session. Sessions expire after 30 minutes or on deployment.
+4. To disable the dashboard, remove either secret and redeploy. With either value missing or counting disabled, admin routes return 404 without starting a session. The public tools continue to work.
+
+The admin routes use a secure session cookie scoped to `/admin` and encrypted file sessions under the release’s private storage directory. Admin responses are marked private and excluded from offline storage. The public page routes remain sessionless.
+
+### Reading the numbers
 
 * Opens count successful tool page navigations that reach PHP. Browsers omitting fetch metadata, automated checks, offline hits, shared document links, service worker installation requests, prefetching and non-tool pages are excluded. This is a directional count. A reload can count again.
 * Opted-in opens include a valid random browser cookie set only by enabling the preference on the privacy page. Do Not Track and Global Privacy Control disable identifier processing even when a cookie exists. The browser does not refresh the 30-day expiration during visits.
 * Estimated opted-in browsers use a 1,024-register HyperLogLog per tool per day with a keyed digest scoped to that tool and UTC date. The typical relative error is about 3% for large sets. Each register stores a maximum rank. No per-visit row, browser identifier, cookie hash, address, URL, filename or document enters the counter table. The estimates describe the consenting sample only. They cannot be added across tools or days to count people.
-* Pages render without a session. Counting runs after the response and never produces an additional client request. Database errors leave the tools available and cause undercounting.
+* Tool pages render without a session. Counting runs after the response and never produces an additional client request. Database errors leave the tools available and cause undercounting.
 
 For focused tests, install Composer dev dependencies and run `vendor/bin/phpunit --filter UsageTest` here with PDO SQLite. Tests force an in-memory database. The browser check in `scripts/consent.mjs` uses a fresh HTTPS context and verifies cookie creation, deletion and privacy signal handling.

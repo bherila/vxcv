@@ -24,6 +24,8 @@ AddType application/wasm .wasm
     RewriteRule ^(@shared@)/s/[A-Za-z0-9]{1,64}/?$ $1.html [END]
     # A static deployment has no front controllers and serves the same Vite HTML.
     RewriteCond %{DOCUMENT_ROOT}/vx-index.php -f
+    RewriteRule ^admin(?:/.*)?$ vx-admin.php [END]
+    RewriteCond %{DOCUMENT_ROOT}/vx-index.php -f
     RewriteRule ^(?:index\.html)?$ vx-index.php [END]
     RewriteCond %{DOCUMENT_ROOT}/vx-index.php -f
     RewriteRule ^(privacy|terms|@tools@)/?$ vx-$1.php [END]
@@ -51,6 +53,11 @@ AddType application/wasm .wasm
     # The PDF page cannot reach any other site. Its workers inherit this policy.
     <FilesMatch "^(?:pdf\.html|vx-pdf\.php)$">
         Header always set Content-Security-Policy "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    </FilesMatch>
+    <FilesMatch "^vx-admin\.php$">
+        Header always set Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+        Header always set Cache-Control "private, no-store"
+        Header always set X-Robots-Tag "noindex, nofollow"
     </FilesMatch>
     Header always set X-Content-Type-Options "nosniff"
     Header always set Referrer-Policy "no-referrer"

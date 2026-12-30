@@ -1,0 +1,96 @@
+body.analytics {
+  display: block;
+  place-items: normal;
+  max-width: 70rem;
+  margin: auto;
+  padding: 0 clamp(1rem, 4vw, 3rem) 3rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.analytics header, .report-heading, .analytics nav, .brand, .axis {
+  display: flex;
+  align-items: center;
+}
+.analytics header {
+  gap: 1rem;
+  border-bottom: 1px solid var(--tile-border);
+  padding: 1rem 0;
+  margin-bottom: 2rem;
+  color: var(--text-muted);
+}
+.analytics a { color: var(--accent); text-underline-offset: .2em; }
+.analytics .brand {
+  gap: .5rem;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+}
+.analytics form { margin-left: auto; }
+.analytics button, .analytics nav {
+  border-radius: .75rem;
+  border: 1px solid var(--tile-border);
+  background: var(--tile);
+  padding: .25rem;
+}
+.analytics button {
+  padding: .5rem 1rem;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+}
+.analytics nav a {
+  text-decoration: none;
+  font-weight: 600;
+  border-radius: .55rem;
+  padding: .5rem .9rem;
+  color: var(--text-muted);
+}
+.analytics :is(nav a, button):hover { background: var(--lit-fill); }
+.analytics nav [aria-current] { background: var(--accent); color: var(--tile); }
+.analytics :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.report-heading, .axis { justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.report-heading { margin: .5rem 0 1.5rem; }
+.analytics :is(h1, h2, p, dd) { margin: 0; }
+.analytics h1 { font-size: clamp(2rem, 5vw, 2.7rem); letter-spacing: -.04em; }
+.analytics h2 { font-size: 1.25rem; }
+.analytics :is(p, footer, .axis, dd + dd) { font-size: .925rem; color: var(--text-muted); }
+.analytics dl, .reports { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1rem; align-items: start; }
+.analytics dl > div, .analytics section {
+  border: 1px solid var(--tile-border);
+  background: var(--tile);
+  padding: clamp(.875rem, 2vw, 1.5rem);
+  border-radius: 1rem;
+  min-width: 0;
+}
+.analytics dt { font-weight: 600; }
+.analytics dt + dd { font-size: 2.25rem; font-weight: 700; letter-spacing: -.04em; }
+.analytics dl > div:first-child { background: var(--lit-fill); border-color: var(--card-border-a); }
+.trend { margin-bottom: 1rem; }
+.trend svg {
+  display: block;
+  width: 100%;
+  height: 9rem;
+  fill: var(--accent);
+  margin: 1.5rem 0 .5rem;
+  border-bottom: 1px solid var(--tile-border);
+}
+.trend rect:last-child, .trend rect:hover { fill: var(--accent-2); }
+.analytics table { width: 100%; border-collapse: collapse; margin-top: 1rem; text-align: right; }
+.analytics tr + tr, .analytics tbody { border-top: 1px solid var(--tile-border); }
+.analytics th { font-weight: 500; }
+.analytics tr > * { padding: .65rem .25rem; }
+.analytics tr > :first-child { text-align: left; padding-left: 0; }
+.analytics thead { color: var(--text-muted); font-size: .875rem; }
+.analytics tbody tr:hover { background: var(--lit-fill); }
+.analytics footer { margin-top: 1.5rem; }
+@media (max-width: 46rem) {
+  .analytics dl, .reports { grid-auto-flow: row; }
+  .analytics dl { gap: .5rem; }
+  .analytics dl > div { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+  .analytics dt + dd { grid-column: 2; grid-row: 1 / 3; font-size: 1.65rem; }
+  .analytics :is(table, thead) { font-size: .8125rem; }
+  .analytics nav a { padding-inline: .7rem; }
+  .analytics header { gap: .65rem; }
+}

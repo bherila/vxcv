@@ -1,0 +1,33 @@
+<input type="file" id="files" accept=".pdf,application/pdf" aria-label="Choose PDFs" multiple hidden>
+<div id="sides">
+  <section class="slot" aria-label="Original">
+    <h2>Original</h2>
+    <p class="file">Drop the older version here</p>
+    <button type="button" class="primary">Choose a PDF…</button>
+  </section>
+  <section class="slot" aria-label="Revised">
+    <h2>Revised</h2>
+    <p class="file">Drop the newer version here</p>
+    <button type="button" class="primary">Choose a PDF…</button>
+  </section>
+</div>
+<form id="question" class="panel stack" hidden>
+  <h2 id="question-title"></h2>
+  <p>The password stays on this device, like the file.</p>
+  <label>Password <input type="password" id="password" autocomplete="off" aria-describedby="question-error"></label>
+  <p id="question-error" class="error" role="alert"></p>
+  <div class="actions">
+    <button type="submit" class="primary">Open</button>
+    <button type="button" id="skip">Skip this file</button>
+  </div>
+</form>
+<p id="hint" class="notice">The comparison starts when both files are open. You can also choose or drop both at once, with the original first. This compares text, so scanned pages need a text layer.</p>
+<p id="ready" class="notice" role="status">Getting ready…</p>
+<div id="bar" class="actions" hidden>
+  <button type="button" id="copy" hidden>Copy list</button>
+  <button type="button" id="swap">Swap sides</button>
+  <button type="button" id="clear">Clear session</button>
+</div>
+<output id="feedback"></output>
+<div id="comparison"></div>
+<p class="notice"><a href="/assets/pdf-licenses.txt">Licenses</a></p>

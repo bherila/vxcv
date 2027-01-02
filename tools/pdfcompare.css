@@ -1,0 +1,23 @@
+[data-tool=pdfcompare].comparing { width: min(100%, 1680px); }
+[data-tool=pdfcompare] :is(h2, #sides p, form p) { margin: 0; }
+[data-tool=pdfcompare] h2 { font-size: 1.4rem; letter-spacing: -.02em; }
+[data-tool=pdfcompare] .actions button { min-height: 44px; }
+[data-tool=pdfcompare] #feedback:empty { margin-top: -16px; }
+[data-tool=pdfcompare] #sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+[data-tool=pdfcompare] .slot {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+  min-height: 210px;
+  padding: 24px 16px;
+  border: 2px dashed color-mix(in srgb, var(--text-muted) 55%, var(--tile));
+  border-radius: 14px;
+  background: var(--bg);
+  text-align: center;
+}
+[data-tool=pdfcompare] .slot button { min-height: 44px; }
+[data-tool=pdfcompare] .slot.filled { border-style: solid; }
+[data-tool=pdfcompare] .slot.filled .file { font-weight: 600; }
+[data-tool=pdfcompare] .slot.target { outline: 3px solid var(--accent); }
+[data-tool=pdfcompare] form label { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }

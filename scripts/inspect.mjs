@@ -30,7 +30,7 @@ const rows = (page, id) => page.locator(id + ' > div').evaluateAll(nodes => Obje
 
 async function hand(page, name) {
   await page.locator('#next .open-in:visible > button').click();
-  const [tab] = await Promise.all([page.waitForEvent('popup'), page.locator('.open-in span button strong', { hasText: name }).click()]);
+  const [tab] = await Promise.all([page.waitForEvent('popup'), page.locator('.open-in span button', { has: page.getByText(name, { exact: true }) }).click()]);
   await tab.getByText('Received from').waitFor();
   return tab;
 }
@@ -82,6 +82,9 @@ export async function check(page, requests) {
   const tab = await hand(page, 'PDF');
   await tab.getByText('a'.repeat(120) + '.pdf').first().waitFor();
   await tab.close();
+  const comparison = await hand(page, 'PDF Compare');
+  await comparison.locator('.slot.filled').waitFor();
+  await comparison.close();
   if (tools.some(({ slug }) => slug === 'images')) {
     await card(page, 0).click();
     await (await hand(page, 'Images')).close();

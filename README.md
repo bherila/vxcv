@@ -111,6 +111,29 @@ Compression recompresses the JPEG and plain RGB or gray images inside a PDF and 
 
 A new site needs a `<main data-tool="pdf">` around the markup, the color tokens, and the `.stack`, `.actions`, `.panel` and button styles.
 
+## PDF Compare tool
+
+`/pdfcompare` lists what changed between two versions of a PDF and shows both beside the list. It compares the text layer, word by word, so it does not see changes to pictures, signatures, form entries, comments or formatting, and a scan needs OCR first. The page says so under each comparison. The two files can total 200 MB and 2,000 pages.
+
+- Long texts are first lined up by phrases that occur once in both, then compared in between. This runs in a worker. Two 240-page files took about six seconds in testing, most of it reading.
+- Text that moved is one entry, and an edit inside it is another. Clause numbers are compared separately and listed as **Renumbered**, which starts turned off but is always counted in the headline. Only a number with punctuation before a capital letter at the start of a paragraph counts as a clause number, so an amount is never hidden there.
+- Headers and footers that come back on at least half of the pages are compared once. Page numbers are left out. Other numbers there are kept.
+- Curly and straight quotes, kinds of hyphens, ligatures and words split at the end of a line count as the same.
+- PDF.js reports the width of a run of text, not of each word. Highlights share that width out with a similar font, so an edge can be off by a few points.
+
+`tools/pdfcompare/` holds the whole comparison and imports only its own files, `diff` and types from `pdfjs-dist`, which a test enforces. `tools/pdfcompare.ts` is this site's page around it: opening files, passwords and limits. To use it in another app, copy the folder and pass it two open PDF.js documents:
+
+```ts
+const view = pdfCompare(element, { worker: () => new CompareWorker(), draw });
+await view.compare({ doc: original, name: 'v1.pdf' }, { doc: revised, name: 'v2.pdf' });
+```
+
+- `worker` starts `worker.ts`. This site bundles it with `?worker&inline` because its policy only allows `blob:` workers. An app that allows its own origin can use `?worker`. The files import each other with `.ts` extensions, so TypeScript needs `allowImportingTsExtensions`.
+- `draw(doc, index, pixels)` resolves to `{ canvas }` with the page drawn at about that many pixels. `index` counts from zero.
+- `compare()` resolves to the changes and throws a `CompareError` with a message for the reader when a file has no text. `text()` gives the listed changes as plain text. `destroy()` removes everything it added. Closing the documents is up to the app.
+- The colors come from `--text`, `--text-muted`, `--tile`, `--bg` and `--accent`. Set `--pc-text` and the other `--pc` tokens in `style.css` to replace them.
+- For a list without the viewer, call `readWords()` and `compareWords()`. Neither needs a page to run in.
+
 ## Images tool
 
 Photos are decoded by the browser, then resized and encoded in workers with the Squoosh codecs (`@jsquash/*`), so copies come from the same encoders in every browser. A codec loads when its format is first used. AVIF is much larger and slower than the others.
@@ -120,7 +143,7 @@ Photos are decoded by the browser, then resized and encoded in workers with the 
 - The quality slider follows the JPEG scale. AVIF values are remapped to look about the same.
 - "Fit each under" searches for the highest quality up to 90 that fits. It never changes the dimensions, and says so when nothing fits.
 - Only small previews and the finished copies stay in memory. When any open picture is over 24 megapixels, images are processed one at a time.
-- Of the scripts served on their own, only `image-worker` may run WebAssembly. The PDF page has its own rule. `public/.htaccess` matches it by name, so keep that name in step.
+- Of the scripts served on their own, only `image-worker` may run WebAssembly. The two PDF pages have their own rule. `public/.htaccess` matches them by name, so keep those names in step.
 - `tools/images/avif-licenses.txt` holds the libavif and libaom terms, which the package leaves out.
 
 ## Inspect tool

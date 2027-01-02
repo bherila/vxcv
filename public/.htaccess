@@ -50,8 +50,8 @@ AddType application/wasm .wasm
     <FilesMatch "^(?:(@shared@)\.html|vx-(@shared@)\.php)$">
         Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; object-src 'none'; worker-src 'self'; connect-src 'self' https://bherila.net/tools/shared/; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
     </FilesMatch>
-    # The PDF page cannot reach any other site. Its workers inherit this policy.
-    <FilesMatch "^(?:pdf\.html|vx-pdf\.php)$">
+    # The PDF pages cannot reach any other site. Their workers inherit this policy.
+    <FilesMatch "^(?:pdf(?:compare)?\.html|vx-pdf(?:compare)?\.php)$">
         Header always set Content-Security-Policy "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
     </FilesMatch>
     <FilesMatch "^vx-admin\.php$">

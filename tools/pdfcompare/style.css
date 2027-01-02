@@ -1,0 +1,115 @@
+/* Everything is under .pdf-compare. A host can set the --pc tokens, which fall back to this site's. */
+.pdf-compare {
+  --pc-text: var(--text, #0f172a);
+  --pc-muted: var(--text-muted, #475569);
+  --pc-surface: var(--tile, #ffffff);
+  --pc-sunken: var(--bg, #f4f5f7);
+  --pc-accent: var(--accent, #4942c7);
+  --pc-line: color-mix(in srgb, var(--pc-muted) 55%, var(--pc-surface));
+  --pc-chosen: color-mix(in srgb, var(--pc-accent) 12%, var(--pc-surface));
+  --pc-height: clamp(380px, 74vh, 1000px);
+  container-type: inline-size;
+  color: var(--pc-text);
+  line-height: 1.5;
+}
+.pdf-compare [hidden] { display: none !important; }
+.pdf-compare :is(p, ol) { margin: 0; padding: 0; }
+.pdf-compare button {
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid var(--pc-line);
+  border-radius: 10px;
+  background: var(--pc-surface);
+  color: var(--pc-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pdf-compare button:disabled { opacity: .5; cursor: default; }
+.pdf-compare button:is([aria-pressed=true], [aria-current]) { background: var(--pc-chosen); border-color: var(--pc-accent); }
+.pdf-compare button.pc-next { background: #5147ce; border-color: #5147ce; color: white; }
+.pdf-compare :focus-visible { outline: 3px solid var(--pc-accent); outline-offset: 2px; }
+.pdf-compare :is(input, progress) { accent-color: var(--pc-accent); }
+.pdf-compare progress { width: 100%; }
+.pdf-compare :is(.pc-progress, .pc-result, .pc-changes, .pc-main, .pc-views section) { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); align-content: start; }
+.pdf-compare .pc-result { gap: 14px; }
+.pdf-compare .pc-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pdf-compare .pc-headline { font-size: 1.3rem; font-weight: 600; letter-spacing: -.02em; }
+.pdf-compare :is(.pc-notes, .pc-more, .pc-position, .pc-views p span, small) { color: var(--pc-muted); }
+.pdf-compare :is(.pc-notes, .pc-more, .pc-views p) { font-size: .92rem; overflow-wrap: anywhere; }
+.pdf-compare .pc-columns { display: grid; gap: 20px; grid-template-columns: minmax(250px, 320px) minmax(0, 1fr); }
+.pdf-compare .pc-columns:has(.pc-changes[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.pdf-compare .pc-position { min-width: 5em; font-variant-numeric: tabular-nums; }
+.pdf-compare label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; }
+.pdf-compare label input { width: 18px; height: 18px; margin: 0; }
+.pdf-compare .pc-zoom { margin-inline-start: auto; }
+.pdf-compare .pc-kinds { gap: 6px; }
+.pdf-compare .pc-kinds button { padding: 0 10px; font-size: .9rem; }
+.pdf-compare .pc-kinds button[aria-pressed=false] { color: var(--pc-muted); }
+
+/* A swatch that matches the highlight on the page. */
+.pdf-compare :is(.pc-kinds button, small strong)::before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-inline-end: 6px;
+  border: 1px solid rgb(15 23 42 / .4);
+  border-radius: 4px;
+  background: var(--pc-tint);
+  vertical-align: -1px;
+}
+.pdf-compare .pc-changed { --pc-tint: #ffd98a; }
+.pdf-compare .pc-added { --pc-tint: #b0efc9; }
+.pdf-compare .pc-removed { --pc-tint: #ffc2d1; }
+.pdf-compare .pc-moved { --pc-tint: #d3d1ff; }
+.pdf-compare .pc-renumbered { --pc-tint: #d5dae3; }
+
+/* The list is as tall as the pages beside it. */
+.pdf-compare .pc-changes { display: flex; flex-direction: column; height: 0; min-height: 100%; }
+.pdf-compare ol { flex: 1; min-height: 0; overflow: auto; padding: 4px; margin: -4px; list-style: none; overscroll-behavior: contain; }
+.pdf-compare li { content-visibility: auto; contain-intrinsic-size: auto 86px; padding: 4px; margin-bottom: -2px; }
+.pdf-compare li button { display: block; width: 100%; padding: 9px 11px; font-weight: 400; text-align: start; overflow-wrap: anywhere; }
+.pdf-compare small { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 3px; font-size: .84rem; }
+.pdf-compare :is(del, ins) { padding: 0 2px; border-radius: 3px; }
+.pdf-compare del { background: light-dark(#ffd5df, #5b1b30); text-decoration: line-through; }
+.pdf-compare ins { background: light-dark(#c4f5d7, #16472e); text-decoration: underline; text-underline-offset: 3px; }
+
+.pdf-compare .pc-views { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pdf-compare .pc-pages {
+  position: relative;
+  height: var(--pc-height);
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  padding: 10px;
+  border: 1px solid var(--pc-line);
+  border-radius: 10px;
+  background: var(--pc-sunken);
+}
+.pdf-compare .pc-sheet { position: relative; width: 100%; margin: 0 auto 12px; background: white; box-shadow: 0 1px 4px rgb(15 23 42 / .3); isolation: isolate; }
+.pdf-compare .pc-zoomed .pc-sheet { width: calc(816px * var(--zoom)); }
+.pdf-compare .pc-sheet canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+.pdf-compare .pc-mark { position: absolute; border-radius: 2px; background: var(--pc-tint); mix-blend-mode: multiply; cursor: pointer; }
+.pdf-compare .pc-mark.pc-current { outline: 2px solid #4942c7; outline-offset: 1px; }
+.pdf-compare .pc-gap { position: absolute; left: 6%; right: 6%; border-top: 2px dashed #4942c7; }
+
+/* One version at a time, with the current change above it and the list below. */
+.pdf-compare :is(.pc-sides, .pc-current-text) { display: none; }
+@container (max-width: 760px) {
+  .pdf-compare .pc-columns { grid-template-columns: minmax(0, 1fr); }
+  .pdf-compare .pc-main { grid-row: 1; scroll-margin-top: 12px; }
+  .pdf-compare .pc-views { grid-template-columns: minmax(0, 1fr); }
+  .pdf-compare .pc-views section:not(.pc-front) { display: none; }
+  .pdf-compare .pc-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pdf-compare .pc-current-text { display: block; height: 7.6em; overflow: auto; padding: 9px 11px; border-radius: 10px; background: var(--pc-sunken); overflow-wrap: anywhere; }
+  .pdf-compare .pc-current-text:empty { display: none; }
+  .pdf-compare .pc-bar label { display: none; }
+  .pdf-compare .pc-pages { height: clamp(300px, 52vh, 640px); }
+  .pdf-compare .pc-changes { height: auto; min-height: 0; }
+  .pdf-compare ol { flex: none; max-height: 60vh; }
+}
+@media (forced-colors: active) {
+  .pdf-compare .pc-mark { border: 1px solid Highlight; mix-blend-mode: normal; background: none; }
+  .pdf-compare :is([aria-pressed=true], [aria-current]) { outline: 2px solid Highlight; }
+}

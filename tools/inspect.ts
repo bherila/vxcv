@@ -286,5 +286,5 @@ for (const sum of sums) copyButton('copy-' + sum.toLowerCase(), byId(sum.toLower
 
 const current = () => ({ files: selected ? [selected.file] : [] });
 openIn(byId('to-images').firstElementChild as HTMLElement, ['images', 'scanner', 'ocr', 'color'], current);
-openIn(byId('to-pdf').firstElementChild as HTMLElement, ['pdf'], current);
+openIn(byId('to-pdf').firstElementChild as HTMLElement, ['pdf', 'pdfcompare'], current);
 receive(({ files = [], text }) => add(text ? [...files, new File([text], 'Received text.txt')] : files));

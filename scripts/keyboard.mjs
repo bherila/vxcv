@@ -13,7 +13,7 @@ export async function checkKeyboard(page, site) {
     ['compress pdf', 'pdf'], ['merge pdf', 'pdf'], ['resize', 'images'], ['exif', 'images'],
     ['metadata', 'inspect'], ['wifi', 'qr'], ['Wi-Fi', 'qr'], ['checksum', 'inspect'],
     ['anonymize', 'mask'], ['remove duplicates', 'text'], ['word count', 'text'], ['timestamp', 'time'],
-    ['format JSON', 'json'], ['image to pdf', 'pdf'],
+    ['format JSON', 'json'], ['image to pdf', 'pdf'], ['redline', 'pdfcompare'], ['compare pdf', 'pdfcompare'],
   ];
   for (const [term, slug] of queries) {
     await page.fill('#filter', term);
